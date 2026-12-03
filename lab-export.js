@@ -146,6 +146,36 @@
     img.onload = function () { var c = document.createElement('canvas'), k = 2; c.width = img.width * k; c.height = img.height * k; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(k, k); g.drawImage(img, 0, 0); URL.revokeObjectURL(url); c.toBlob(cb, 'image/png') }
     img.onerror = function () { URL.revokeObjectURL(url) }; img.src = url
   }
+  /* auto-fix: drop broken, self and duplicate wires, then set each breaker and fuse to the next standard size above 125% of its load */
+  var STD = [10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 110, 125, 150, 175, 200]
+  function autoFix(Lab) {
+    var M = Lab.model(), fixed = [], left = [], seen = {}
+    var keys = {}; M.comps.forEach(function (c) { SC.termsOf(c).forEach(function (t) { keys[c.id + '.' + t] = 1 }) })
+    var before = M.wires.length
+    M.wires = M.wires.filter(function (w) {
+      if (!keys[w.a] || !keys[w.b]) { fixed.push('Removed a wire to a terminal that no longer exists.'); return false }
+      if (w.a === w.b) { fixed.push('Removed a wire that starts and ends on the same terminal.'); return false }
+      var k = [w.a, w.b].sort().join('|'); if (seen[k]) { fixed.push('Removed a duplicate wire.'); return false } seen[k] = 1; return true
+    })
+    if (M.comps.length && M.wires.length) {
+      var an = analyze(M), amps = {}
+      M.wires.forEach(function (w) { var r = an.byWire[w.id]; if (!r) return;[w.a, w.b].forEach(function (k) { var id = split(k)[0]; amps[id] = Math.max(amps[id] || 0, r.amps) }) })
+      M.comps.forEach(function (c) {
+        if (c.type !== 'brk' && c.type !== 'fuse') return
+        var I = amps[c.id] || 0, p = SC.propsOf(c), cur = +p.amps || 0; if (I < 0.1) return
+        var want = STD.filter(function (x) { return x >= I * 1.25 })[0] || STD[STD.length - 1]
+        if (cur !== want) { c.props = c.props || {}; c.props.amps = want; fixed.push(name(c) + ': rating ' + cur + ' A → ' + want + ' A for about ' + I.toFixed(1) + ' A of load.') }
+      })
+      var lone = M.comps.filter(function (c) { return c.type !== 'gnd' && !amps.hasOwnProperty(c.id) && !M.wires.some(function (w) { return split(w.a)[0] === c.id || split(w.b)[0] === c.id }) })
+      lone.forEach(function (c) { left.push(name(c) + ' is not wired to anything.') })
+      if (!M.comps.some(function (c) { return /^src/.test(c.type) })) left.push('There is no power source in the circuit.')
+      if (!M.comps.some(function (c) { return c.type === 'brk' || c.type === 'fuse' })) left.push('There is no breaker or fuse. Add overcurrent protection.')
+    } else left.push('Wire some parts together first.')
+    if (fixed.length) Lab.afterEdit()
+    Lab.say((fixed.length ? 'Auto-fix: ' + fixed.filter(function (x, i) { return fixed.indexOf(x) === i }).join(' ') : 'Auto-fix: nothing to change.') + (left.length ? ' Still needs you: ' + left.join(' ') : ''), left.length ? 'warn' : 'info')
+    return { fixed: fixed, left: left }
+  }
+  function pdfOpts(model) { return { name: 'circuit-wiring-diagram', title: 'Circuit wiring diagram', sub: 'VoltCE Circuit Lab', svg: diagramSVG(model) } }
   function run(kind, Lab) {
     var model = Lab.model()
     if (!model.comps.length) { alert('Build a circuit first.'); return }
@@ -153,10 +183,12 @@
     else if (kind === 'wires') download('voltce-wire-schedule.csv', 'text/csv', csv(model))
     else if (kind === 'diagram') download('voltce-wiring-diagram.svg', 'image/svg+xml', diagramSVG(model))
     else if (kind === 'png') { var b = bounds(model), sc = schematic(model, analyze(model)); var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + b.join(' ') + '" width="' + (b[2] - b[0]) + '" height="' + (b[3] - b[1]) + '"><rect x="' + b[0] + '" y="' + b[1] + '" width="100%" height="100%" fill="#fff"/>' + sc.svg + '</svg>'; toPNG(svg, function (blob) { download('voltce-schematic.png', 'image/png', blob) }) }
+    else if (kind === 'pdf') { if (root.LabPDF) root.LabPDF.save(pdfOpts(model)); else alert('The PDF tool did not load. Reload the page and try again.') }
+    else if (kind === 'print' && root.LabPDF) root.LabPDF.print(pdfOpts(model))
     else if (kind === 'print') {
       var w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups to print the diagram.'); return }
       w.document.write('<!doctype html><title>Wiring diagram</title><style>body{margin:12px}svg{max-width:100%;height:auto}</style>' + diagramSVG(model) + '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>'); w.document.close()
     }
   }
-  root.LabExport = { run: run, analyze: analyze, diagramSVG: diagramSVG, csv: csv, awg: awg }
+  root.LabExport = { autoFix: autoFix, run: run, analyze: analyze, diagramSVG: diagramSVG, csv: csv, awg: awg }
 })(typeof self !== 'undefined' ? self : this)
