@@ -119,3 +119,6 @@
 .lab-export { background: #1B5FC0; color: #fff; font-weight: 700; font-size: 13px; padding: 3px 4px 3px 12px; border-radius: 10px; box-shadow: 0 2px 6px rgba(27, 95, 192, .35); }
 .lab-export select { border: 0; font-weight: 600; background: #fff; color: #12408a; cursor: pointer; }
 .lab-export:hover, .lab-export:focus-within { background: #12408a; }
+.lab-hbtn { cursor: pointer; } .lab-hbtn circle { fill: #fff; stroke: #1B5FC0; stroke-width: 2; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); } .lab-hbtn text { font: 700 17px system-ui, sans-serif; fill: #1B5FC0; pointer-events: none; } .lab-hbtn:hover circle { fill: #1B5FC0; } .lab-hbtn:hover text { fill: #fff; }
+.lab-wh { fill: #1B5FC0; stroke: #fff; stroke-width: 2; cursor: move; } .lab-wh:hover { fill: #e8710a; }
+.lab-wire:hover .lab-wire-base { stroke: #1B5FC0; }

@@ -47,15 +47,41 @@
   function posOfKey(k) { var s = splitKey(k), c = find(s[0]); return c ? termPos(c, s[1]) : null }
   function dirOfKey(k) { var s = splitKey(k), c = find(s[0]); return c ? termDir(c, s[1]) : [0, 1] }
 
-  function wirePts(w) {
+  var lane = {}
+  function routeInfo(w) {
     var p0 = posOfKey(w.a), p1 = posOfKey(w.b); if (!p0 || !p1) return null
-    var d0 = dirOfKey(w.a), d1 = dirOfKey(w.b), s = [p0[0] + d0[0] * GRID, p0[1] + d0[1] * GRID], e = [p1[0] + d1[0] * GRID, p1[1] + d1[1] * GRID], pts = [p0, s], mid
-    var h0 = d0[0] !== 0, h1 = d1[0] !== 0
+    var d0 = dirOfKey(w.a), d1 = dirOfKey(w.b), s = [p0[0] + d0[0] * GRID, p0[1] + d0[1] * GRID], e = [p1[0] + d1[0] * GRID, p1[1] + d1[1] * GRID], h0 = d0[0] !== 0, h1 = d1[0] !== 0, mid = null, axis = null, mlo = -1e9, mhi = 1e9
+    if (h0 && h1) { mid = snap((s[0] + e[0]) / 2); if (d0[0] > 0 && s[0] > e[0] || d0[0] < 0 && s[0] < e[0]) mid = d0[0] > 0 ? Math.max(s[0], e[0]) : Math.min(s[0], e[0]); axis = 'v'; mlo = Math.max(d0[0] > 0 ? s[0] : -1e9, d1[0] > 0 ? e[0] : -1e9); mhi = Math.min(d0[0] < 0 ? s[0] : 1e9, d1[0] < 0 ? e[0] : 1e9) }
+    else if (!h0 && !h1) { mid = snap((s[1] + e[1]) / 2); if (d0[1] > 0 && s[1] > e[1] || d0[1] < 0 && s[1] < e[1]) mid = d0[1] > 0 ? Math.max(s[1], e[1]) : Math.min(s[1], e[1]); axis = 'h'; mlo = Math.max(d0[1] > 0 ? s[1] : -1e9, d1[1] > 0 ? e[1] : -1e9); mhi = Math.min(d0[1] < 0 ? s[1] : 1e9, d1[1] < 0 ? e[1] : 1e9) }
+    return { p0: p0, p1: p1, d0: d0, d1: d1, s: s, e: e, h0: h0, h1: h1, mid: mid, axis: axis, mlo: mlo, mhi: mhi }
+  }
+  /* wires that would run along the same line get their own lane so each stays visible */
+  function computeLanes() {
+    lane = {}; var groups = {}
+    M.wires.forEach(function (w) {
+      if (w.via && w.via.length) return
+      var r = routeInfo(w); if (!r || r.axis === null) return
+      var lo = r.axis === 'v' ? Math.min(r.s[1], r.e[1]) : Math.min(r.s[0], r.e[0]), hi = r.axis === 'v' ? Math.max(r.s[1], r.e[1]) : Math.max(r.s[0], r.e[0]), k = r.axis + r.mid
+      ;(groups[k] = groups[k] || []).push({ id: w.id, lo: lo, hi: hi, mid: r.mid, mlo: r.mlo, mhi: r.mhi })
+    })
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k]; if (g.length < 2) return
+      g.sort(function (x, y) { return x.lo - y.lo || (x.id < y.id ? -1 : 1) })
+      var ends = []; g.forEach(function (it) { var i = 0; while (i < ends.length && ends[i] >= it.lo - 1) i++; ends[i] = it.hi; it.lane = i })
+      var n = ends.length; if (n < 2) return
+      var lo = Math.max.apply(null, g.map(function (it) { return it.mlo })), hi = Math.min.apply(null, g.map(function (it) { return it.mhi })), m0 = g[0].mid, st = m0 - (n - 1) * 4
+      if (st < lo) st = lo; if (st + (n - 1) * 8 > hi) st = Math.max(hi - (n - 1) * 8, lo)
+      g.forEach(function (it) { lane[it.id] = st + it.lane * 8 - m0 })
+    })
+  }
+  function wirePts(w) {
+    var r = routeInfo(w); if (!r) return null
+    var s = r.s, e = r.e, pts = [r.p0, s], off = lane[w.id] || 0
     if (w.via && w.via.length) { w.via.forEach(function (q) { pts.push([q[0], q[1]]) }) }
-    else if (h0 && h1) { mid = snap((s[0] + e[0]) / 2); if (d0[0] > 0 && s[0] > e[0] || d0[0] < 0 && s[0] < e[0]) mid = d0[0] > 0 ? Math.max(s[0], e[0]) : Math.min(s[0], e[0]); pts.push([mid, s[1]], [mid, e[1]]) }
-    else if (!h0 && !h1) { mid = snap((s[1] + e[1]) / 2); if (d0[1] > 0 && s[1] > e[1] || d0[1] < 0 && s[1] < e[1]) mid = d0[1] > 0 ? Math.max(s[1], e[1]) : Math.min(s[1], e[1]); pts.push([s[0], mid], [e[0], mid]) }
-    else if (h0) pts.push([e[0], s[1]]); else pts.push([s[0], e[1]])
-    pts.push(e, p1)
+    else if (r.axis === 'v') { var m = r.mid + off; pts.push([m, s[1]], [m, e[1]]) }
+    else if (r.axis === 'h') { var m2 = r.mid + off; pts.push([s[0], m2], [e[0], m2]) }
+    else if (r.h0) pts.push([e[0], s[1]]); else pts.push([s[0], e[1]])
+    pts.push(e, r.p1)
     var out = []; pts.forEach(function (q) { var l = out[out.length - 1]; if (!l || l[0] !== q[0] || l[1] !== q[1]) out.push(q) })
     return out
   }
@@ -107,8 +133,8 @@
   }
   function renderAll() {
     el.comps.innerHTML = ''; el.wires.innerHTML = ''; el.labels.innerHTML = ''; compEl = {}; wireEl = {}; cache = {}
-    M.wires.forEach(renderWire); M.comps.forEach(renderComp)
-    updateLive(); updateButtons()
+    computeLanes(); M.wires.forEach(renderWire); M.comps.forEach(renderComp)
+    updateLive(); updateButtons(); drawOverlay()
   }
   function updateLive() {
     if (!live) { M.wires.forEach(function (w) { var g = wireEl[w.id]; if (g) { g._base.removeAttribute('style'); g.classList.remove('hot', 'big'); g._flow.style.opacity = 0 } }); return }
@@ -187,6 +213,49 @@
     el.hint.textContent = running ? 'Power is on. Click switches and buttons to operate the circuit. Turn power off to edit.' : (pend ? 'Now click the terminal to connect to (Esc cancels).' : 'Click a part to add it. Drag from one terminal to another to wire. Select and press R to rotate, Delete to remove.')
   }
 
+  /* ---------------- on-canvas handles: rotate buttons for a part, bend handles for a wire ---------------- */
+  function drawOverlay() {
+    if (!el.ovl) { el.ovl = svgEl('g', { id: 'lab-ovl' }); el.world.appendChild(el.ovl) }
+    el.ovl.innerHTML = ''; if (running || !sel) return
+    if (sel.kind === 'comp') {
+      var c = find(sel.id); if (!c) return
+      var b = SYM.layout(c).box, ys = [b[1], b[3]].map(function (y) { return [b[0], b[2]].map(function (x) { return c.y + rot([x, y], c.rot)[1] }) }), top = Math.min.apply(null, ys[0].concat(ys[1]))
+      ;[[-1, '⟲', 'Rotate left'], [1, '⟳', 'Rotate right (R)']].forEach(function (d, i) {
+        var x = c.x + (i ? 17 : -17), y = top - 28
+        var g = svgEl('g', { class: 'lab-hbtn', 'data-hrot': d[0] }); g.appendChild(svgEl('title', {})).textContent = d[2]
+        g.appendChild(svgEl('circle', { cx: x, cy: y, r: 13 })); var t = svgEl('text', { x: x, y: y + 6, 'text-anchor': 'middle' }); t.textContent = d[1]; g.appendChild(t); el.ovl.appendChild(g)
+      })
+    } else if (sel.kind === 'wire') {
+      var g0 = wireEl[sel.id], pts = g0 && g0._pts; if (!pts) return
+      for (var i = 1; i <= pts.length - 3; i++) {
+        var a = pts[i], b2 = pts[i + 1]; if (Math.abs(a[0] - b2[0]) + Math.abs(a[1] - b2[1]) < 20) continue
+        var h = svgEl('circle', { class: 'lab-wh', cx: (a[0] + b2[0]) / 2, cy: (a[1] + b2[1]) / 2, r: 7, 'data-wh': sel.id, 'data-i': i }); h.appendChild(svgEl('title', {})).textContent = 'Drag to move this part of the wire'; el.ovl.appendChild(h)
+      }
+    }
+  }
+  function cleanVia(s, via, e) {
+    var l = [s].concat(via, [e]), ch = true
+    while (ch) {
+      ch = false
+      for (var i = 1; i < l.length - 1; i++) {
+        var p = l[i - 1], q = l[i], n = l[i + 1]
+        if ((p[0] === q[0] && p[1] === q[1]) || (q[0] === n[0] && q[1] === n[1]) || ((q[0] - p[0]) * (n[1] - q[1]) - (q[1] - p[1]) * (n[0] - q[0]) === 0)) { l.splice(i, 1); ch = true; break }
+      }
+    }
+    return l.slice(1, -1)
+  }
+  function startWireDrag(wid, i) {
+    var w = M.wires.filter(function (x) { return x.id === wid })[0], g = wireEl[wid]; if (!w || !g) return null
+    var pts = g._pts, a = pts[i], b = pts[i + 1], horiz = a[1] === b[1], all = pts.slice(), ins = all.slice(0, i + 1).concat([a.slice(), b.slice()], all.slice(i + 1))
+    return { w: w, ins: ins, k: i + 1, horiz: horiz, moved: false }
+  }
+  function moveWireDrag(d, wp) {
+    var v = snap(d.horiz ? wp[1] : wp[0]), ins = d.ins.map(function (q) { return q.slice() }), ax = d.horiz ? 1 : 0
+    ins[d.k][ax] = v; ins[d.k + 1][ax] = v
+    d.w.via = cleanVia(ins[1], ins.slice(2, ins.length - 2), ins[ins.length - 2]); d.moved = true
+    computeLanes(); renderWire(d.w); var g = wireEl[d.w.id]; if (g) g.classList.add('sel'); drawOverlay()
+  }
+
   /* ---------------- inspector ---------------- */
   function inspector() {
     var box = el.ins
@@ -213,7 +282,7 @@
       var w = M.wires.filter(function (x) { return x.id === sel.id })[0], r = live && w && live.wire[w.id]
       html += '<div class="lab-ins-h"><strong>Wire</strong></div><p class="lab-help">' + (w ? esc(w.a + '  →  ' + w.b) : '') + '</p>'
       if (r) html += '<div class="lab-read"><div><span>Voltage to ground</span><b>' + r.v.toFixed(1) + ' V</b></div><div><span>Current</span><b>' + (r.i >= 100 ? r.i.toFixed(0) : r.i.toFixed(2)) + ' A</b></div></div>'
-      html += '<div class="lab-ins-btns"><button class="btn btn-ghost lab-del" data-act="del"' + (running ? ' disabled' : '') + '>Delete wire</button></div>'
+      html += '<p class="lab-help">Drag a blue dot on the wire to move that part of it. Wires that share a path are spread side by side.</p><div class="lab-ins-btns">' + (w && w.via && w.via.length ? '<button class="btn btn-ghost" data-act="autoroute"' + (running ? ' disabled' : '') + '>Auto-route</button>' : '') + '<button class="btn btn-ghost lab-del" data-act="del"' + (running ? ' disabled' : '') + '>Delete wire</button></div>'
     } else {
       html += '<div class="lab-ins-h"><strong>Circuit Lab</strong></div><p class="lab-help">Build a circuit, turn the power on, and see what happens. Wire it right and it works. Wire it wrong and it fails the way it would for real: trips, burns out or blows up.</p>' +
         '<ol class="lab-steps"><li>Pick an example, or drag in a source and a load.</li><li>Wire terminal to terminal.</li><li>Press <b>Power</b>.</li></ol>'
@@ -260,7 +329,7 @@
     if (M.wires.some(function (w) { return (w.a === a && w.b === b) || (w.a === b && w.b === a) })) return
     var id = 'w' + (M.nid++); M.wires.push({ id: id, a: a, b: b }); renderWire(M.wires[M.wires.length - 1]); M.comps.forEach(renderComp); snapshot()
   }
-  function select(s) { sel = s; M.comps.forEach(function (c) { var g = compEl[c.id]; if (g) g.classList.toggle('sel', !!(s && s.kind === 'comp' && s.id === c.id)); cache[c.id] = null; renderComp(c) }); M.wires.forEach(function (w) { var g = wireEl[w.id]; if (g) g.classList.toggle('sel', !!(s && s.kind === 'wire' && s.id === w.id)) }); inspector() }
+  function select(s) { sel = s; M.comps.forEach(function (c) { var g = compEl[c.id]; if (g) g.classList.toggle('sel', !!(s && s.kind === 'comp' && s.id === c.id)); cache[c.id] = null; renderComp(c) }); M.wires.forEach(function (w) { var g = wireEl[w.id]; if (g) { g.classList.toggle('sel', !!(s && s.kind === 'wire' && s.id === w.id)); if (s && s.kind === 'wire' && s.id === w.id) el.wires.appendChild(g) } }); inspector(); drawOverlay() }
   function setProp(c, k, raw) {
     var t = SC.TYPES[c.type]
     if (k === 'label') { c.label = String(raw); renderComp(c); return }
@@ -281,7 +350,7 @@
       sim = SC.create({ comps: M.comps, wires: M.wires }); running = true; events = []; live = null; acc = 0; last = performance.now()
       step(0.05); loop()
     } else { running = false; cancelAnimationFrame(rafId); live = null; sim = null; renderAll(); hideBanner() }
-    updateButtons(); inspector()
+    updateButtons(); inspector(); drawOverlay()
   }
   function loop() {
     rafId = requestAnimationFrame(function (now) {
@@ -324,6 +393,7 @@
         var a = act.getAttribute('data-act')
         if (a === 'del') { sel.kind === 'comp' ? removeComp(sel.id) : removeWire(sel.id) }
         if (a === 'rot' && sel.kind === 'comp') rotate(find(sel.id))
+        if (a === 'autoroute' && sel.kind === 'wire') { var aw = M.wires.filter(function (x) { return x.id === sel.id })[0]; if (aw) { delete aw.via; renderAll(); select(sel); snapshot() } }
         if (a === 'dup' && sel.kind === 'comp') { var s = find(sel.id), d = addComp(s.type, s.x + 40, s.y + 40); d.props = clone(s.props || {}); d.rot = s.rot; renderAll(); select({ kind: 'comp', id: d.id }); snapshot() }
       }
     })
@@ -353,7 +423,7 @@
     svg.addEventListener('pointerdown', pdown); svg.addEventListener('pointermove', pmove); svg.addEventListener('pointerup', pup); svg.addEventListener('pointercancel', pup)
     document.addEventListener('keydown', function (ev) { if (!mounted || !el.host.isConnected || !el.host.offsetParent) return; if (/input|select|textarea/i.test((ev.target.tagName || ''))) return; onKey(ev) })
   }
-  function rotate(c) { if (!c || running) return; c.rot = ((c.rot || 0) + 1) % 4; cache[c.id] = null; renderAll(); select(sel); snapshot() }
+  function rotate(c, dir) { if (!c || running) return; c.rot = ((c.rot || 0) + (dir || 1) + 4) % 4; M.wires.forEach(function (w) { if (splitKey(w.a)[0] === c.id || splitKey(w.b)[0] === c.id) delete w.via }); cache[c.id] = null; renderAll(); select(sel); snapshot() }
   function onKey(ev) {
     if (ev.key === 'Escape') { pend = null; el.prev.setAttribute('d', ''); renderAll(); updateButtons(); return }
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); undo(ev.shiftKey ? 1 : -1); return }
@@ -366,7 +436,9 @@
     el.svg.setPointerCapture && el.svg.setPointerCapture(ev.pointerId); pts[ev.pointerId] = [ev.clientX, ev.clientY]
     if (Object.keys(pts).length === 2) { pinch = null; drag = null; pan = null; return }
     var tgt = ev.target, term = tgt.closest && tgt.closest('[data-term]'), comp = tgt.closest && tgt.closest('[data-comp]'), wire = tgt.closest && tgt.closest('[data-wire]')
-    var wp = worldPt(ev)
+    var wp = worldPt(ev), hrot = tgt.closest && tgt.closest('[data-hrot]'), wh = tgt.closest && tgt.closest('[data-wh]')
+    if (hrot && !running && sel && sel.kind === 'comp') { rotate(find(sel.id), +hrot.getAttribute('data-hrot')); return }
+    if (wh && !running) { wdrag = startWireDrag(wh.getAttribute('data-wh'), +wh.getAttribute('data-i')); return }
     if (term && !running) {
       var k = term.getAttribute('data-term')
       if (pend && pend.a !== k) { addWire(pend.a, k); pend = null; el.prev.setAttribute('d', ''); renderAll(); updateButtons(); return }
@@ -382,18 +454,19 @@
     if (sel) select(null)
     pan = { x: ev.clientX, y: ev.clientY, vx: V.x, vy: V.y }
   }
-  var pinch = null
+  var pinch = null, wdrag = null
   function pmove(ev) {
     if (pts[ev.pointerId]) pts[ev.pointerId] = [ev.clientX, ev.clientY]
     var ids = Object.keys(pts)
     if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), cxp = (a[0] + b[0]) / 2, cyp = (a[1] + b[1]) / 2; if (pinch) { zoomAt(d / pinch.d, cxp, cyp); V.x += cxp - pinch.cx; V.y += cyp - pinch.cy; applyView() } pinch = { d: d, cx: cxp, cy: cyp }; return }
     var wp = worldPt(ev)
+    if (wdrag) { moveWireDrag(wdrag, wp); return }
     if (pend) {
       var p0 = posOfKey(pend.a); if (p0) { el.prev.setAttribute('d', 'M' + p0[0] + ' ' + p0[1] + ' L' + wp[0] + ' ' + wp[1]) }
       if (Math.hypot(ev.clientX - pend.from[0], ev.clientY - pend.from[1]) > 6) pend.moved = true
       var hv = document.elementFromPoint(ev.clientX, ev.clientY); $('[data-term].pend', el.svg); return
     }
-    if (drag && !drag.run) { var nx = snap(wp[0] - drag.ox), ny = snap(wp[1] - drag.oy); if (nx !== drag.c.x || ny !== drag.c.y) { drag.c.x = nx; drag.c.y = ny; drag.moved = true; renderComp(drag.c); M.wires.forEach(function (w) { if (splitKey(w.a)[0] === drag.c.id || splitKey(w.b)[0] === drag.c.id) renderWire(w) }) } return }
+    if (drag && !drag.run) { var nx = snap(wp[0] - drag.ox), ny = snap(wp[1] - drag.oy); if (nx !== drag.c.x || ny !== drag.c.y) { drag.c.x = nx; drag.c.y = ny; drag.moved = true; renderComp(drag.c); M.wires.forEach(function (w) { if (splitKey(w.a)[0] === drag.c.id || splitKey(w.b)[0] === drag.c.id) delete w.via }); computeLanes(); M.wires.forEach(renderWire); drawOverlay() } return }
     if (pan) { V.x = pan.vx + ev.clientX - pan.x; V.y = pan.vy + ev.clientY - pan.y; applyView() }
   }
   function pup(ev) {
@@ -404,6 +477,7 @@
       if (!pend.moved) { el.prev.setAttribute('d', ''); updateButtons(); return }   // click mode: keep pending, wait for second click
       pend = null; el.prev.setAttribute('d', ''); renderAll(); updateButtons(); return
     }
+    if (wdrag) { if (wdrag.moved) snapshot(); wdrag = null; pan = null; return }
     if (drag) { if (drag.run) interact(drag.c, false); else if (drag.moved) snapshot(); drag = null }
     pan = null
   }
