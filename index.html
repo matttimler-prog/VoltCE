@@ -801,18 +801,18 @@
           </div>
         </div>
         <div class="dd-sub">
+          <button class="dd-item dd-sub-btn" aria-haspopup="true" aria-expanded="false">Wisconsin <span class="caret" aria-hidden="true">›</span></button>
+          <div class="dd-submenu">
+            <button class="dd-item" onclick="navWI('J')">Journeyman electrician</button>
+            <button class="dd-item" onclick="navWI('M')">Master electrician</button>
+          </div>
+        </div>
+        <div class="dd-sub">
           <button class="dd-item dd-sub-btn" aria-haspopup="true" aria-expanded="false">Wyoming <span class="caret" aria-hidden="true">›</span></button>
           <div class="dd-submenu">
             <button class="dd-item" onclick="navST('wy','J')">Journeyman electrician</button>
             <button class="dd-item" onclick="navST('wy','M')">Master electrician</button>
             <button class="dd-item" onclick="navST('wy','A')">All levels</button>
-          </div>
-        </div>
-        <div class="dd-sub">
-          <button class="dd-item dd-sub-btn" aria-haspopup="true" aria-expanded="false">Wisconsin <span class="caret" aria-hidden="true">›</span></button>
-          <div class="dd-submenu">
-            <button class="dd-item" onclick="navWI('J')">Journeyman electrician</button>
-            <button class="dd-item" onclick="navWI('M')">Master electrician</button>
           </div>
         </div>
         <div class="dd-sub">
@@ -1927,7 +1927,7 @@ function filterCourses(filter, btn) {
 }
 
 function renderStates() {
-  document.getElementById('states-grid').innerHTML = STATES.map(s => `
+  document.getElementById('states-grid').innerHTML = STATES.slice().sort((a, b) => a.name.localeCompare(b.name)).map(s => `
     <div class="card-sm" style="cursor:pointer" onclick="window.open('${s.url}','_blank')">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
         <div style="font-size:15px;font-weight:600">${s.name}</div>
