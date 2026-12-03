@@ -1,6 +1,6 @@
 /* NEC 220 load calculation lab UI: dwelling, other occupancies, multi-family. Logic in nec220-core.js and nec220-occ-core.js. */
 var N220 = (function () {
-  var root, st = {
+  var root, last = null, st = {
     mode: 'dwelling', ed: '2023', method: 'standard', occ: 'office', sys: '208Y',
     fixed: [{ name: 'Dishwasher', va: 1200 }, { name: 'Disposal', va: 900 }, { name: 'Water heater', va: 4500 }, { name: 'Microwave', va: 1500 }],
     kit: [],
@@ -42,7 +42,7 @@ var N220 = (function () {
       '<div class="n2-note"><b>Teaching tool, not a code-compliance determination.</b> ' + (st.ed === '2026' ? 'It follows NEC 2026 Article 120 (formerly Article 220), built from the Article 120 text supplied to us and marked verification pending.' : 'It follows NEC 2023 Article 220.') + ' Verify every table against your code book, the adopted NEC and your inspector.</div>' +
       '<label class="n2-f" style="max-width:320px"><span>Code edition</span><select id="n2-ed" onchange="N220.edition(this.value)"><option value="2023"' + (st.ed === '2023' ? ' selected' : '') + '>NEC 2023 (Article 220)</option><option value="2026"' + (st.ed === '2026' ? ' selected' : '') + '>NEC 2026 (Article 120)</option></select></label>' +
       '<div class="n2-tabs n2-modes" role="tablist">' + tab('dwelling', 'House (dwelling)') + tab('occ', 'Offices, stores, schools and more') + tab('mf', 'Multi-family building') + '</div>' +
-      (st.mode === 'dwelling' ? dwellingForm() : st.mode === 'occ' ? occForm() : mfForm()) + '<div id="n2-out" aria-live="polite"></div>'
+      (st.mode === 'dwelling' ? dwellingForm() : st.mode === 'occ' ? occForm() : mfForm()) + '<div class="n2-bar"><button class="n2-add" onclick="N220.autofix()" title="Raise inputs that are below the code minimum and clear impossible values">Auto-correct inputs</button><button class="n2-add" onclick="N220.pdf()">Download PDF</button><button class="n2-add" onclick="N220.print()">Print</button></div><div id="n2-fix" class="n2-hint" aria-live="polite"></div><div id="n2-out" aria-live="polite"></div>'
     lists(); run()
   }
   var KEYS = { fixed: 'fixed', kit: 'kit', oth: 'oth', mf: 'mf' }
@@ -66,12 +66,33 @@ var N220 = (function () {
     if (st.mode === 'dwelling') s = Nec220.calc({ edition: st.ed, method: st.method, sqft: v('sqft'), smallApp: v('sa'), laundry: v('lnd'), rangeN: v('rn'), rangeKw: v('rkw'), dryerN: v('dn'), dryerKw: v('dkw'), heat: v('heat'), ac: v('ac'), motor: v('motor'), evseN: v('en'), evseVa: v('eva'), heatUnits: v('hu'), fixed: st.fixed })
     else if (st.mode === 'occ') s = Nec220Occ.calcOcc({ edition: st.ed, occ: st.occ, sys: st.sys, sqft: v('sqft'), continuous: v('cont'), recepts: v('rec'), multiFt: v('mo'), windowFt: v('win'), trackFt: v('trk'), signs: v('sign'), heat: v('heat'), cool: v('cool'), largestMotor: v('lm'), kitchen: st.kit.map(function (x) { return x.va }), other: st.oth })
     else s = Nec220Occ.calcMF({ edition: st.ed, sys: st.sys, units: v('units'), unitSqft: v('usf'), heat: v('mheat'), cool: v('mcool'), laundry: v('mlnd'), houseVA: v('house'), appliances: st.mf })
-    o.innerHTML = result(s)
+    last = s; o.innerHTML = result(s)
+  }
+  function inp(id) { return root.querySelector('#n2-' + id) }
+  function autofix() {
+    var out = [], MIN = { sa: [2, 'Small-appliance circuits raised to the 2 required (220.52(A)).'], units: [3, 'Multi-family needs 3 or more dwelling units for this method.'] }
+    if (st.mode === 'dwelling' && +v('dn') > 0 && (+v('dkw') || 0) < 5) { inp('dkw').value = 5; out.push('Dryer set to the 5 kW minimum (220.54).') }
+    Object.keys(MIN).forEach(function (k) { var e = inp(k); if (e && (+e.value || 0) < MIN[k][0]) { e.value = MIN[k][0]; out.push(MIN[k][1]) } })
+    root.querySelectorAll('input[type=number]').forEach(function (e) { if (e.id && e.value !== '' && +e.value < 0) { e.value = 0; out.push('A negative value was changed to 0.') } })
+    var sq = inp('sqft'); if (sq && !(+sq.value > 0)) { sq.value = st.mode === 'dwelling' ? 2000 : (PRESETS[st.occ] || PRESETS.office).sqft; out.push('Floor area was empty or zero, so a typical value was put in. Change it to your building.') }
+    ;['rn', 'dn'].forEach(function (k) { var e = inp(k); if (e && e.value !== '' && +e.value !== Math.round(+e.value)) { e.value = Math.round(+e.value); out.push('Appliance counts must be whole numbers.') } })
+    ;['fixed', 'kit', 'oth', 'mf'].forEach(function (k) { var a = st[k], n = a.length; st[k] = a.filter(function (f) { return +f.va > 0 }); if (st[k].length !== n) out.push('Removed ' + (n - st[k].length) + ' list item(s) with no load.') })
+    lists(); run(); var note = root.querySelector('#n2-fix'); if (note) note.textContent = out.length ? 'Auto-correct: ' + out.filter(function (x, i) { return out.indexOf(x) === i }).join(' ') : 'Nothing to correct. Every input is valid.'
+  }
+  function pdfOpts() {
+    var s = last || {}, T = { dwelling: 'House (dwelling)', occ: 'Non-dwelling building', mf: 'Multi-family building' }[st.mode]
+    return { name: 'nec-load-calculation', title: 'NEC load calculation', sub: T + ' · NEC ' + st.ed,
+      tables: [
+        { h: 'Result', head: ['Item', 'Value'], rows: [['Calculated load', fmt(s.totalVA) + ' VA'], ['Service current', fmt(s.amps) + ' A at ' + (s.sysName || s.volts + ' V')]] },
+        { h: 'Calculation steps', head: ['Step', 'VA', 'NEC reference'], widths: [14, 4, 6], rows: (s.lines || []).map(function (l) { return [l.label + (l.note ? ' (' + l.note + ')' : ''), (l.sub ? '(' + fmt(l.va) + ')' : fmt(l.va)), l.ref || ''] }).concat([['Total demand load', fmt(s.totalVA), '']]) }
+      ], notes: (s.notes || []).concat(['Teaching tool, not a code-compliance determination. Check the adopted NEC edition and your inspector.']) }
   }
   return {
     mount: function (el) { root = el; if (!root.dataset.ok) { root.dataset.ok = 1; render() } },
     edition: function (e) { st.ed = e; render() }, run: run, method: function (m) { st.method = m; render() }, mode: function (m) { st.mode = m; render() },
-    set: function (k, val) { st[k] = val; run() },
+    set: function (k, val) { st[k] = val; run() }, autofix: autofix,
+    pdf: function () { if (last && !last.error && window.LabPDF) LabPDF.save(pdfOpts()) }, print: function () { if (last && !last.error && window.LabPDF) LabPDF.print(pdfOpts()) },
+    state: function () { return { st: st, last: last } },
     setOcc: function (k) { st.occ = k; st.kit = (k === 'restaurant' || k === 'hospital' || k === 'school' || k === 'hotel') ? [{ name: 'Fryer / oven', va: 12000 }, { name: 'Dishwasher', va: 6000 }, { name: 'Booster heater', va: 4000 }] : []; render() },
     add: function (k) { st[k].push({ name: 'Item', va: 1000 }); lists(); run() },
     del: function (k, i) { st[k].splice(i, 1); lists(); run() },

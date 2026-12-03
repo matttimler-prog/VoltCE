@@ -90,8 +90,8 @@
       o.kids.forEach(function (k) { emit(k, o) })
     })(root, null)
     ;(function emit2(o) { parts.push(nodeSVG(o, forExport)); maxY = Math.max(maxY, o.y + NH); o.kids.forEach(emit2) })(root)
-    var W = root.w + 40, H = maxY + 30 + (forExport ? 30 : 0), off = forExport ? 30 : 0
-    return { w: W, h: H, svg: '<svg xmlns="http://www.w3.org/2000/svg" class="svc-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" font-family="system-ui,sans-serif"><style>' + CSS + '</style>' + (forExport ? '<rect width="100%" height="100%" fill="#fff"/><text class="ttl" x="20" y="22">' + esc(model.name) + ' - one-line diagram (VoltCE Service &amp; Panel Builder)</text>' : '') + '<g transform="translate(0 ' + off + ')">' + parts.join('') + '</g></svg>' }
+    var W = Math.max(root.w + 40, forExport ? 560 : 0), H = maxY + 30 + (forExport ? 30 : 0), off = forExport ? 30 : 0
+    return { w: W, h: H, svg: '<svg xmlns="http://www.w3.org/2000/svg" class="svc-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" font-family="system-ui,sans-serif"><style>' + CSS + '</style>' + (forExport ? '<rect width="100%" height="100%" fill="#fff"/><text class="ttl" x="20" y="22">' + esc(model.name) + ' - one-line diagram</text>' : '') + '<g transform="translate(0 ' + off + ')">' + parts.join('') + '</g></svg>' }
   }
   function drawCanvas() { var sc = $('.svc-scroll'), t = sc.scrollTop, l = sc.scrollLeft; sc.innerHTML = treeSVG(false).svg; sc.scrollTop = t; sc.scrollLeft = l }
 
@@ -217,8 +217,12 @@
     var amps = v === '120' ? va / 120 : va / 240; if (kind !== 'motor') { var need = amps * (c.cont ? 1.25 : 1); c.breaker = K.nextOCPD(Math.max(15, need)); c.wire = K.sizeFor(c.breaker, 'Cu') } else { c.breaker = 40; c.wire = '8' }
     n.circuits.push(c); snap(); update()
   }
-  function autosize() { K.autoSize(model); snap(); update(); toast('Breakers, wire and AIC ratings sized for the loads.') }
-  function toast(t) { var b = $('.svc-toast'); b.textContent = t; b.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { b.hidden = true }, 3500) }
+  function warnList() { var out = []; K.walk(model.root, function (n) { var r = R[n.id]; if (r) r.warnings.forEach(function (w) { out.push(n.name + ': ' + w.msg) }) }); return out }
+  function autosize() {
+    var b = warnList(); K.autoSize(model); snap(); update(); var a = warnList()
+    toast('Auto-fix: breakers, wire and AIC ratings resized for the loads. Problems ' + b.length + ' → ' + a.length + (a.length ? '. Left for you: ' + a.slice(0, 2).join(' ') + (a.length > 2 ? ' (+' + (a.length - 2) + ' more, see the right panel)' : '') : '. All clear.'))
+  }
+  function toast(t) { var b = $('.svc-toast'); b.textContent = t; b.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { b.hidden = true }, 6500) }
 
   /* ---------- exports ---------- */
   function dl(name, text, mime) { var b = new Blob([text], { type: mime || 'text/plain' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 500) }
@@ -234,12 +238,25 @@
     K.walk(model.root, function (n) { if (n.type === 'panel') n.circuits.forEach(function (c, i) { rows.push(csvRow([n.name, c.name, (K.KINDS[c.kind] || {}).label || c.kind, c.v, Math.round(K.circuitVA(c)), c._amps !== undefined ? fmt(c._amps) : '', c.breaker, c.wire || '', (c.cont !== undefined ? c.cont : (K.KINDS[c.kind] || {}).cont) ? 'yes' : 'no'])) }) })
     return rows.join('\n')
   }
+  function pdfOpts() {
+    var sch = LabPDF.csvRows(scheduleCSV()), pn = LabPDF.csvRows(panelCSV()), wl = warnList()
+    return { name: model.name || 'service', title: model.name || 'Service and panel design', sub: 'VoltCE Service & Panel Builder', svg: treeSVG(true).svg,
+      tables: [
+        { h: 'Feeder schedule', head: ['Item', 'Type', 'Fed from', 'System', 'OCPD A', 'AIC kA', 'Wire', 'Mat', 'Len ft', 'Load A', 'kVA', 'VD %', 'Fault kA', 'Warnings'], widths: [9, 6, 8, 7, 4, 4, 6, 3, 4, 4, 4, 4, 4, 16], rows: sch.slice(1).filter(function (r) { return r.length > 3 }) },
+        { h: 'Panel schedules', head: pn[0], rows: pn.slice(1).filter(function (r) { return r.length > 3 }) },
+        { h: 'Problems found', head: ['Finding'], rows: wl.map(function (w) { return [w] }) }
+      ], notes: ['Sizing is a teaching estimate from NEC tables. Verify against the adopted code, the utility and the AHJ.'] }
+  }
   function doExport(k) {
     if (k === 'json') dl(fname('.json'), JSON.stringify(model, null, 2), 'application/json')
     else if (k === 'csv') dl(fname('-schedule.csv'), scheduleCSV(), 'text/csv')
     else if (k === 'panels') dl(fname('-panels.csv'), panelCSV(), 'text/csv')
     else if (k === 'svg') dl(fname('.svg'), treeSVG(true).svg, 'image/svg+xml')
-    else if (k === 'png' || k === 'print') {
+    else if (k === 'pdf' || k === 'print') {
+      if (!window.LabPDF) return toast('The PDF tool did not load. Reload the page and try again.')
+      var o = pdfOpts(); k === 'pdf' ? LabPDF.save(o) : LabPDF.print(o)
+    }
+    else if (k === 'png') {
       var r = treeSVG(true), img = new Image()
       img.onload = function () { var c = document.createElement('canvas'); c.width = r.w * 2; c.height = r.h * 2; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height)
         if (k === 'png') c.toBlob(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname('.png'); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 500) }, 'image/png')
@@ -253,11 +270,44 @@
     host = h; h.classList.add('svc-root')
     h.innerHTML = '<div class="lab-bar"><label class="lab-sel">Examples <select data-a="ex"><option value="">Pick one…</option>' + K.examples.map(function (e) { return '<option value="' + e.id + '">' + esc(e.title) + '</option>' }).join('') + '</select></label><label class="lab-sel">Challenge <select data-a="chal"><option value="">None</option>' + K.challenges.map(function (c) { return '<option value="' + c.id + '">' + esc(c.title) + '</option>' }).join('') + '</select></label><span class="lab-sep"></span>' +
       '<span class="sv-add">Add to selected:</span><button class="btn btn-outline" data-add="meter">Meter</button><button class="btn btn-outline" data-add="disc">Main / disconnect</button><button class="btn btn-outline" data-add="bus">Switchboard</button><button class="btn btn-outline" data-add="xfmr">Transformer</button><button class="btn btn-outline" data-add="ats" title="Generator with an automatic transfer switch">Generator + ATS</button><button class="btn btn-outline" data-add="panel">Panel</button><button class="btn btn-outline" data-add="load">Motor load</button><span class="lab-sep"></span>' +
-      '<button class="btn btn-outline" data-a="dup">Copy</button><button class="btn btn-outline" data-a="del">Delete</button><button class="btn" style="background:#1B5FC0;color:#fff" data-a="auto" title="Pick breaker, wire and AIC sizes for the loads">Auto-size</button><span class="lab-sep"></span>' +
+      '<button class="btn btn-outline" data-a="dup">Copy</button><button class="btn btn-outline" data-a="del">Delete</button><button class="btn" style="background:#1B5FC0;color:#fff" data-a="auto" title="Resize breakers, wire and AIC ratings so the warnings clear">Auto-fix</button><span class="lab-sep"></span>' +
       '<button class="btn btn-outline" data-a="undo">Undo</button><button class="btn btn-outline" data-a="redo">Redo</button><span class="lab-sep"></span>' +
-      '<label class="lab-sel">Export <select data-a="exp"><option value="">Choose…</option><option value="svg">One-line diagram (SVG)</option><option value="png">One-line diagram (PNG)</option><option value="print">Print</option><option value="csv">Feeder schedule (CSV)</option><option value="panels">Panel schedules (CSV)</option><option value="json">Save (.json)</option></select></label><label class="btn btn-outline sv-imp">Import<input type="file" accept=".json,application/json" hidden data-a="imp"></label></div>' +
-      '<div class="svc-chal" hidden></div><div class="svc-main"><div class="svc-cv"><div class="svc-toast" hidden role="status"></div><div class="svc-scroll"></div><div class="svc-hint">Click a box to select it, then use Add to grow the system. The right panel explains what is happening and lets you change sizes.</div></div><div class="svc-side"></div></div>'
+      '<label class="lab-sel">Export <select data-a="exp"><option value="">Choose…</option><option value="svg">One-line diagram (SVG)</option><option value="png">One-line diagram (PNG)</option><option value="pdf">PDF document (.pdf)</option><option value="print">Print</option><option value="csv">Feeder schedule (CSV)</option><option value="panels">Panel schedules (CSV)</option><option value="json">Save (.json)</option></select></label><label class="btn btn-outline sv-imp">Import<input type="file" accept=".json,application/json" hidden data-a="imp"></label></div>' +
+      '<div class="svc-chal" hidden></div><div class="svc-main"><div class="svc-cv"><div class="svc-toast" hidden role="status"></div><div class="svc-scroll"></div><div class="svc-hint">Click a box to select it, then use Add to grow the system. Drag a box onto another box to change what feeds it. The right panel explains what is happening and lets you change sizes.</div></div><div class="svc-side"></div></div>'
+    var dg = null
+    function underPt(x, y) { var e = document.elementFromPoint(x, y), g = e && e.closest ? e.closest('.svc-scroll [data-id]') : null; return g ? g.getAttribute('data-id') : null }
+    function canDrop(srcId, dstId) {
+      var f = K.find(model, srcId), t = K.find(model, dstId); if (!f || !t || !f.parent || srcId === dstId || t.parent === null && false) return false
+      if (t.node.type === 'load' || t.node.type === 'utility' && false) return false
+      var bad = false; K.walk(f.node, function (x) { if (x.id === dstId) bad = true }); if (bad) return false
+      return f.parent.id !== dstId
+    }
+    function clearDrag() { if (!dg) return; if (dg.ghost) dg.ghost.remove(); host.querySelectorAll('.svc-drop,.svc-nodrop').forEach(function (n) { n.classList.remove('svc-drop', 'svc-nodrop') }); dg = null }
+    host.addEventListener('pointerdown', function (e) {
+      var g = e.target.closest ? e.target.closest('.svc-scroll [data-id]') : null; if (!g || e.button) return
+      var id = g.getAttribute('data-id'), f = K.find(model, id); if (!f || !f.parent) return
+      dg = { id: id, x: e.clientX, y: e.clientY, on: false, ghost: null, over: null }
+    })
+    host.addEventListener('pointermove', function (e) {
+      if (!dg) return
+      if (!dg.on) { if (Math.hypot(e.clientX - dg.x, e.clientY - dg.y) < 8) return; dg.on = true; var gh = document.createElement('div'); gh.className = 'svc-ghost'; gh.textContent = (K.find(model, dg.id).node.name || 'Part'); document.body.appendChild(gh); dg.ghost = gh; host.classList.add('svc-dragging') }
+      e.preventDefault(); dg.ghost.style.left = (e.clientX + 12) + 'px'; dg.ghost.style.top = (e.clientY + 8) + 'px'
+      var over = underPt(e.clientX, e.clientY); host.querySelectorAll('.svc-drop,.svc-nodrop').forEach(function (n) { n.classList.remove('svc-drop', 'svc-nodrop') })
+      dg.over = null; if (over && over !== dg.id) { var og = host.querySelector('.svc-scroll [data-id="' + over + '"]'), ok = canDrop(dg.id, over); if (og) og.classList.add(ok ? 'svc-drop' : 'svc-nodrop'); if (ok) dg.over = over }
+    }, { passive: false })
+    function endDrag(e) {
+      if (!dg) return; var d = dg, was = d.on; host.classList.remove('svc-dragging')
+      if (was && d.over) {
+        var f = K.find(model, d.id), t = K.find(model, d.over)
+        f.parent.kids = f.parent.kids.filter(function (k) { return k.id !== d.id }); t.node.kids.push(f.node); sel = d.id; fixChain(); snap(); update()
+        toast('Moved ' + f.node.name + ' under ' + t.node.name + '. Press Auto-fix to resize breakers and wire for the new position.')
+      } else if (was) toast('Drop a part onto the box it should be fed from. A load cannot feed anything, and a part cannot go under itself.')
+      if (was) { host.__noClick = true; setTimeout(function () { host.__noClick = false }, 0) }
+      clearDrag()
+    }
+    host.addEventListener('pointerup', endDrag); host.addEventListener('pointercancel', endDrag)
     h.addEventListener('click', function (e) {
+      if (host.__noClick) return
       var g = e.target.closest('[data-id]'); if (g && g.closest('.svc-scroll')) { sel = g.getAttribute('data-id'); drawCanvas(); drawSide(); return }
       var b = e.target.closest('button'); if (!b) return
       var add = b.getAttribute('data-add'); if (add) return addNode(add)

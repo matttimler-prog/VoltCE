@@ -32,3 +32,6 @@
 .svc-chal li.ok { color: #14693a; font-weight: 600; }
 .svc-chal.done { background: #eef9f1; }
 .svc-chal summary { cursor: pointer; color: #1B5FC0; }
+.svc-ghost{position:fixed;z-index:9999;pointer-events:none;background:#1B5FC0;color:#fff;font:600 12px system-ui,sans-serif;padding:4px 9px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.svc-dragging,.svc-dragging *{cursor:grabbing!important;user-select:none}.svc-scroll [data-id]{touch-action:none;cursor:grab}
+.svc-drop rect.bx{stroke:#1fa855!important;stroke-width:4!important;fill:#e9f8ef!important}.svc-nodrop rect.bx{stroke:#d32f2f!important;stroke-dasharray:6 4;stroke-width:3!important}

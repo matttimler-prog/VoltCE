@@ -149,8 +149,9 @@
       '<span class="lab-sep"></span>' +
       '<button class="btn btn-ghost" id="lab-undo" title="Undo (Ctrl+Z)">Undo</button><button class="btn btn-ghost" id="lab-redo" title="Redo">Redo</button>' +
       '<button class="btn btn-ghost" id="lab-clear">Clear</button>' +
+      '<button class="btn btn-ghost" id="lab-fix" title="Remove broken and duplicate wires, resize breakers and fuses to the load">Auto-fix</button>' +
       '<span class="lab-sep"></span>' +
-      '<label class="lab-sel">Export <select id="lab-exp"><option value="">Choose…</option><option value="diagram">Wiring diagram (SVG)</option><option value="wires">Wire schedule (CSV)</option><option value="print">Wiring diagram (print / PDF)</option><option value="png">Schematic image (PNG)</option><option value="json">Save circuit (JSON)</option><option value="import">Open a saved circuit…</option></select></label>' +
+      '<label class="lab-sel">Export <select id="lab-exp"><option value="">Choose…</option><option value="diagram">Wiring diagram (SVG)</option><option value="wires">Wire schedule (CSV)</option><option value="pdf">Wiring diagram (PDF document)</option><option value="print">Wiring diagram (print)</option><option value="png">Schematic image (PNG)</option><option value="json">Save circuit (JSON)</option><option value="import">Open a saved circuit…</option></select></label>' +
       '<input type="file" id="lab-file" accept=".json,application/json" style="display:none">'
     cvw.innerHTML = '<div class="lab-banner" id="lab-banner" role="alert" hidden></div><div class="lab-goal" id="lab-goal" hidden></div>' +
       '<svg id="lab-svg" class="lab-svg" tabindex="0" aria-label="Circuit canvas"><defs></defs><g id="lab-world"><g id="lab-wires"></g><g id="lab-comps"></g><g id="lab-labels"></g><path id="lab-prev" class="lab-prev" d=""/></g></svg>' +
@@ -345,6 +346,7 @@
     $('#lab-power', host).addEventListener('click', function () { power(!running) })
     $('#lab-reset', host).addEventListener('click', function () { if (running) { sim.reset(); events = []; hideBanner(); M.comps.forEach(function (c) { cache[c.id] = null }); step(0.05) } else { events = []; inspector() } })
     $('#lab-undo', host).addEventListener('click', function () { undo(-1) }); $('#lab-redo', host).addEventListener('click', function () { undo(1) })
+    $('#lab-fix', host).addEventListener('click', function () { if (running) { banner('Stop the power first, then Auto-fix.', 'warn'); return } if (root.LabExport) root.LabExport.autoFix(Lab) })
     $('#lab-clear', host).addEventListener('click', function () { if (running) return; if (M.comps.length && !confirm('Clear the whole circuit?')) return; M = blank(); sel = null; renderAll(); inspector(); snapshot() })
     $('#lab-zin', host).addEventListener('click', function () { zoomAt(1.25) }); $('#lab-zout', host).addEventListener('click', function () { zoomAt(0.8) }); $('#lab-fit', host).addEventListener('click', fit)
     svg.addEventListener('wheel', function (ev) { ev.preventDefault(); zoomAt(ev.deltaY < 0 ? 1.12 : 0.89, ev.clientX, ev.clientY) }, { passive: false })
@@ -464,6 +466,8 @@
   Lab.addPart = function (type, x, y, label) { var c = addComp(type, snap(x), snap(y)); if (c && label) { c.label = label; renderComp(c) } return c }
   Lab.focus = function (x, y, w, h) { var r = el.svg.getBoundingClientRect(), k = Math.min(r.width / (w + 80), r.height / (h + 80), 1.5); V.k = k; V.x = r.width / 2 - (x + w / 2) * k; V.y = r.height / 2 - (y + h / 2) * k; applyView() }
   Lab.model = function () { return M }
+  Lab.afterEdit = function () { if (running) power(false); sel = null; renderAll(); inspector(); snapshot() }
+  Lab.say = function (m, kind) { banner(m, kind || 'info') }
   Lab.view = function () { return V }
   Lab.run = function (on) { power(on) }
   Lab.setSpeed = function (s) { speed = s }

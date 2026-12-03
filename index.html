@@ -801,18 +801,18 @@
           </div>
         </div>
         <div class="dd-sub">
+          <button class="dd-item dd-sub-btn" aria-haspopup="true" aria-expanded="false">Wisconsin <span class="caret" aria-hidden="true">›</span></button>
+          <div class="dd-submenu">
+            <button class="dd-item" onclick="navWI('J')">Journeyman electrician</button>
+            <button class="dd-item" onclick="navWI('M')">Master electrician</button>
+          </div>
+        </div>
+        <div class="dd-sub">
           <button class="dd-item dd-sub-btn" aria-haspopup="true" aria-expanded="false">Wyoming <span class="caret" aria-hidden="true">›</span></button>
           <div class="dd-submenu">
             <button class="dd-item" onclick="navST('wy','J')">Journeyman electrician</button>
             <button class="dd-item" onclick="navST('wy','M')">Master electrician</button>
             <button class="dd-item" onclick="navST('wy','A')">All levels</button>
-          </div>
-        </div>
-        <div class="dd-sub">
-          <button class="dd-item dd-sub-btn" aria-haspopup="true" aria-expanded="false">Wisconsin <span class="caret" aria-hidden="true">›</span></button>
-          <div class="dd-submenu">
-            <button class="dd-item" onclick="navWI('J')">Journeyman electrician</button>
-            <button class="dd-item" onclick="navWI('M')">Master electrician</button>
           </div>
         </div>
         <div class="dd-sub">
@@ -1205,7 +1205,7 @@
     <div class="page-sub">Everything here is free. Practice written by VoltCE for the 2023 NEC, with an explanation, a reference and the math behind every answer. Not official exam questions, no CE credit.</div>
     <div class="rec-grid">
       <div class="rec" style="cursor:pointer;--ph:var(--phase-a)" onclick="fcOpen()"><h4>Flashcards</h4><p>Memorize the code: major articles (tier 1), all other articles (tier 2), formulas (tier 3).</p></div>
-      <div class="rec" style="cursor:pointer;--ph:var(--phase-a)" onclick="fcOpen();setTimeout(()=>fcSetLevel('m25'),400)"><h4>Article names: memorize the code book</h4><p>250 is Grounding and Bonding, 240 is Overcurrent Protection. Flashcards and a quiz, major 25 articles or all of them.</p></div>
+      <div class="rec" style="cursor:pointer;--ph:var(--phase-a)" onclick="fcOpen();setTimeout(()=>fcSetLevel('m25'),400)"><h4>Article names: memorize the code book</h4><p>250 is Grounding and Bonding, 240 is Overcurrent Protection. Flashcards and a quiz, the 36 major articles or all of them.</p></div>
       <div class="rec" style="cursor:pointer;--ph:var(--phase-b)" onclick="codeOpen()"><h4>Code article study</h4><p>Pick one article and zip through questions, or randomize across articles. Timer optional.</p></div>
       <div class="rec" style="cursor:pointer;--ph:var(--phase-b)" onclick="idxOpen()"><h4>Index lookup drill</h4><p>Practice finding answers in the code book: pick the index keyword, then pick the section.</p></div>
       <div class="rec" style="cursor:pointer;--ph:var(--phase-a)" onclick="CYCT.open()"><h4>Practice by code cycle</h4><p>2017, 2020, 2023 or 2026 NEC: questions that are correct for your edition, journeyman or master level, plus what changed.</p></div>
@@ -1222,7 +1222,7 @@
 <div id="page-fc" class="page">
   <div class="container">
     <div class="page-title">Code flashcards</div>
-    <div class="page-sub">Memorization cards in three levels. Randomized mix shuffles every card. Code section cards cover the code book article by article: start with the 25 major articles, then add all the rest. Formula cards cover the math. Tap a card to flip it.</div>
+    <div class="page-sub">Memorization cards in three levels. Randomized mix shuffles every card. Code section cards cover the code book article by article: start with the 36 major articles, then add all the rest. Formula cards cover the math. Tap a card to flip it.</div>
     <div class="tabs" id="fc-tiers"></div>
     <div id="fc-scope"></div>
     <div id="fc-cats"></div>
@@ -1324,8 +1324,8 @@
       <div id="auth-alert" style="display:none" class="alert alert-error"></div>
       <div id="register-only" style="display:none">
         <div class="form-grid">
-          <div class="form-group"><label class="form-label">First name</label><input class="form-input" id="reg-first" placeholder="John"></div>
-          <div class="form-group"><label class="form-label">Last name</label><input class="form-input" id="reg-last" placeholder="Smith"></div>
+          <div class="form-group"><label class="form-label">First name</label><input class="form-input" id="reg-first" placeholder="John" autocomplete="given-name"></div>
+          <div class="form-group"><label class="form-label">Last name</label><input class="form-input" id="reg-last" placeholder="Smith" autocomplete="family-name"></div>
         </div>
         <div class="form-group"><label class="form-label">License type</label>
           <select class="form-select" id="reg-license">
@@ -1336,7 +1336,8 @@
             <option>Registered Electrician</option>
           </select>
         </div>
-        <div class="form-group"><label class="form-label">Wisconsin license number</label><input class="form-input" id="reg-licnum" placeholder="J-123456"></div>
+        <div class="form-group"><label class="form-label">License number</label><input class="form-input" id="reg-licnum" placeholder="J-123456"><div style="font-size:12px;color:var(--muted);margin-top:4px">Required. It is printed on your certificate and on the attendance record sent to the state, so enter it exactly as it appears on your license.</div></div>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin:0 0 14px"><input type="checkbox" id="reg-optin" style="margin-top:3px"> <span>Email me about new courses, features and specials (optional, unsubscribe any time).</span></label>
       </div>
       <div class="form-group"><label class="form-label">Email address</label><input class="form-input" type="email" id="auth-email" placeholder="you@email.com"></div>
       <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="auth-pass" placeholder="••••••••"></div>
@@ -1539,19 +1540,19 @@ const COURSES = [
 ]
 
 const STATES = [
-  { name:'Wisconsin', hours:'Master 24 hrs. Check DSPS for other licenses', url:'https://dsps.wi.gov/Pages/Professions/TradesContinuingEducation.aspx', status:'pending' },
+  { name:'Wisconsin', hours:'Master 24 hrs. Check DSPS for other licenses', url:'https://license.wi.gov/s/login/?ec=302&startURL=%2Fs%2F', status:'pending' },
   { name:'Colorado', hours:'See state board', url:'https://dpo.colorado.gov/Electrical/CE', status:'pending' },
   { name:'Texas', hours:'TDLR electricians: licenses, exams, CE', url:'https://www.tdlr.texas.gov/electricians/', status:'pending' },
   { name:'Arizona', hours:'Registrar of Contractors (C-11, R-11, CR-11)', url:'https://roc.az.gov/license-classifications-page', status:'pending' },
   { name:'Florida', hours:'See state board', url:'https://www.myfloridalicense.com', status:'pending' },
   { name:'Tennessee', hours:'Board for Licensing Contractors (CE, LLE)', url:'https://www.tn.gov/commerce/regboards/contractors.html', status:'pending' },
-  { name:'New York City', hours:'DOB Master and Special Electrician', url:'https://bn.nyc-business.nyc.gov/nycbusiness/description/electrician-license', status:'pending' },
+  { name:'New York City', hours:'DOB Master and Special Electrician', url:'https://www.nyc.gov/site/buildings/industry/obtain-a-master-and-special-electrician-license.page', status:'pending' },
   { name:'North Carolina', hours:'Board of Examiners of Electrical Contractors', url:'https://ncleg.gov/EnactedLegislation/Statutes/HTML/ByArticle/Chapter_87/Article_4.html', status:'pending' },
   { name:'South Carolina', hours:'LLR Contractors Licensing Board', url:'https://llr.sc.gov/clb/clb_general.aspx', status:'pending' },
   { name:'Ohio', hours:'See state board', url:'https://www.com.ohio.gov', status:'pending' },
   { name:'Louisiana', hours:'Residential contractors 6 hrs; check LSLBC and local boards', url:'https://lslbc.gov/continuing-education/', status:'pending' },
   { name:'Minnesota', hours:'Journeyworker/master 16 hrs per 2 years (12 on NEC)', url:'https://www.dli.mn.gov/node/2886', status:'pending' },
-  { name:'New York', hours:'Set locally; Suffolk County 8 hrs every 2 years', url:'https://dos.ny.gov/system/files/documents/2026/02/2025-uniform-code-adoption.pdf', status:'pending' },
+  { name:'New York', hours:'Set locally; Suffolk County 8 hrs every 2 years', url:'https://www.mikeholt.com/statelicense.php?id=NY', status:'pending' },
   { name:'Virginia', hours:'3 hrs every 3 years', url:'https://www.dpor.virginia.gov/sites/default/files/boards/Tradesman/A501-27TRADEREGS.pdf', status:'pending' },
   { name:'Washington', hours:'24 hrs every 3 years', url:'https://lni.wa.gov/licensing-permits/electrical/electrical-licensing-exams-education/electrician', status:'pending' },
   { name:'West Virginia', hours:'No CE required', url:'https://firemarshal.wv.gov/fm-divisions/regulatory-licensing', status:'pending' },
@@ -1644,13 +1645,16 @@ async function handleAuth() {
 
   try {
     if (authMode === 'register') {
-      const first = document.getElementById('reg-first').value.trim() || 'Student'
-      const last = document.getElementById('reg-last').value.trim() || ''
+      const first = document.getElementById('reg-first').value.trim()
+      const last = document.getElementById('reg-last').value.trim()
       const license = document.getElementById('reg-license').value
-      const licnum = document.getElementById('reg-licnum').value.trim() || '—'
+      const licnum = document.getElementById('reg-licnum').value.trim()
+      const optin = !!document.getElementById('reg-optin').checked
+      if (!first || !last) throw new Error('Enter your first and last name as they appear on your license.')
+      if (licnum.replace(/[^A-Za-z0-9]/g, '').length < 3) throw new Error('Enter your license number. It is required for your certificate and state records.')
       const { data, error } = await supabaseClient.auth.signUp({
         email, password: pass,
-        options: { data: { first_name: first, last_name: last, license_type: license, license_number: licnum } }
+        options: { data: { first_name: first, last_name: last, license_type: license, license_number: licnum, marketing_opt_in: optin, info_verified_at: new Date().toISOString() } }
       })
       if (error) throw error
       if (data.user) await afterLogin(data.user)
@@ -1681,7 +1685,10 @@ async function afterLogin(user) {
   updateNavForUser(profile)
   renderDashboard(profile, enr || [], comp || [])
   if (profile?.email === ADMIN_EMAIL) await renderAdmin()
-  showPage('dashboard')
+  let back = null
+  try { back = sessionStorage.getItem('vc_return'); sessionStorage.removeItem('vc_return') } catch (e) {}
+  const m = back && back.match(/^\/course\/([a-z0-9-]+)/)
+  if (m) { window._courseSlug = m[1]; showPage('course') } else showPage('dashboard')
 }
 
 function updateNavForUser(profile) {
@@ -1934,11 +1941,10 @@ function filterCourses(filter, btn) {
 }
 
 function renderStates() {
-  document.getElementById('states-grid').innerHTML = STATES.map(s => `
+  document.getElementById('states-grid').innerHTML = STATES.slice().sort((a, b) => a.name.localeCompare(b.name)).map(s => `
     <div class="card-sm" style="cursor:pointer" onclick="window.open('${s.url}','_blank')">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
         <div style="font-size:15px;font-weight:600">${s.name}</div>
-        <span class="badge ${s.status==='active'?'badge-green':'badge-amber'}">${s.status==='active'?'Approved':'Approval pending'}</span>
       </div>
       <div style="font-size:13px;color:var(--muted);margin-bottom:8px">${s.hours}</div>
       <div style="font-size:12px;color:var(--blue)">View requirements →</div>
@@ -2489,9 +2495,9 @@ function theoryOpen() { THEORYT.open() }
 
 // flashcards
 const FC = { dir: 'mix', level: 'code', scope: 'major', cat: 'All', deck: [], i: 0, flipped: false, known: 0, again: [], cats: [] }
-const FC_LEVELS = { m25: '25 major article names', rand: 'Randomized mix', names: 'All article names', code: 'Code section cards', formula: 'Formula cards' }
-// The 25 major articles to know cold: the heaviest-tested parts of the code book.
-const FC_MAJOR = [90, 100, 110, 210, 215, 220, 225, 230, 240, 250, 300, 310, 312, 314, 334, 400, 406, 408, 410, 422, 430, 450, 630, 680, 690]
+const FC_LEVELS = { m25: '36 major article names', rand: 'Randomized mix', names: 'All article names', code: 'Code section cards', formula: 'Formula cards' }
+// The 36 major articles to know cold: the heaviest-tested parts of the code book.
+const FC_MAJOR = [90, 100, 110, 210, 215, 220, 225, 230, 240, 250, 300, 310, 312, 314, 320, 334, 342, 400, 404, 406, 408, 410, 422, 430, 440, 445, 450, 500, 501, 517, 625, 630, 680, 690, 700, 705]
 const fcIsMajor = x => FC_MAJOR.includes(artNum(x.c))
 function fcOpen() { showPage('fc'); document.getElementById('fc-body').innerHTML = '<div class="empty">Loading cards…</div>'; loadData('fc-bank.js', 'FC_BANK', fcStart, 'fc-body') }
 function fcSetLevel(l) { FC.level = l; if (l === 'm25' && FC.dir === 'mix') FC.dir = 'n2t'; FC.cat = 'All'; fcStart() }
@@ -2524,7 +2530,7 @@ function fcStart() {
   const nm = window.ART_NAMES || []
   const dirRow = `<button class="btn-sm cat-chip ${FC.dir === 'n2t' ? 'active' : ''}" onclick="fcSetDir('n2t')">Number → name</button><button class="btn-sm cat-chip ${FC.dir === 't2n' ? 'active' : ''}" onclick="fcSetDir('t2n')">Name → number</button><button class="btn-sm cat-chip ${FC.dir === 'mix' ? 'active' : ''}" onclick="fcSetDir('mix')">Both (2 cards each)</button>`
   document.getElementById('fc-scope').innerHTML = FC.level === 'm25' ? `<div class="row-btns" style="margin:0 0 8px">${dirRow}</div>
-    <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">The 25 articles to know cold: 90, 100, 110, 210, 215, 220, 225, 230, 240, 250, 300, 310, 312, 314, 334, 400, 406, 408, 410, 422, 430, 450, 630, 680, 690. One card each. 250 is Grounding and Bonding, 240 is Overcurrent Protection. Names follow the 2023 NEC.</p>` : FC.level === 'names' ? `<div class="row-btns" style="margin:0 0 8px"><button class="btn-sm cat-chip ${FC.scope === 'major' ? 'active' : ''}" onclick="fcSetScope('major')">Major articles (${nm.filter(a => a.m).length})</button><button class="btn-sm cat-chip ${FC.scope === 'all' ? 'active' : ''}" onclick="fcSetScope('all')">All articles (${nm.length})</button>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">The ${FC_MAJOR.length} articles to know cold: ${FC_MAJOR.join(', ')}. One card each. 250 is Grounding and Bonding, 240 is Overcurrent Protection. Names follow the 2023 NEC.</p>` : FC.level === 'names' ? `<div class="row-btns" style="margin:0 0 8px"><button class="btn-sm cat-chip ${FC.scope === 'major' ? 'active' : ''}" onclick="fcSetScope('major')">Major articles (${nm.filter(a => a.m).length})</button><button class="btn-sm cat-chip ${FC.scope === 'all' ? 'active' : ''}" onclick="fcSetScope('all')">All articles (${nm.length})</button>
     <span style="width:14px"></span><button class="btn-sm cat-chip ${FC.dir === 'mix' ? 'active' : ''}" onclick="fcSetDir('mix')">Both directions</button><button class="btn-sm cat-chip ${FC.dir === 'n2t' ? 'active' : ''}" onclick="fcSetDir('n2t')">Number → name</button><button class="btn-sm cat-chip ${FC.dir === 't2n' ? 'active' : ''}" onclick="fcSetDir('t2n')">Name → number</button></div>
     <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Memorize what each article covers: 250 is Grounding and Bonding, 240 is Overcurrent Protection. Names follow the 2023 NEC. In the 2026 NEC, load calculations moved from Article 220 to Article 120.</p>` : FC.level === 'code' ? `<div class="row-btns" style="margin:0 0 8px"><button class="btn-sm cat-chip ${FC.scope === 'major' ? 'active' : ''}" onclick="fcSetScope('major')">Major articles (${FC_MAJOR.length} articles, ${bank.filter(x => x.t !== 3 && fcIsMajor(x)).length} cards)</button><button class="btn-sm cat-chip ${FC.scope === 'all' ? 'active' : ''}" onclick="fcSetScope('all')">All articles (${nCode} cards)</button></div>
     ${FC.scope === 'major' ? '<p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Major articles: 90, 100, 110, 210, 215, 220, 225, 230, 240, 250, 300, 310, 312, 314, 334, 400, 406, 408, 410, 422, 430, 450, 630, 680, 690. These are where most exam questions come from.</p>' : ''}` : (FC.level === 'rand' ? '<p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Every card, code articles and formulas, in random order.</p>' : '')
@@ -2599,7 +2605,7 @@ function idxNext() { IDX.i++; IDX.step = 1; IDX.kSel = -1; IDX.sSel = -1; idxRen
 const SF_SRC = { wi: { name: 'Wisconsin', ed: 2023, bank: 'WI_BANK', file: 'wi-bank.js', lvl: () => WIT._lvl, back: () => navWI(WIT._lvl) },
   fl: { name: 'Florida', ed: 2020, back: () => navFL(null) } }
 const SF_GONE = { 2026: [220], 2017: [242] }
-const SF_SETS = { mix: 'Randomized mix (all cards)', m25: '25 major article names', names: 'All article names', cmajor: 'Code cards: 25 major articles', call: 'Code cards: all articles', calc: 'Calculation cards', formula: 'Formula cards', theory: 'Electrical theory cards', rules: 'State rules cards' }
+const SF_SETS = { mix: 'Randomized mix (all cards)', m25: '36 major article names', names: 'All article names', cmajor: 'Code cards: 36 major articles', call: 'Code cards: all articles', calc: 'Calculation cards', formula: 'Formula cards', theory: 'Electrical theory cards', rules: 'State rules cards' }
 const SF = { id: null, set: 'mix', cat: 'All', dir: 'mix', deck: [], i: 0, flipped: false, known: 0, again: [], ready: false }
 let _sfChg = null
 function sfInfo(id) {
@@ -3042,13 +3048,13 @@ const LabLoad = (() => {
   const js = src => cache[src] || (cache[src] = new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(e) }))
   const seq = list => list.reduce((p, s) => p.then(() => js(s)), Promise.resolve())
   return {
-    lab() { css('lab.css?v=2'); return seq(['sim-core.js?v=1', 'lab-sym.js?v=1', 'lab.js?v=1', 'lab-examples.js?v=2', 'lab-export.js?v=1', 'lab-assist.js?v=1', 'lab-assist-ui.js?v=1']) },
-    svc() { css('lab.css?v=2'); css('svc.css?v=3'); return seq(['svc-core.js?v=3', 'svc.js?v=3']) },
-    n220() { css('lab.css?v=2'); css('nec220.css?v=2'); return seq(['nec220-core.js?v=1', 'nec220-occ-core.js?v=1', 'nec220.js?v=2']) },
-    course() { return seq(['course.js?v=1']) },
+    lab() { css('lab.css?v=2'); return seq(['lab-pdf.js?v=1', 'sim-core.js?v=1', 'lab-sym.js?v=1', 'lab.js?v=2', 'lab-examples.js?v=2', 'lab-export.js?v=2', 'lab-assist.js?v=1', 'lab-assist-ui.js?v=1']) },
+    svc() { css('lab.css?v=2'); css('svc.css?v=4'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=3', 'svc.js?v=4']) },
+    n220() { css('lab.css?v=2'); css('nec220.css?v=3'); return seq(['lab-pdf.js?v=1', 'nec220-core.js?v=1', 'nec220-occ-core.js?v=1', 'nec220.js?v=3']) },
+    course() { return seq(['course.js?v=2']) },
     shop() { css('shop.css?v=2'); return seq(['shop-data.js?v=1', 'shop.js?v=2']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
-    ladder() { css('lab.css?v=2'); css('ladder.css?v=1'); return seq(['ladder-core.js?v=1', 'ladder.js?v=1']) }
+    ladder() { css('lab.css?v=2'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=3']) }
   }
 })()
 function showPage(id) {
@@ -3195,7 +3201,7 @@ function showAlert(id, msg) {
 </script>
 <script src="state-links.js" defer></script>
 <script src="answer-fx.js" defer></script>
-<script src="nudge.js?v=2" defer></script>
+<script src="nudge.js?v=3" defer></script>
 <script src="goals.js?v=4" defer></script>
 <script src="lablink.js?v=1" defer></script>
 <script src="pwa.js?v=1" defer></script>
