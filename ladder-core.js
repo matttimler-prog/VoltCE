@@ -46,6 +46,15 @@
     function timer(n, preset) { return R.timers[n] || (R.timers[n] = { acc: 0, dn: false, en: false, tt: false, preset: preset || 0 }) }
     function counter(n, preset) { return R.counters[n] || (R.counters[n] = { acc: 0, dn: false, preset: preset || 0, prev: false }) }
     R.reset = function () { R.bits = {}; R.timers = {}; R.counters = {}; R.onsPrev = {}; R.power = {}; R.scans = 0; R.time = 0 }
+    /* mechanical links: a coil linked to a contact moves that contact (ganged contacts); two coils linked to each other are mechanically interlocked */
+    var nodeById = {}, partners = {}
+    var walkN = function f(sr) { sr.nodes.forEach(function (n) { if (n.t === 'par') n.branches.forEach(f); else nodeById[n.id] = n }) }
+    prog.rungs.forEach(walkN)
+    function isCoil(n) { return n && /^(OTE|OTL)$/.test(n.kind) }
+    function isContact(n) { return n && /^(XIC|XIO)$/.test(n.kind) }
+    ;(prog.links || []).forEach(function (l) { var a = nodeById[l.a], b = nodeById[l.b]; if (!a || !b) return; (partners[a.id] = partners[a.id] || []).push(b); (partners[b.id] = partners[b.id] || []).push(a) })
+    function drivenBy(e) { var ps = partners[e.id] || []; for (var i = 0; i < ps.length; i++) if (isCoil(ps[i]) && ps[i].tag) return ps[i]; return null }
+    function lockedOut(e) { var ps = partners[e.id] || []; for (var i = 0; i < ps.length; i++) if (isCoil(ps[i]) && ps[i].tag && ps[i].tag !== e.tag && R.bits[ps[i].tag]) return true; return false }
     R.read = function (t) {
       var s = split(t), n = s[0], m = s[1]
       if (m) {
@@ -60,12 +69,12 @@
     function evalElem(e, p) {
       var k = e.kind, t = e.tag, s, c
       switch (k) {
-        case 'XIC': return p && R.read(t)
-        case 'XIO': return p && !R.read(t)
+        case 'XIC': { var dc = drivenBy(e); return p && (dc ? R.read(dc.tag) : R.read(t)) }
+        case 'XIO': { var dx = drivenBy(e); return p && !(dx ? R.read(dx.tag) : R.read(t)) }
         case 'CMP': { var a = +R.read(e.tag) || 0, b = +e.value || 0, ok = e.op === 'EQU' ? a === b : e.op === 'NEQ' ? a !== b : e.op === 'GRT' ? a > b : e.op === 'GEQ' ? a >= b : e.op === 'LES' ? a < b : a <= b; return p && ok }
         case 'ONS': { var prev = !!R.onsPrev[e.id]; R.onsPrev[e.id] = !!p; return p && !prev }
-        case 'OTE': R.bits[t] = !!p; return p
-        case 'OTL': if (p) R.bits[t] = true; return p
+        case 'OTE': if (p && !R.bits[t] && lockedOut(e)) p = false; R.bits[t] = !!p; return p
+        case 'OTL': if (p && !R.bits[t] && lockedOut(e)) p = false; if (p) R.bits[t] = true; return p
         case 'OTU': if (p) R.bits[t] = false; return p
         case 'TON': s = timer(t, e.preset); s.preset = +e.preset || 0
           if (p) { s.en = true; s.acc = Math.min(s.preset, s.acc + R.dt); s.dn = s.acc >= s.preset; s.tt = !s.dn } else { s.en = false; s.acc = 0; s.dn = false; s.tt = false }
@@ -227,6 +236,34 @@
     return rows.join('\n')
   }
 
+
+  /* auto-fix: tidy what can be fixed safely, report what needs a person */
+  function autoFix(prog) {
+    var fixed = [], left = [], used = {}, counts = {}
+    collectTags(prog).order.forEach(function (b) { used[b] = 1 })
+    function name(pref) { var n = counts[pref] || 0, t; do { n++; t = pref + n } while (used[t]); counts[pref] = n; used[t] = 1; return t }
+    function clean(ser) {
+      ser.nodes = ser.nodes.filter(function (n) {
+        if (n.t !== 'par') return true
+        n.branches.forEach(clean)
+        var keep = n.branches.filter(function (b) { return b.nodes.length })
+        if (keep.length !== n.branches.length) { fixed.push('Removed an empty parallel branch.'); n.branches = keep }
+        if (!n.branches.length) return false
+        return true
+      })
+    }
+    prog.rungs.forEach(function (r, ri) {
+      clean(r)
+      ;(function f(sr) { sr.nodes.forEach(function (n) { if (n.t === 'par') return n.branches.forEach(f); if (!n.tag) { var k = n.kind; n.tag = name(/^(XIC|XIO)$/.test(k) ? 'IN' : /^(OTE|OTL|OTU)$/.test(k) ? 'OUT' : /^(TON|TOF)$/.test(k) ? 'T' : /^(CTU|CTD)$/.test(k) ? 'C' : k === 'RES' ? 'RST' : 'MEM'); fixed.push('Rung ' + ri + ': gave the untagged ' + k + ' the tag ' + n.tag + '.') } }) })(r)
+    })
+    var before = prog.rungs.length
+    prog.rungs = prog.rungs.filter(function (r) { return r.nodes.length })
+    if (prog.rungs.length !== before) fixed.push('Removed ' + (before - prog.rungs.length) + ' empty rung' + (before - prog.rungs.length > 1 ? 's' : '') + '.')
+    var n0 = (prog.links || []).length; normalize(prog); if ((prog.links || []).length !== n0) fixed.push('Removed ' + (n0 - prog.links.length) + ' broken mechanical link(s).')
+    validate(prog).forEach(function (v) { left.push(v.msg) })
+    return { fixed: fixed, left: left }
+  }
+
   function validate(prog) {
     var out = [], info = tagInfo(prog), ct = collectTags(prog), outs = {}
     prog.rungs.forEach(function (r, i) {
@@ -237,5 +274,5 @@
     return out
   }
 
-  return { KINDS: KINDS, OPS: OPS, newProgram: newProgram, newSeries: newSeries, elem: elem, par: par, rung: rung, tag: tag, Runtime: Runtime, mnemonic: mnemonic, toST: toST, tagsCSV: tagsCSV, validate: validate, normalize: normalize, split: split, collectTags: collectTags, uid: uid, linkList: linkList }
+  return { KINDS: KINDS, OPS: OPS, newProgram: newProgram, newSeries: newSeries, elem: elem, par: par, rung: rung, tag: tag, Runtime: Runtime, mnemonic: mnemonic, toST: toST, tagsCSV: tagsCSV, validate: validate, normalize: normalize, split: split, collectTags: collectTags, uid: uid, linkList: linkList, autoFix: autoFix }
 })

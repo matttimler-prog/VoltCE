@@ -5,7 +5,7 @@
   var CW = 92, RH = 66, PAD = 16, RAIL = 26, TOP = 30
   var prog, R = null, sel = null, running = false, speed = 1, hist = [], histI = -1, mounted = null, el = {}, raf = 0, last = 0, acc = 0
   var ins = {}, power = {}, nodeEls = {}, wireEls = [], exName = '', posMap = {}, linkFrom = null, drag = null, ghost = null, dropInd = null, suppressClick = false
-  var CSS = '.lw{fill:none;stroke:#5d6b7a;stroke-width:3;stroke-linecap:round}.lw.on{stroke:#1fa855}.ls{fill:none;stroke:#2b3947;stroke-width:3;stroke-linecap:round}.on .ls,.ls.on{stroke:#1fa855}.lt{font:600 12px system-ui,sans-serif;fill:#22303d;text-anchor:middle}.lt2{font:11px system-ui,sans-serif;fill:#6b7a89;text-anchor:middle}.lt3{font:600 12px system-ui,sans-serif;fill:#6b7a89}.lbx{fill:#fff;stroke:#2b3947;stroke-width:2.5}.on .lbx{fill:#e9f8ef;stroke:#1fa855}.lfill{fill:#2b3947}.on .lfill{fill:#1fa855}.lrail{stroke:#2b3947;stroke-width:5}.lslot{fill:#f4f8ff;stroke:#9db8e0;stroke-width:1.5;stroke-dasharray:4 3}.lsel{fill:rgba(27,95,192,.10);stroke:#1B5FC0;stroke-width:2;stroke-dasharray:5 4}.lcm{font:italic 12px system-ui,sans-serif;fill:#4a5d70}.lnum{font:700 12px ui-monospace,monospace;fill:#7a8794}.lk{fill:none;stroke:#d9730d;stroke-width:2.5;stroke-dasharray:7 4;stroke-linejoin:round;pointer-events:none}.lkd{fill:#d9730d;pointer-events:none}'
+  var CSS = '.lw{fill:none;stroke:#5d6b7a;stroke-width:3;stroke-linecap:round}.lw.on{stroke:#1fa855}.ls{fill:none;stroke:#2b3947;stroke-width:3;stroke-linecap:round}.on .ls,.ls.on{stroke:#1fa855}.lt{font:600 12px system-ui,sans-serif;fill:#22303d;text-anchor:middle}.lt2{font:11px system-ui,sans-serif;fill:#6b7a89;text-anchor:middle}.lt3{font:600 12px system-ui,sans-serif;fill:#6b7a89}.lbx{fill:#fff;stroke:#2b3947;stroke-width:2.5}.on .lbx{fill:#e9f8ef;stroke:#1fa855}.lfill{fill:#2b3947}.on .lfill{fill:#1fa855}.lrail{stroke:#2b3947;stroke-width:5}.lslot{fill:#f4f8ff;stroke:#9db8e0;stroke-width:1.5;stroke-dasharray:4 3}.lsel{fill:rgba(27,95,192,.10);stroke:#1B5FC0;stroke-width:2;stroke-dasharray:5 4}.lcm{font:italic 12px system-ui,sans-serif;fill:#4a5d70}.lnum{font:700 12px ui-monospace,monospace;fill:#7a8794}.lk{fill:none;stroke:#d9730d;stroke-width:2.5;stroke-dasharray:7 4;stroke-linejoin:round;pointer-events:none}.lkd{fill:#d9730d;pointer-events:none}.lk.on{stroke:#e8590c;stroke-width:3.5;animation:lkflow .5s linear infinite}@keyframes lkflow{to{stroke-dashoffset:-22}}@media (prefers-reduced-motion:reduce){.lk.on{animation:none}}'
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
   function clone(o) { return JSON.parse(JSON.stringify(o)) }
@@ -119,7 +119,7 @@
       var u = a, d = b; if (b.y < a.y || (b.y === a.y && b.x < a.x)) { u = b; d = a }
       var ux = u.x + CW / 2, uy = u.y + RH / 2 + 4, dx = d.x + CW / 2, dy = d.y + RH / 2 + 4, gy = Math.min(u.y + RH + 8, d.y - 6)
       var path = (u.y === d.y) ? 'M' + ux + ' ' + (uy - 22) + 'V' + (uy - 28) + 'H' + dx + 'V' + (dy - 22) : (ux === dx ? 'M' + ux + ' ' + uy + 'V' + dy : 'M' + ux + ' ' + uy + 'V' + gy + 'H' + dx + 'V' + dy)
-      o += '<path class="lk" d="' + path + '"/><circle class="lkd" cx="' + ux + '" cy="' + (u.y === d.y ? uy - 22 : uy) + '" r="4"/><circle class="lkd" cx="' + dx + '" cy="' + (u.y === d.y ? dy - 22 : dy) + '" r="4"/>'
+      o += '<path class="lk" data-lk="' + l.a + ',' + l.b + '" d="' + path + '"/><circle class="lkd" cx="' + ux + '" cy="' + (u.y === d.y ? uy - 22 : uy) + '" r="4"/><circle class="lkd" cx="' + dx + '" cy="' + (u.y === d.y ? dy - 22 : dy) + '" r="4"/>'
     })
     return o ? '<g class="lmech">' + o + '</g>' : ''
   }
@@ -160,8 +160,8 @@
     h += '<span class="lab-sel">Speed <select data-a="speed"><option value="1">1×</option><option value="5">5×</option><option value="20">20×</option></select></span><span class="lab-sep"></span>'
     h += '<span class="lab-sel">Examples <select data-a="ex"><option value="">Choose…</option></select></span>'
     h += '<button class="btn btn-outline" data-a="new">New</button><span class="lab-sep"></span>'
-    h += '<button class="btn btn-outline" data-a="undo">Undo</button><button class="btn btn-outline" data-a="redo">Redo</button><span class="lab-sep"></span>'
-    h += '<span class="lab-sel">Export <select data-a="export"><option value="">Choose…</option><option value="st">Structured Text (.st)</option><option value="openplc">OpenPLC project (.st)</option><option value="il">Instruction list (.txt)</option><option value="svg">Ladder diagram (.svg)</option><option value="png">Ladder diagram (.png)</option><option value="csv">Tag list (.csv)</option><option value="json">Save program (.json)</option><option value="print">Print</option></select></span>'
+    h += '<button class="btn btn-outline" data-a="undo">Undo</button><button class="btn btn-outline" data-a="redo">Redo</button><button class="btn btn-outline" data-a="autofix" title="Name untagged parts, remove empty rungs and branches, drop broken links">Auto-fix</button><span class="lab-sep"></span>'
+    h += '<span class="lab-sel">Export <select data-a="export"><option value="">Choose…</option><option value="st">Structured Text (.st)</option><option value="openplc">OpenPLC project (.st)</option><option value="il">Instruction list (.txt)</option><option value="svg">Ladder diagram (.svg)</option><option value="png">Ladder diagram (.png)</option><option value="csv">Tag list (.csv)</option><option value="json">Save program (.json)</option><option value="pdf">PDF document (.pdf)</option><option value="print">Print</option></select></span>'
     h += '<label class="btn btn-outline lad-imp">Import<input type="file" accept=".json,application/json" hidden data-a="import"></label>'
     h += '</div><div class="lad-main"><div class="lad-left"></div><div class="lad-cv"><div class="lad-note"></div><div class="lad-scroll"></div></div><div class="lad-right"></div></div>'
     host.innerHTML = h
@@ -247,7 +247,7 @@
     prog.links = prog.links || []
     if (prog.links.some(function (l) { return (l.a === a && l.b === b) || (l.a === b && l.b === a) })) return setNote('Those two are already linked.')
     prog.links.push({ id: 'l' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), a: a, b: b }); sel = a
-    finishEdit(); setNote('Linked ' + esc(nodeName(a)) + ' and ' + esc(nodeName(b)) + '. This is a mechanical link: it is drawn on the ladder but does not change the logic.')
+    finishEdit(); setNote('Linked ' + esc(nodeName(a)) + ' and ' + esc(nodeName(b)) + '. Mechanical link: a coil linked to a contact moves that contact, and two linked coils lock each other out. Linked parts glow while running.')
   }
 
   /* ---------- drag and drop (mouse, pen and touch) ---------- */
@@ -312,6 +312,7 @@
     if (a === 'run') return toggleRun()
     if (a === 'reset') { R.reset(); paint(); return }
     if (a === 'new') { if (prog.rungs.length && !confirmNew()) return; load(C.newProgram('My program'), ''); setNote('Empty program. Click the rung, then add instructions from the left.'); prog.rungs.push(C.rung([])); sel = prog.rungs[0].id; snap(); render(); return }
+    if (a === 'autofix') { var rr = C.autoFix(prog); finishEdit(); return setNote(rr.fixed.length ? '<b>Auto-fix:</b> ' + rr.fixed.map(esc).join(' ') + (rr.left.length ? ' <b>Still needs you:</b> ' + rr.left.map(esc).join(' ') : ' Nothing else to fix.') : (rr.left.length ? '<b>Nothing safe to fix automatically.</b> Still needs you: ' + rr.left.map(esc).join(' ') : 'Nothing to fix. The program looks good.')) }
     if (a === 'undo') return undo(-1)
     if (a === 'redo') return undo(1)
     if (a === 'rung') { var r = C.rung([]); var f = sel ? find(sel) : null; var at = f ? f.rung + 1 : prog.rungs.length; prog.rungs.splice(at, 0, r); sel = r.id; finishEdit(); return }
@@ -378,6 +379,10 @@
       if (pw) on = p[1] === 'i' ? pw.i : p[1] === 'o' ? pw.o : pw.o
       if (n.tagName === 'g') { var pn = P[p[0]]; var k = find(p[0]); on = !!pn && (k && k.node && /^(OT|TO|CT|RE)/.test(k.node.kind || '') ? pn.i : pn.o) }
       n.classList.toggle('on', !!(running || R.scans) && !!on)
+    })
+    el.host.querySelectorAll('[data-lk]').forEach(function (n) {
+      var ids = n.getAttribute('data-lk').split(','), on = ids.some(function (i) { var q = P[i]; return q && q.o && (running || R.scans) })
+      n.classList.toggle('on', !!on)
     })
     el.host.querySelectorAll('[data-live]').forEach(function (t) {
       var nm = t.getAttribute('data-live'), tm = R.timers[nm], ct = R.counters[nm]
@@ -481,6 +486,19 @@
   /* ---------- exports ---------- */
   function dl(name, text, mime) { var b = new Blob([text], { type: mime || 'text/plain' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 500) }
   function fname(ext) { return 'voltce-' + String(prog.name || 'ladder').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + ext }
+  function pdfOpts() {
+    var tg = LabPDF.csvRows(C.tagsCSV(prog)), tl = C.linkList(prog), v = C.validate(prog)
+    return {
+      name: prog.name || 'ladder', title: prog.name || 'Ladder program', sub: 'VoltCE Ladder Logic', svg: renderSVG(true).svg,
+      tables: [
+        { h: 'Rungs (instruction list)', head: ['Instruction'], rows: C.mnemonic(prog).split('\n').map(function (l) { return [l] }) },
+        { h: 'Tags', head: tg[0], rows: tg.slice(1).filter(function (r) { return r.length > 1 }) },
+        { h: 'Mechanical links', head: ['Part A', 'Part B'], rows: tl.map(function (l) { return [l.a.kind + ' ' + l.a.tag + ' (rung ' + l.a.rung + ')', l.b.kind + ' ' + l.b.tag + ' (rung ' + l.b.rung + ')'] }) },
+        { h: 'Checks', head: ['Finding'], rows: v.map(function (x) { return [x.msg] }) }
+      ],
+      notes: ['A coil linked to a contact moves that contact. Two linked coils lock each other out.']
+    }
+  }
   function doExport(k) {
     if (!k) return
     if (!prog.rungs.length) return setNote('Add at least one rung before exporting.')
@@ -490,7 +508,11 @@
     else if (k === 'csv') dl(fname('-tags.csv'), C.tagsCSV(prog), 'text/csv')
     else if (k === 'json') dl(fname('.json'), JSON.stringify(prog, null, 2), 'application/json')
     else if (k === 'svg') dl(fname('.svg'), renderSVG(true).svg, 'image/svg+xml')
-    else if (k === 'png' || k === 'print') {
+    else if (k === 'pdf' || k === 'print') {
+      if (!window.LabPDF) return setNote('The PDF tool did not load. Reload the page and try again.')
+      var o = pdfOpts(); k === 'pdf' ? LabPDF.save(o) : LabPDF.print(o)
+    }
+    else if (k === 'png') {
       var r = renderSVG(true), img = new Image(), url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(r.svg)
       img.onload = function () {
         var c = document.createElement('canvas'); c.width = r.w * 2; c.height = r.h * 2; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height)
