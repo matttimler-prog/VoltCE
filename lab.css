@@ -116,3 +116,6 @@
   .sh-btn, #lab-zin, #lab-zout, #lab-fit, .sv-sm, .lad-sw, .lad-x, .n2-fx button { min-height: 40px; min-width: 40px; }
   #n2-lnd { width: 22px; height: 22px; }
 }
+.lab-export { background: #1B5FC0; color: #fff; font-weight: 700; font-size: 13px; padding: 3px 4px 3px 12px; border-radius: 10px; box-shadow: 0 2px 6px rgba(27, 95, 192, .35); }
+.lab-export select { border: 0; font-weight: 600; background: #fff; color: #12408a; cursor: pointer; }
+.lab-export:hover, .lab-export:focus-within { background: #12408a; }

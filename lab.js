@@ -151,7 +151,7 @@
       '<button class="btn btn-ghost" id="lab-clear">Clear</button>' +
       '<button class="btn btn-ghost" id="lab-fix" title="Remove broken and duplicate wires, resize breakers and fuses to the load">Auto-fix</button>' +
       '<span class="lab-sep"></span>' +
-      '<label class="lab-sel">Export <select id="lab-exp"><option value="">Choose…</option><option value="diagram">Wiring diagram (SVG)</option><option value="wires">Wire schedule (CSV)</option><option value="pdf">Wiring diagram (PDF document)</option><option value="print">Wiring diagram (print)</option><option value="png">Schematic image (PNG)</option><option value="json">Save circuit (JSON)</option><option value="import">Open a saved circuit…</option></select></label>' +
+      '<label class="lab-sel lab-export">⬇ Export <select id="lab-exp"><option value="">Choose…</option><option value="diagram">Wiring diagram (SVG)</option><option value="wires">Wire schedule (CSV)</option><option value="pdf">Wiring diagram (PDF document)</option><option value="print">Wiring diagram (print)</option><option value="png">Schematic image (PNG)</option><option value="json">Save circuit (JSON)</option><option value="import">Open a saved circuit…</option></select></label>' +
       '<input type="file" id="lab-file" accept=".json,application/json" style="display:none">'
     cvw.innerHTML = '<div class="lab-banner" id="lab-banner" role="alert" hidden></div><div class="lab-goal" id="lab-goal" hidden></div>' +
       '<svg id="lab-svg" class="lab-svg" tabindex="0" aria-label="Circuit canvas"><defs></defs><g id="lab-world"><g id="lab-wires"></g><g id="lab-comps"></g><g id="lab-labels"></g><path id="lab-prev" class="lab-prev" d=""/></g></svg>' +
