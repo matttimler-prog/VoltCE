@@ -4,8 +4,8 @@
   var C = window.LadderCore, KEY = 'voltce_ladder_v1'
   var CW = 92, RH = 66, PAD = 16, RAIL = 26, TOP = 30
   var prog, R = null, sel = null, running = false, speed = 1, hist = [], histI = -1, mounted = null, el = {}, raf = 0, last = 0, acc = 0
-  var ins = {}, power = {}, nodeEls = {}, wireEls = [], exName = ''
-  var CSS = '.lw{fill:none;stroke:#5d6b7a;stroke-width:3;stroke-linecap:round}.lw.on{stroke:#1fa855}.ls{fill:none;stroke:#2b3947;stroke-width:3;stroke-linecap:round}.on .ls,.ls.on{stroke:#1fa855}.lt{font:600 12px system-ui,sans-serif;fill:#22303d;text-anchor:middle}.lt2{font:11px system-ui,sans-serif;fill:#6b7a89;text-anchor:middle}.lt3{font:600 12px system-ui,sans-serif;fill:#6b7a89}.lbx{fill:#fff;stroke:#2b3947;stroke-width:2.5}.on .lbx{fill:#e9f8ef;stroke:#1fa855}.lfill{fill:#2b3947}.on .lfill{fill:#1fa855}.lrail{stroke:#2b3947;stroke-width:5}.lslot{fill:#f4f8ff;stroke:#9db8e0;stroke-width:1.5;stroke-dasharray:4 3}.lsel{fill:rgba(27,95,192,.10);stroke:#1B5FC0;stroke-width:2;stroke-dasharray:5 4}.lcm{font:italic 12px system-ui,sans-serif;fill:#4a5d70}.lnum{font:700 12px ui-monospace,monospace;fill:#7a8794}'
+  var ins = {}, power = {}, nodeEls = {}, wireEls = [], exName = '', posMap = {}, linkFrom = null, drag = null, ghost = null, dropInd = null, suppressClick = false
+  var CSS = '.lw{fill:none;stroke:#5d6b7a;stroke-width:3;stroke-linecap:round}.lw.on{stroke:#1fa855}.ls{fill:none;stroke:#2b3947;stroke-width:3;stroke-linecap:round}.on .ls,.ls.on{stroke:#1fa855}.lt{font:600 12px system-ui,sans-serif;fill:#22303d;text-anchor:middle}.lt2{font:11px system-ui,sans-serif;fill:#6b7a89;text-anchor:middle}.lt3{font:600 12px system-ui,sans-serif;fill:#6b7a89}.lbx{fill:#fff;stroke:#2b3947;stroke-width:2.5}.on .lbx{fill:#e9f8ef;stroke:#1fa855}.lfill{fill:#2b3947}.on .lfill{fill:#1fa855}.lrail{stroke:#2b3947;stroke-width:5}.lslot{fill:#f4f8ff;stroke:#9db8e0;stroke-width:1.5;stroke-dasharray:4 3}.lsel{fill:rgba(27,95,192,.10);stroke:#1B5FC0;stroke-width:2;stroke-dasharray:5 4}.lcm{font:italic 12px system-ui,sans-serif;fill:#4a5d70}.lnum{font:700 12px ui-monospace,monospace;fill:#7a8794}.lk{fill:none;stroke:#d9730d;stroke-width:2.5;stroke-dasharray:7 4;stroke-linejoin:round;pointer-events:none}.lkd{fill:#d9730d;pointer-events:none}'
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
   function clone(o) { return JSON.parse(JSON.stringify(o)) }
@@ -101,6 +101,7 @@
         svg += parts.join('')
         cx += bw + 2 * PAD; h = Math.max(h, pH)
       } else {
+        posMap[n.id] = { x: cx, y: y }
         var isSel = sel === n.id
         svg += wire(cx, cx + 6, n.id + ':i') + '<g class="ln" data-id="' + n.id + '" data-p="' + n.id + ':e">' + (isSel ? '<rect class="lsel" x="' + (cx + 2) + '" y="' + (y + 2) + '" width="' + (CW - 4) + '" height="' + (RH + 6) + '" rx="6"/>' : '') + '<rect x="' + cx + '" y="' + y + '" width="' + CW + '" height="' + (RH + 8) + '" fill="transparent"/>' + symbol(n, cx, y) + '</g>' + wire(cx + CW - 6, cx + CW, n.id + ':o')
         cx += CW
@@ -110,8 +111,21 @@
     if (minW && minW > w) { svg += wire(cx, x + minW, s.id + ':o'); w = minW }
     return { w: w, h: h, svg: svg }
   }
+  /* mechanical links: dashed line from one component down to another, routed through the gap between rungs */
+  function linkSVG() {
+    var o = ''
+    ;(prog.links || []).forEach(function (l) {
+      var a = posMap[l.a], b = posMap[l.b]; if (!a || !b) return
+      var u = a, d = b; if (b.y < a.y || (b.y === a.y && b.x < a.x)) { u = b; d = a }
+      var ux = u.x + CW / 2, uy = u.y + RH / 2 + 4, dx = d.x + CW / 2, dy = d.y + RH / 2 + 4, gy = Math.min(u.y + RH + 8, d.y - 6)
+      var path = (u.y === d.y) ? 'M' + ux + ' ' + (uy - 22) + 'V' + (uy - 28) + 'H' + dx + 'V' + (dy - 22) : (ux === dx ? 'M' + ux + ' ' + uy + 'V' + dy : 'M' + ux + ' ' + uy + 'V' + gy + 'H' + dx + 'V' + dy)
+      o += '<path class="lk" d="' + path + '"/><circle class="lkd" cx="' + ux + '" cy="' + (u.y === d.y ? uy - 22 : uy) + '" r="4"/><circle class="lkd" cx="' + dx + '" cy="' + (u.y === d.y ? dy - 22 : dy) + '" r="4"/>'
+    })
+    return o ? '<g class="lmech">' + o + '</g>' : ''
+  }
   function renderSVG(forExport) {
     var parts = [], y = TOP, maxW = 0, ds = []
+    posMap = {}
     prog.rungs.forEach(function (r) { maxW = Math.max(maxW, draw(r, 0, 0, 0).w) })
     maxW = Math.max(maxW, CW * 6)
     var X0 = 70
@@ -126,6 +140,7 @@
         d.svg + '</g>')
       y += rh
     })
+    parts.push(linkSVG())
     parts.push('<g class="lend"><text class="lnum" x="6" y="' + (y + 14) + '">END</text><line class="lrail" x1="' + X0 + '" y1="' + (y + 8) + '" x2="' + (X0 + maxW) + '" y2="' + (y + 8) + '" style="stroke-width:3"/></g>')
     var W = X0 + maxW + 70, H = y + 36
     return { w: W, h: H, svg: '<svg xmlns="http://www.w3.org/2000/svg" class="lad-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" font-family="system-ui,sans-serif"><style>' + CSS + '</style>' + (forExport ? '<rect width="100%" height="100%" fill="#fff"/><text x="' + X0 + '" y="18" style="font:700 14px system-ui">' + esc(prog.name || 'Ladder program') + ' - VoltCE Ladder Logic</text>' : '') + parts.join('') + '</svg>' }
@@ -157,16 +172,17 @@
       g[1].forEach(function (k) { p += '<button class="lad-pb" data-ins="' + k + '" title="' + esc(C.KINDS[k].label + ': ' + C.KINDS[k].desc) + '"><b>' + k + '</b><span>' + esc(C.KINDS[k].label) + '</span></button>' })
       p += '</div>'
     })
-    p += '<div class="lab-grp-t">Structure</div><div class="lad-pal"><button class="lad-pb" data-a="rung"><b>Rung</b><span>Add a new rung</span></button><button class="lad-pb" data-a="branch" title="Put the selected element in parallel with a new branch"><b>Branch</b><span>Parallel path</span></button><button class="lad-pb" data-a="branch2" title="Add another parallel line next to the selected one"><b>+ Line</b><span>Extra branch</span></button><button class="lad-pb" data-a="del"><b>Delete</b><span>Remove selected</span></button></div>'
-    p += '<div class="lad-help">Click a spot on a rung, then click an instruction to add it. Use <b>Branch</b> on a contact to put another contact in parallel, like a seal-in.</div>'
+    p += '<div class="lab-grp-t">Structure</div><div class="lad-pal"><button class="lad-pb" data-a="rung"><b>Rung</b><span>Add a new rung</span></button><button class="lad-pb" data-a="branch" title="Put the selected element in parallel with a new branch"><b>Branch</b><span>Parallel path</span></button><button class="lad-pb" data-a="branch2" title="Add another parallel line next to the selected one"><b>+ Line</b><span>Extra branch</span></button><button class="lad-pb" data-a="link" title="Mechanically link the selected component to another one, on any rung"><b>Link</b><span>Mechanical link</span></button><button class="lad-pb" data-a="del"><b>Delete</b><span>Remove selected</span></button></div>'
+    p += '<div class="lad-help"><b>Drag</b> an instruction onto a rung, or drag a placed one to move it. You can also click a spot on a rung, then click an instruction to add it. Use <b>Branch</b> on a contact to put another contact in parallel, like a seal-in.</div>'
     left.innerHTML = p
     host.addEventListener('click', onClick)
     host.addEventListener('change', onChange)
     host.addEventListener('input', onInput)
     host.addEventListener('pointerdown', onDown)
+    host.addEventListener('pointerdown', dragDown)
     host.addEventListener('pointerup', onUp)
     host.addEventListener('pointercancel', onUp)
-    document.addEventListener('keydown', function (e) { if (!mounted || !el.host.isConnected || !el.host.offsetParent) return; if (/input|select|textarea/i.test(e.target.tagName || '')) return; if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); del() } else if (e.key === 'Escape') { sel = null; render() } else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(e.shiftKey ? 1 : -1) } })
+    document.addEventListener('keydown', function (e) { if (!mounted || !el.host.isConnected || !el.host.offsetParent) return; if (/input|select|textarea/i.test(e.target.tagName || '')) return; if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); del() } else if (e.key === 'Escape') { if (linkFrom) { cancelLink() } else { sel = null; render() } } else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(e.shiftKey ? 1 : -1) } })
     var ex = $('[data-a=ex]'); Object.keys(EXAMPLES).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = EXAMPLES[k].title; ex.appendChild(o) })
   }
   function onUp() { Object.keys(pbHeld).forEach(function (n) { ins[n] = false }); pbHeld = {}; paintIO() }
@@ -178,6 +194,9 @@
   }
   function onClick(e) {
     var t = e.target
+    if (suppressClick) { suppressClick = false; return }
+    var dlk = t.closest('[data-dellink]'); if (dlk) { prog.links = (prog.links || []).filter(function (l) { return l.id !== dlk.getAttribute('data-dellink') }); snap(); render(); return }
+    if (linkFrom && !t.closest('[data-id]') && !t.closest('button, select, input, label')) { cancelLink(); return }
     var ib = t.closest('[data-ins]'); if (ib) return insert(ib.getAttribute('data-ins'))
     var ab = t.closest('[data-a]')
     if (ab && ab.tagName === 'BUTTON') return action(ab.getAttribute('data-a'), ab)
@@ -185,7 +204,8 @@
     if (ti) { var n = ti.getAttribute('data-tagin'), tg = tagsMap()[n]; if (tg && tg.dev !== 'pb') { ins[n] = !ins[n]; paintIO(); if (!running) tickOnce() } return }
     var chip = t.closest('[data-chip]'); if (chip) { setTag(chip.getAttribute('data-chip')); return }
     var dt = t.closest('[data-deltag]'); if (dt) { prog.tags = prog.tags.filter(function (x) { return x.name !== dt.getAttribute('data-deltag') }); snap(); renderSide(); return }
-    var n2 = t.closest('[data-id]'); if (n2) { sel = n2.getAttribute('data-id'); renderCanvas(); renderSide(); return }
+    var n2 = t.closest('[data-id]'); if (n2 && linkFrom) { var to = n2.getAttribute('data-id'); if (to === linkFrom) return; addLink(linkFrom, to); return }
+    if (n2) { sel = n2.getAttribute('data-id'); renderCanvas(); renderSide(); return }
     var sl = t.closest('[data-slot]'); if (sl) { sel = sl.getAttribute('data-slot'); renderCanvas(); renderSide(); return }
     var ru = t.closest('[data-rung]'); if (ru) { sel = ru.getAttribute('data-rung'); renderCanvas(); renderSide(); return }
   }
@@ -211,7 +231,83 @@
   }
   function updNodeLabel() { var f = find(sel); if (!f || f.kind !== 'node') return; var g = el.host.querySelector('[data-id="' + sel + '"] .lt'); if (g) g.textContent = f.node.tag || '?' }
   function setTag(name) { var f = find(sel); if (!f || f.kind !== 'node') return; f.node.tag = name; finishEdit() }
-  function finishEdit() { autoTags(); rebuildRuntime(); snap(); render() }
+  function pruneLinks() { prog.links = (prog.links || []).filter(function (l) { var a = find(l.a), b = find(l.b); return a && b && a.kind === 'node' && b.kind === 'node' }) }
+  function finishEdit() { autoTags(); pruneLinks(); rebuildRuntime(); snap(); render() }
+  function nodeName(id) { var f = find(id); return f && f.kind === 'node' ? (f.node.kind + ' ' + (f.node.tag || '?') + ' (rung ' + f.rung + ')') : '' }
+  function startLink() {
+    var f = sel ? find(sel) : null
+    if (!f || f.kind !== 'node' || f.node.t === 'par') return setNote('Click a component first, then press Link and click the component it is mechanically linked to.')
+    linkFrom = sel; el.host.classList.add('lad-linking')
+    setNote('Linking <b>' + esc(nodeName(linkFrom)) + '</b>. Click the component it is mechanically linked to, on any rung. Press Esc to cancel.')
+  }
+  function cancelLink() { linkFrom = null; el.host.classList.remove('lad-linking'); setNote('') }
+  function addLink(a, b) {
+    var fa = find(a), fb = find(b); cancelLink()
+    if (!fa || !fb || fa.kind !== 'node' || fb.kind !== 'node') return
+    prog.links = prog.links || []
+    if (prog.links.some(function (l) { return (l.a === a && l.b === b) || (l.a === b && l.b === a) })) return setNote('Those two are already linked.')
+    prog.links.push({ id: 'l' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), a: a, b: b }); sel = a
+    finishEdit(); setNote('Linked ' + esc(nodeName(a)) + ' and ' + esc(nodeName(b)) + '. This is a mechanical link: it is drawn on the ladder but does not change the logic.')
+  }
+
+  /* ---------- drag and drop (mouse, pen and touch) ---------- */
+  function dragDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    var pb = e.target.closest('[data-ins]'), nd = !pb && e.target.closest('.ln[data-id]')
+    if (!pb && !nd) return
+    drag = { kind: pb ? pb.getAttribute('data-ins') : null, id: nd ? nd.getAttribute('data-id') : null, x: e.clientX, y: e.clientY, on: false }
+    document.addEventListener('pointermove', dragMove); document.addEventListener('pointerup', dragUp); document.addEventListener('pointercancel', dragEnd)
+  }
+  function dropTarget(x, y) {
+    var t = document.elementFromPoint(x, y), sc = $('.lad-scroll'); if (!t || !sc || !sc.contains(t)) return null
+    var n = t.closest('.ln[data-id]')
+    if (n) { var r = n.getBoundingClientRect(); return { type: 'node', id: n.getAttribute('data-id'), after: x > r.left + r.width / 2, rect: r } }
+    var sl = t.closest('[data-slot]'); if (sl) return { type: 'series', id: sl.getAttribute('data-slot'), rect: sl.getBoundingClientRect() }
+    var ru = t.closest('[data-rung]'); if (ru) return { type: 'series', id: ru.getAttribute('data-rung'), rect: ru.getBoundingClientRect() }
+    return null
+  }
+  function dragMove(e) {
+    if (!drag) return
+    if (!drag.on) {
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 8) return
+      drag.on = true; ghost = document.createElement('div'); ghost.className = 'lad-ghost'
+      var f = drag.id ? find(drag.id) : null, k = drag.kind || (f && f.node.kind)
+      ghost.textContent = k + (f && f.node.tag ? ' ' + f.node.tag : ''); document.body.appendChild(ghost)
+      dropInd = document.createElement('div'); dropInd.className = 'lad-dropind'; document.body.appendChild(dropInd)
+    }
+    e.preventDefault()
+    ghost.style.left = (e.clientX + 12) + 'px'; ghost.style.top = (e.clientY + 12) + 'px'
+    var tg = dropTarget(e.clientX, e.clientY)
+    if (!tg || (tg.type === 'node' && tg.id === drag.id)) { dropInd.style.display = 'none'; return }
+    var r = tg.rect, s = dropInd.style; s.display = 'block'
+    if (tg.type === 'node') { s.left = (tg.after ? r.right : r.left) - 2 + 'px'; s.top = r.top + 'px'; s.width = '4px'; s.height = r.height + 'px'; dropInd.className = 'lad-dropind bar' }
+    else { s.left = r.left + 'px'; s.top = r.top + 'px'; s.width = r.width + 'px'; s.height = r.height + 'px'; dropInd.className = 'lad-dropind box' }
+  }
+  function dragUp(e) {
+    var d = drag; dragEnd()
+    if (!d || !d.on) return
+    suppressClick = true; setTimeout(function () { suppressClick = false }, 0)
+    var tg = dropTarget(e.clientX, e.clientY); if (tg) dropAt(d, tg)
+  }
+  function dragEnd() {
+    document.removeEventListener('pointermove', dragMove); document.removeEventListener('pointerup', dragUp); document.removeEventListener('pointercancel', dragEnd)
+    if (ghost) ghost.remove(); if (dropInd) dropInd.remove(); ghost = dropInd = null
+    var d = drag; drag = null; return d
+  }
+  function dropAt(d, tg) {
+    var node, src = null
+    if (d.id) { src = find(d.id); if (!src || src.kind !== 'node') return; node = src.node; if (tg.type === 'node' && tg.id === d.id) return }
+    else node = C.elem(d.kind, '')
+    var ts, anchor = null, after = false
+    if (tg.type === 'node') { var tf = find(tg.id); if (!tf || tf.kind !== 'node') return; ts = tf.series; anchor = tf.node; after = tg.after }
+    else { var sf = find(tg.id); if (!sf || sf.kind !== 'series') return; ts = sf.node }
+    if (src) src.series.nodes.splice(src.index, 1)
+    var at = anchor ? ts.nodes.indexOf(anchor) + (after ? 1 : 0) : ts.nodes.length
+    ts.nodes.splice(at, 0, node)
+    if (src && src.parent) cleanup(prog.rungs[src.rung])
+    sel = node.id; finishEdit()
+    if (!d.id) { var inp = $('[data-f=tag]'); if (inp) { try { inp.focus() } catch (er) { } } }
+  }
   function action(a, btn) {
     if (a === 'run') return toggleRun()
     if (a === 'reset') { R.reset(); paint(); return }
@@ -219,6 +315,7 @@
     if (a === 'undo') return undo(-1)
     if (a === 'redo') return undo(1)
     if (a === 'rung') { var r = C.rung([]); var f = sel ? find(sel) : null; var at = f ? f.rung + 1 : prog.rungs.length; prog.rungs.splice(at, 0, r); sel = r.id; finishEdit(); return }
+    if (a === 'link') return startLink()
     if (a === 'branch') return branch()
     if (a === 'branch2') return branch2()
     if (a === 'del') return del()
@@ -309,11 +406,14 @@
       if (/^(TON|TOF)$/.test(n.kind)) h += '<label class="lad-f">Preset (seconds)<input data-f="preset" type="number" min="0" step="0.5" value="' + esc(n.preset) + '"></label>'
       if (/^(CTU|CTD)$/.test(n.kind)) h += '<label class="lad-f">Preset (counts)<input data-f="preset" type="number" min="1" step="1" value="' + esc(n.preset) + '"></label>'
       if (n.kind === 'CMP') h += '<label class="lad-f">Compare<select data-f="op">' + Object.keys(C.OPS).map(function (k) { return '<option value="' + k + '"' + (n.op === k ? ' selected' : '') + '>' + C.OPS[k][0] + '</option>' }).join('') + '</select></label><label class="lad-f">To<input data-f="value" type="number" value="' + esc(n.value) + '"></label>'
+      h += '<button class="btn btn-outline lad-linkbtn" data-a="link" title="Draw a dashed mechanical link from this component to another, on any rung">Link to another component</button>'
+      h += linkRows(n.id)
       if (/^(TON|TOF|CTU|CTD)$/.test(n.kind)) h += '<div class="lad-desc">Use <b>' + esc(n.tag || 'TAG') + '.DN</b> (done) in another contact, or <b>.ACC</b> in a compare.</div>'
     } else if (f && f.kind === 'series' && !f.parent) {
       h += '<label class="lad-f">Rung comment<input data-f="comment" value="' + esc(f.node.comment) + '" placeholder="What does this rung do?"></label>'
     } else if (f) h += '<div class="lad-desc">Pick an instruction on the left to add it here.</div>'
     else h += '<label class="lad-f">Program name<input data-f="name" value="' + esc(prog.name) + '"></label>'
+    if (!(f && f.kind === 'node') && (prog.links || []).length) h += '<div class="lab-grp-t">Mechanical links</div>' + linkRows(null)
     var v = C.validate(prog)
     h += '<div class="lab-grp-t">I/O</div><div class="lad-io">'
     var ins2 = prog.tags.filter(function (t) { return t.kind === 'input' }), outs = prog.tags.filter(function (t) { return t.kind === 'output' })
@@ -325,6 +425,15 @@
     if (v.length) h += '<div class="lad-warn"><b>Check your program</b>' + v.slice(0, 6).map(function (x) { return '<div>' + esc(x.msg) + '</div>' }).join('') + '</div>'
     side.innerHTML = h
     paintIO()
+  }
+  function linkRows(id) {
+    var rows = C.linkList(prog).filter(function (l) { return !id || prog.links.some(function (k) { return k.id === l.id && (k.a === id || k.b === id) }) })
+    if (!rows.length) return id ? '<div class="lad-desc">Not linked to anything yet. A mechanical link joins parts that move together, like the contact blocks on one pushbutton or two contactors with a mechanical interlock. It is not an electrical connection.</div>' : ''
+    return '<div class="lad-links">' + rows.map(function (l) {
+      var k = prog.links.filter(function (x) { return x.id === l.id })[0], other = id ? (k.a === id ? l.b : l.a) : null
+      var txt = id ? 'Linked to <b>' + esc(other.kind + ' ' + other.tag) + '</b> (rung ' + other.rung + ')' : '<b>' + esc(l.a.tag) + '</b> (rung ' + l.a.rung + ') ↔ <b>' + esc(l.b.tag) + '</b> (rung ' + l.b.rung + ')'
+      return '<div class="lad-lk"><span>' + txt + '</span><button class="lad-x" data-dellink="' + esc(l.id) + '" title="Remove this link">×</button></div>'
+    }).join('') + '</div>'
   }
   function setNote(t) { var n = $('.lad-note'); n.innerHTML = t || ''; n.style.display = t ? '' : 'none' }
   function updBtns() {

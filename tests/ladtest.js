@@ -33,4 +33,12 @@ const st=L.toST(p);ok(/MOTOR := \(START OR MOTOR\) AND NOT STOP;/.test(st),'ST s
 console.log(st)
 console.log(L.mnemonic(p));console.log(L.tagsCSV(p))
 p=L.newProgram('T');p.rungs.push(Rg([E('XIC','IN'),E('TON','T1',{preset:2}),E('OTE','Q')]),Rg([E('XIC','PB'),E('CTU','C1',{preset:3})]),Rg([E('XIC','R'),E('RES','C1')]),Rg([E('XIC','PB'),E('ONS','x'),E('OTL','Z')]));console.log(L.toST(p,{openplc:true}))
+// mechanical links
+{const a=E('XIC','PB1'),b=E('XIO','PB1'),c=E('OTE','M');const q=L.newProgram('Links');q.rungs.push(Rg([a,c]),Rg([b,E('OTE','N')]));q.links=[{id:'l1',a:a.id,b:b.id},{id:'l2',a:a.id,b:a.id},{id:'bad',a:'zz',b:b.id}]
+L.normalize(q);ok(q.links.length===2,'normalize drops self-links only: '+q.links.length)
+q.links=[{id:'l1',a:a.id,b:b.id},{id:'bad',a:'zz',b:b.id}]
+const ll=L.linkList(q);ok(ll.length===1&&ll[0].a.rung===0&&ll[0].b.rung===1&&ll[0].b.kind==='XIO','linkList skips dangling')
+ok(/Mechanical link: XIC PB1 \(rung 0\) <-> XIO PB1 \(rung 1\)/.test(L.toST(q))&&/\/\/ Mechanical link/.test(L.mnemonic(q)),'exports mention link')
+const R1=L.Runtime(q);R1.set('PB1',true);R1.step();ok(R1.read('M')&&!R1.read('N'),'links do not change logic')
+const old=L.newProgram('Old');delete old.links;L.normalize(old);ok(Array.isArray(old.links)&&!old.links.length,'old programs get links[]')}
 console.log('pass',pass,'fail',fail);process.exit(fail?1:0)

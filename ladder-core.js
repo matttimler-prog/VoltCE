@@ -25,7 +25,7 @@
   function elem(kind, tag, extra) { var e = { id: uid('n'), t: 'elem', kind: kind, tag: tag || '' }; if (extra) for (var k in extra) e[k] = extra[k]; if ((kind === 'TON' || kind === 'TOF') && e.preset === undefined) e.preset = 3; if ((kind === 'CTU' || kind === 'CTD') && e.preset === undefined) e.preset = 5; if (kind === 'CMP') { e.op = e.op || 'GEQ'; if (e.value === undefined) e.value = 1 } return e }
   function par(branches) { return { id: uid('n'), t: 'par', branches: branches } }
   function rung(nodes, comment) { var s = newSeries(nodes); s.comment = comment || ''; return s }
-  function newProgram(name) { return { name: name || 'Program', rungs: [], tags: [] } }
+  function newProgram(name) { return { name: name || 'Program', rungs: [], tags: [], links: [] } }
   function tag(name, kind, comment, dev) { var t = { name: name, kind: kind, comment: comment || '' }; if (dev) t.dev = dev; return t }
 
   /* make sure every series/node has a unique id (after loading JSON) */
@@ -34,6 +34,7 @@
     function fixId(o, pre) { if (!o.id || seen[o.id]) o.id = uid(pre); seen[o.id] = 1 }
     function ser(s) { fixId(s, 's'); (s.nodes = s.nodes || []).forEach(function (n) { fixId(n, 'n'); if (n.t === 'par') (n.branches = n.branches || []).forEach(ser) }) }
     p.rungs = p.rungs || []; p.tags = p.tags || []; p.rungs.forEach(ser)
+    p.links = (Array.isArray(p.links) ? p.links : []).filter(function (l) { return l && l.a && l.b && l.a !== l.b })
     return p
   }
 
@@ -97,6 +98,16 @@
     return R
   }
 
+  /* mechanical links: dashed ganged-contact style links between components, drawn on the ladder but never part of the logic */
+  function linkList(prog) {
+    var info = {}
+    prog.rungs.forEach(function (r, i) { (function f(s) { s.nodes.forEach(function (n) { if (n.t === 'par') n.branches.forEach(f); else info[n.id] = { rung: i, kind: n.kind, tag: n.tag || '?' } }) })(r) })
+    var out = []
+    ;(prog.links || []).forEach(function (l) { if (info[l.a] && info[l.b]) out.push({ id: l.id, a: info[l.a], b: info[l.b] }) })
+    return out
+  }
+  function linkText(prog) { return linkList(prog).map(function (l) { return 'Mechanical link: ' + l.a.kind + ' ' + l.a.tag + ' (rung ' + l.a.rung + ') <-> ' + l.b.kind + ' ' + l.b.tag + ' (rung ' + l.b.rung + ')' }) }
+
   /* ---------- text exports ---------- */
   function mnemonic(prog) {
     function node(n) {
@@ -107,7 +118,7 @@
       return a + ')'
     }
     function ser(s) { return s.nodes.map(node).join('') }
-    return prog.rungs.map(function (r, i) { return (r.comment ? '// Rung ' + i + ': ' + r.comment + '\n' : '') + 'N: ' + ser(r) + ';' }).join('\n')
+    return prog.rungs.map(function (r, i) { return (r.comment ? '// Rung ' + i + ': ' + r.comment + '\n' : '') + 'N: ' + ser(r) + ';' }).concat(linkText(prog).map(function (t) { return '// ' + t })).join('\n')
   }
 
   var RESERVED = 'IN,OUT,AT,IF,THEN,ELSE,END_IF,FOR,TO,DO,BY,WHILE,REPEAT,UNTIL,CASE,OF,VAR,END_VAR,TRUE,FALSE,AND,OR,XOR,NOT,MOD,PROGRAM,END_PROGRAM,TASK,TIME,BOOL,INT,REAL,TON,TOF,TP,CTU,CTD,R_TRIG,F_TRIG,R,S,Q,PT,ET,PV,CV,CU,CD,LD,CLK,EXIT,RETURN,FUNCTION,TYPE,STRUCT,ARRAY,STRING,WORD,DINT'.split(',')
@@ -198,6 +209,7 @@
       o.push('  END_VAR')
     }
     o.push('')
+    linkText(prog).forEach(function (t) { stmts.push('(* ' + t + ' *)') })
     stmts.forEach(function (s) { o.push(s ? '  ' + s : '') })
     o.push('END_PROGRAM')
     if (opts.openplc) {
@@ -225,5 +237,5 @@
     return out
   }
 
-  return { KINDS: KINDS, OPS: OPS, newProgram: newProgram, newSeries: newSeries, elem: elem, par: par, rung: rung, tag: tag, Runtime: Runtime, mnemonic: mnemonic, toST: toST, tagsCSV: tagsCSV, validate: validate, normalize: normalize, split: split, collectTags: collectTags, uid: uid }
+  return { KINDS: KINDS, OPS: OPS, newProgram: newProgram, newSeries: newSeries, elem: elem, par: par, rung: rung, tag: tag, Runtime: Runtime, mnemonic: mnemonic, toST: toST, tagsCSV: tagsCSV, validate: validate, normalize: normalize, split: split, collectTags: collectTags, uid: uid, linkList: linkList }
 })

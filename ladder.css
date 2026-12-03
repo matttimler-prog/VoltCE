@@ -37,3 +37,15 @@
 .lad-run .dot { width: 12px; height: 12px; border-radius: 50%; background: #9aa5b1; }
 .lad-run.on { background: #e9f8ef; border-color: #1f9d55; color: #14693a; } .lad-run.on .dot { background: #1fd36b; box-shadow: 0 0 10px #1fd36b; }
 @media (max-width: 980px) { .lad-main { grid-template-columns: 1fr; } .lad-left, .lad-right { border: 0; max-height: none; } .lad-left { border-bottom: 1px solid var(--border); } .lad-pal { grid-template-columns: repeat(4, 1fr); } .lad-right { border-top: 1px solid var(--border); } .lad-scroll { max-height: 520px; } }
+
+.lad-pb { touch-action: none; user-select: none; -webkit-user-select: none; }
+.lad-svg .ln { touch-action: none; }
+.lad-ghost { position: fixed; z-index: 9999; pointer-events: none; padding: 5px 10px; border-radius: 8px; background: #1B5FC0; color: #fff; font: 700 12px ui-monospace, monospace; box-shadow: 0 6px 18px rgba(0,0,0,.25); opacity: .92; }
+.lad-dropind { position: fixed; z-index: 9998; pointer-events: none; display: none; }
+.lad-dropind.bar { background: #1fa855; border-radius: 2px; box-shadow: 0 0 8px rgba(31,168,85,.7); }
+.lad-dropind.box { border: 2px dashed #1fa855; border-radius: 8px; background: rgba(31,168,85,.07); }
+.lad-linking .lad-svg .ln { cursor: crosshair; }
+.lad-linking .lad-svg .ln:hover rect:first-child { fill: rgba(217,115,13,.14); }
+.lad-linkbtn { margin: 6px 0 2px; font-size: 12px; padding: 6px 10px; border-color: #d9730d; color: #8a4a06; }
+.lad-links { margin: 4px 0 8px; }
+.lad-lk { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px; margin-top: 4px; border-left: 3px dashed #d9730d; background: #fff7ee; border-radius: 4px; font-size: 12px; }

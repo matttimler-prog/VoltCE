@@ -1532,19 +1532,19 @@ const COURSES = [
 ]
 
 const STATES = [
-  { name:'Wisconsin', hours:'Master 24 hrs. Check DSPS for other licenses', url:'https://dsps.wi.gov/Pages/Professions/TradesContinuingEducation.aspx', status:'pending' },
+  { name:'Wisconsin', hours:'Master 24 hrs. Check DSPS for other licenses', url:'https://license.wi.gov/s/login/?ec=302&startURL=%2Fs%2F', status:'pending' },
   { name:'Colorado', hours:'See state board', url:'https://dpo.colorado.gov/Electrical/CE', status:'pending' },
   { name:'Texas', hours:'TDLR electricians: licenses, exams, CE', url:'https://www.tdlr.texas.gov/electricians/', status:'pending' },
   { name:'Arizona', hours:'Registrar of Contractors (C-11, R-11, CR-11)', url:'https://roc.az.gov/license-classifications-page', status:'pending' },
   { name:'Florida', hours:'See state board', url:'https://www.myfloridalicense.com', status:'pending' },
   { name:'Tennessee', hours:'Board for Licensing Contractors (CE, LLE)', url:'https://www.tn.gov/commerce/regboards/contractors.html', status:'pending' },
-  { name:'New York City', hours:'DOB Master and Special Electrician', url:'https://bn.nyc-business.nyc.gov/nycbusiness/description/electrician-license', status:'pending' },
+  { name:'New York City', hours:'DOB Master and Special Electrician', url:'https://www.nyc.gov/site/buildings/industry/obtain-a-master-and-special-electrician-license.page', status:'pending' },
   { name:'North Carolina', hours:'Board of Examiners of Electrical Contractors', url:'https://ncleg.gov/EnactedLegislation/Statutes/HTML/ByArticle/Chapter_87/Article_4.html', status:'pending' },
   { name:'South Carolina', hours:'LLR Contractors Licensing Board', url:'https://llr.sc.gov/clb/clb_general.aspx', status:'pending' },
   { name:'Ohio', hours:'See state board', url:'https://www.com.ohio.gov', status:'pending' },
   { name:'Louisiana', hours:'Residential contractors 6 hrs; check LSLBC and local boards', url:'https://lslbc.gov/continuing-education/', status:'pending' },
   { name:'Minnesota', hours:'Journeyworker/master 16 hrs per 2 years (12 on NEC)', url:'https://www.dli.mn.gov/node/2886', status:'pending' },
-  { name:'New York', hours:'Set locally; Suffolk County 8 hrs every 2 years', url:'https://dos.ny.gov/system/files/documents/2026/02/2025-uniform-code-adoption.pdf', status:'pending' },
+  { name:'New York', hours:'Set locally; Suffolk County 8 hrs every 2 years', url:'https://www.mikeholt.com/statelicense.php?id=NY', status:'pending' },
   { name:'Virginia', hours:'3 hrs every 3 years', url:'https://www.dpor.virginia.gov/sites/default/files/boards/Tradesman/A501-27TRADEREGS.pdf', status:'pending' },
   { name:'Washington', hours:'24 hrs every 3 years', url:'https://lni.wa.gov/licensing-permits/electrical/electrical-licensing-exams-education/electrician', status:'pending' },
   { name:'West Virginia', hours:'No CE required', url:'https://firemarshal.wv.gov/fm-divisions/regulatory-licensing', status:'pending' },
@@ -1931,7 +1931,6 @@ function renderStates() {
     <div class="card-sm" style="cursor:pointer" onclick="window.open('${s.url}','_blank')">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
         <div style="font-size:15px;font-weight:600">${s.name}</div>
-        <span class="badge ${s.status==='active'?'badge-green':'badge-amber'}">${s.status==='active'?'Approved':'Approval pending'}</span>
       </div>
       <div style="font-size:13px;color:var(--muted);margin-bottom:8px">${s.hours}</div>
       <div style="font-size:12px;color:var(--blue)">View requirements →</div>
@@ -3040,7 +3039,7 @@ const LabLoad = (() => {
     n220() { css('lab.css?v=2'); css('nec220.css?v=2'); return seq(['nec220-core.js?v=1', 'nec220-occ-core.js?v=1', 'nec220.js?v=2']) },
     course() { return seq(['course.js?v=1']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
-    ladder() { css('lab.css?v=2'); css('ladder.css?v=1'); return seq(['ladder-core.js?v=1', 'ladder.js?v=1']) }
+    ladder() { css('lab.css?v=2'); css('ladder.css?v=2'); return seq(['ladder-core.js?v=2', 'ladder.js?v=2']) }
   }
 })()
 function showPage(id) {
