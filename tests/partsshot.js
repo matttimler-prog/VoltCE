@@ -1,0 +1,12 @@
+// usage: node tests/partsshot.js <module.js> <componentId> <outPrefix>   (needs the static server: python3 -m http.server 8765 in the repo root)
+const { chromium } = require('playwright')
+;(async () => {
+  const [mod, id, out] = process.argv.slice(2), b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 })
+  const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()))
+  await p.goto('http://localhost:8765/tests/parts-harness.html?m=' + mod + '&c=' + id); await p.waitForTimeout(400)
+  await p.screenshot({ path: out + '-explore.png' })
+  await p.evaluate(() => { const r = document.getElementById('r')._pl; r.state.tab = 'explore'; const s = document.querySelector('.pl-ex input[data-a=exp]'); if (s) { s.value = 100; s.dispatchEvent(new Event('input', { bubbles: true })) } })
+  await p.waitForTimeout(700); await p.screenshot({ path: out + '-exploded.png' })
+  await p.click('[data-t=learn]'); await p.waitForTimeout(300); await p.click('[data-a=next]'); await p.waitForTimeout(700); await p.screenshot({ path: out + '-learn.png' })
+  console.log(errs.length ? 'ERRORS: ' + errs.join(' | ') : 'no console errors'); await b.close()
+})()
