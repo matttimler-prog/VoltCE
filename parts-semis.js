@@ -225,7 +225,7 @@
     controls: [
       { id: 'V', label: 'AC input (volts rms)', min: 12, max: 240, step: 1, val: 24, unit: 'V' },
       { id: 'I', label: 'Load current', min: 0.1, max: 10, step: 0.1, val: 1, unit: 'A' },
-      { id: 'C', label: 'Filter capacitance', min: 100, max: 22000, step: 100, val: 4700, unit: 'µF' },
+      { id: 'C', label: 'Filter capacitance (µF)', min: 100, max: 22000, step: 100, val: 4700, unit: '' },
       { id: 'f', label: 'Line frequency', type: 'select', val: 60, opts: [[50, '50 Hz'], [60, '60 Hz']] },
       { id: 'mode', label: 'Rectifier type', type: 'select', val: 2, opts: [[1, 'Half-wave (one diode)'], [2, 'Full-wave bridge (four diodes)']] }
     ],
@@ -357,7 +357,7 @@
     controls: [
       { id: 'Vs', label: 'Supply voltage', min: 3, max: 48, step: 0.5, val: 12, unit: 'V' },
       { id: 'led', label: 'LED color (forward voltage)', type: 'select', val: 1.9, opts: [[1.9, 'Red, about 1.9 V'], [2.1, 'Yellow or amber, about 2.1 V'], [3.1, 'Blue or true green, about 3.1 V'], [3.2, 'White, about 3.2 V']] },
-      { id: 'If', label: 'Wanted LED current', min: 2, max: 30, step: 1, val: 15, unit: 'mA' },
+      { id: 'If', label: 'Wanted LED current (mA)', min: 2, max: 30, step: 1, val: 15, unit: '' },
       { id: 'vz', label: 'Zener voltage', type: 'select', val: 5.1, opts: [[3.3, '3.3 V'], [5.1, '5.1 V'], [6.8, '6.8 V'], [9.1, '9.1 V'], [12, '12 V'], [15, '15 V'], [24, '24 V']] },
       { id: 'Rs', label: 'Zener series resistor Rs', min: 10, max: 1000, step: 10, val: 330, unit: 'Ω' },
       { id: 'RL', label: 'Zener load resistance RL', min: 50, max: 5000, step: 50, val: 1000, unit: 'Ω' }
@@ -430,7 +430,7 @@
 
   /* ====================================================================== 4. BIPOLAR JUNCTION TRANSISTOR */
   function jsolve(v) {
-    var vsat = 0.2, icsat = Math.max((v.Vcc - vsat) / v.Rc, 1e-9), ib = v.Ib / 1000, want = v.beta * ib, ic, vce, reg
+    var vsat = 0.2, icsat = Math.max((v.Vcc - vsat) / v.Rc, 1e-9), ib = v.Ib, want = v.beta * ib, ic, vce, reg
     if (ib < 1e-6) { ic = 0; vce = v.Vcc; reg = 0 } else if (want >= icsat) { ic = icsat; vce = vsat; reg = 2 } else { ic = want; vce = v.Vcc - ic * v.Rc; reg = 1 }
     return { icsat: icsat, ib: ib, ic: ic, vce: vce, reg: reg, p: vce * ic + 0.7 * ib, vcc: v.Vcc, beta: v.beta }
   }
@@ -443,12 +443,12 @@
         '<path d="M0 -8 L24 -24 V-40" fill="none" stroke="' + DK + '" stroke-width="3"/><path d="M0 8 L24 24 V40" fill="none" stroke="' + DK + '" stroke-width="3"/><path d="M22 -23.5 L9 -14" stroke="' + DK + '" stroke-width="3" marker-end="url(#ah)"/>') + '</g>'
   }
   function bdyn2(v, t) {
-    var J = jsolve(v), pol = v.pol, k, ce = '', cb = '', cc = '', ratio = J.ic / J.icsat, n = J.ic > 1e-4 ? Math.max(2, Math.round(ratio * 10)) : 0, sp = 0.25 + 0.9 * ratio
+    var J = jsolve(v), pol = v.pol, k, ce = '', cb = '', cc = '', ratio = J.ic / J.icsat, n = J.ic > 1e-4 ? Math.max(3, Math.round(ratio * 14)) : 0, sp = 0.25 + 0.9 * ratio
     var cMaj = pol === 1 ? '<circle cx="X" cy="Y" r="4.5" fill="' + BL + '" opacity="O"/>' : '<circle cx="X" cy="Y" r="5" fill="#fff" stroke="' + RD + '" stroke-width="2" opacity="O"/>'
     var cMin = pol === 1 ? '<circle cx="X" cy="Y" r="5" fill="#fff" stroke="' + RD + '" stroke-width="2" opacity="O"/>' : '<circle cx="X" cy="Y" r="4.5" fill="' + BL + '" opacity="O"/>'
     function put(tpl, x, y, op) { var s = tpl.replace('X', x.toFixed(1)).replace('Y', y.toFixed(1)).replace('O', op.toFixed(2)); if (y < 118) ce += s; else if (y < 146) cb += s; else cc += s }
     for (k = 0; k < n; k++) {
-      var u = fr(k / n + t * sp), x = 166 + (k % 4) * 22 + Math.sin(k * 2.1) * 3, y = 64 + u * 164, op = 1
+      var u = fr(k / n + t * sp), x = 164 + (k % 5) * 18 + Math.sin(k * 2.1) * 3, y = 64 + u * 164, op = 1
       if (pol === 2) { /* PNP: holes from emitter (top) to collector, same direction of conventional current */ }
       if (k === 0 && ratio > 0) { if (y > 118 && y < 146) op = 0.35 }
       put(cMaj, x, y, op)
@@ -461,21 +461,21 @@
     ll += '<circle cx="' + lx(J.vce, J).toFixed(1) + '" cy="' + ly(J.ic, J).toFixed(1) + '" r="7" fill="' + RD + '" stroke="#fff" stroke-width="2"/>'
     return { ce: ce, cb: cb, cc: cc, ll: ll, tIc: 'Ic = ' + U(J.ic, 'A'), tIb: 'Ib = ' + U(J.ib, 'A'), tV: 'Vce = ' + U(J.vce, 'V'), top: U(J.icsat, 'A'), right: U(J.vcc, 'V'), reg: J.reg }
   }
-  var BJ0 = { Vcc: 12, Rc: 470, Ib: 0.1, beta: 100, pol: 1 }, BY1 = bdyn2(BJ0, 0)
+  var BJ0 = { Vcc: 12, Rc: 470, Ib: 0.0001, beta: 100, pol: 1 }, BY1 = bdyn2(BJ0, 0)
   PARTS.add({
     id: 'bjt', group: GRP, name: 'Bipolar junction transistor (NPN and PNP)',
     tag: 'A small current into the base lets a much bigger current flow from collector to emitter. Used as a switch or an amplifier.',
     keywords: 'bjt transistor npn pnp emitter base collector beta hfe saturation cutoff active load line amplifier switch darlington',
     svg: '<svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg">' + MK +
-      T(14, 28, 'Transistor die, cross-section (NPN shown)', { b: 1, s: 13, id: 'btitle' }) +
-      G('base', '-34,0', '<rect id="rB" x="96" y="66" width="200" height="80" fill="' + PF + '" stroke="#b45353"/><rect x="104" y="54" width="36" height="12" fill="' + CU + '" stroke="#7c4a1d"/><line x1="122" y1="54" x2="122" y2="40" stroke="#6b7280" stroke-width="4"/>' + T(122, 34, 'Base (B)', { a: 'middle', b: 1 }) + T(104, 140, 'Base, thin and lightly doped', { s: 12, f: '#7f1d1d', id: 'lbB' }) + '<g id="cb">' + BY1.cb + '</g>') +
-      G('emitter', '0,-30', '<rect id="rE" x="150" y="66" width="100" height="50" fill="' + NF2 + '" stroke="#3b66b4"/><rect x="160" y="54" width="80" height="12" fill="' + CU + '" stroke="#7c4a1d"/><line x1="200" y1="54" x2="200" y2="40" stroke="#6b7280" stroke-width="4"/>' + T(200, 34, 'Emitter (E)', { a: 'middle', b: 1 }) + T(200, 82, 'Emitter, heavily doped', { a: 'middle', s: 12, f: '#1e3a8a', id: 'lbE' }) + '<g id="ce">' + BY1.ce + '</g>') +
-      G('collector', '0,30', '<rect id="rC" x="84" y="146" width="224" height="80" fill="' + NF + '" stroke="#4f78c4"/><rect x="120" y="226" width="150" height="12" fill="' + CU + '" stroke="#7c4a1d"/><line x1="195" y1="238" x2="195" y2="250" stroke="#6b7280" stroke-width="4"/>' + T(262, 252, 'Collector (C)', { a: 'end', b: 1 }) + T(196, 222, 'Collector, wide and lightly doped', { a: 'middle', s: 12, f: '#1e3a8a', id: 'lbC' }) + '<g id="cc">' + BY1.cc + '</g>') +
-      T(318, 100, 'E-B junction:', { s: 12 }) + T(318, 114, 'forward biased', { s: 12 }) + T(318, 190, 'C-B junction:', { s: 12 }) + T(318, 204, 'reverse biased', { s: 12 }) +
-      G('package', '0,10', '<line x1="44" y1="346" x2="44" y2="396" stroke="#9aa4b2" stroke-width="4"/><line x1="68" y1="346" x2="68" y2="396" stroke="#9aa4b2" stroke-width="4"/><line x1="92" y1="346" x2="92" y2="396" stroke="#9aa4b2" stroke-width="4"/><path d="M26 346 V328 Q26 300 68 300 Q110 300 110 328 V346 Z" fill="' + DK + '" stroke="#0f172a"/><rect x="56" y="322" width="24" height="16" fill="#475569" stroke="#cbd5e1" stroke-dasharray="3 2"/>' + T(14, 292, 'TO-92 case, front', { b: 1 }) + T(44, 412, 'E', { a: 'middle', b: 1 }) + T(68, 412, 'B', { a: 'middle', b: 1 }) + T(92, 412, 'C', { a: 'middle', b: 1 }) + T(10, 372, '?', { f: '#94a3b8' })) +
-      G('symbol', '0,0', npnSym(190, 352, 1, true) + npnSym(290, 352, 1, false) + T(150, 300, 'NPN', { b: 1, s: 13 }) + T(264, 300, 'PNP', { b: 1, s: 13 }) + T(222, 316, 'C', { b: 1 }) + T(222, 400, 'E', { b: 1 }) + T(322, 316, 'E', { b: 1 }) + T(322, 400, 'C', { b: 1 }) + T(146, 346, 'B', { b: 1 }) + T(246, 346, 'B', { b: 1 }) + T(132, 413, 'NPN arrow points out, PNP arrow points in', { s: 12 })) +
-      G('circuit', '0,0', T(344, 28, 'Common-emitter switch / amplifier', { b: 1, s: 13 }) + '<polyline points="360,56 540,56 540,64" fill="none" stroke="' + DK + '" stroke-width="2.5"/><polyline points="360,56 360,130" fill="none" stroke="' + DK + '" stroke-width="2.5"/><line x1="348" y1="130" x2="372" y2="130" stroke="' + DK + '" stroke-width="3"/><line x1="354" y1="140" x2="366" y2="140" stroke="' + DK + '" stroke-width="3"/><polyline points="360,140 360,226 540,226 540,200" fill="none" stroke="' + DK + '" stroke-width="2.5"/><rect x="532" y="64" width="16" height="46" fill="#fff" stroke="' + DK + '" stroke-width="2.5"/><line x1="540" y1="110" x2="540" y2="120" stroke="' + DK + '" stroke-width="2.5"/>' + npnSym(516, 160, 1, true) + '<polyline points="400,160 436,160" fill="none" stroke="' + DK + '" stroke-width="2.5"/><rect x="436" y="152" width="40" height="16" fill="#fff" stroke="' + DK + '" stroke-width="2.5"/><line x1="476" y1="160" x2="482" y2="160" stroke="' + DK + '" stroke-width="2.5"/><circle cx="400" cy="160" r="4" fill="' + DK + '"/>' + T(366, 112, 'Vcc', { b: 1 }) + T(556, 92, 'Rc', { b: 1 }) + T(454, 148, 'Rb', { a: 'middle', b: 1 }) + T(380, 182, 'base drive in', {}) + T(404, 146, BY1.tIb, { id: 'tIb', b: 1, f: '#7f1d1d' }) + T(556, 80, BY1.tIc, { id: 'tIc', b: 1, f: '#1e3a8a' }) + T(556, 166, BY1.tV, { id: 'tV', b: 1 }) + T(344, 244, 'PNP: same circuit, supply reversed', { s: 12 })) +
-      G('loadline', '0,0', '<rect x="335" y="250" width="295" height="164" rx="6" fill="#fff" stroke="#cbd5e1"/><rect x="372" y="374" width="240" height="8" fill="#e2e8f0"/><rect x="372" y="282" width="12" height="100" fill="#fde68a" fill-opacity=".6"/><line x1="372" y1="382" x2="618" y2="382" stroke="#64748b" stroke-width="1.5"/><line x1="372" y1="270" x2="372" y2="382" stroke="#64748b" stroke-width="1.5"/>' + T(342, 266, 'Load line (Ic against Vce)', { b: 1 }) + T(478, 306, 'ACTIVE: Ic = β × Ib', { a: 'middle', f: '#334155' }) + T(540, 372, 'cutoff', { a: 'middle', f: '#64748b' }) + T(380, 396, 'saturation: left edge', { f: '#92400e' }) + T(612, 410, 'Vce, 0 to Vcc', { a: 'end' }) + '<g id="ll">' + BY1.ll + '</g>' + T(346, 286, BY1.top, { id: 'lltop' }) + T(612, 396, BY1.right, { id: 'llright', a: 'end' }) + T(346, 300, 'Ic max', {})) +
+      T(14, 14, 'Transistor die, cross-section (NPN shown)', { b: 1, s: 13, id: 'btitle' }) +
+      G('base', '-24,0', '<rect id="rB" x="96" y="66" width="200" height="84" fill="' + PF + '" stroke="#b45353"/><rect x="104" y="54" width="36" height="12" fill="' + CU + '" stroke="#7c4a1d"/><line x1="122" y1="54" x2="122" y2="44" stroke="#6b7280" stroke-width="4"/>' + T(122, 38, 'Base (B)', { a: 'middle', b: 1 }) + T(104, 141, 'Base P, thin and lightly doped', { s: 12, f: '#7f1d1d', id: 'lbB' }) + '<g id="cb">' + BY1.cb + '</g>') +
+      G('emitter', '0,-8', '<rect id="rE" x="150" y="66" width="100" height="54" fill="' + NF2 + '" stroke="#3b66b4"/><rect x="160" y="54" width="80" height="12" fill="' + CU + '" stroke="#7c4a1d"/><line x1="200" y1="54" x2="200" y2="44" stroke="#6b7280" stroke-width="4"/>' + T(200, 38, 'Emitter (E)', { a: 'middle', b: 1 }) + T(200, 82, 'Emitter N+, heavily doped', { a: 'middle', s: 12, f: '#1e3a8a', id: 'lbE' }) + '<g id="ce">' + BY1.ce + '</g>') +
+      G('collector', '0,12', '<rect id="rC" x="84" y="150" width="224" height="76" fill="' + NF + '" stroke="#4f78c4"/><rect x="120" y="226" width="150" height="12" fill="' + CU + '" stroke="#7c4a1d"/><line x1="195" y1="238" x2="195" y2="248" stroke="#6b7280" stroke-width="4"/>' + T(262, 258, 'Collector (C)', { a: 'end', b: 1 }) + T(196, 218, 'Collector N, wide and lightly doped', { a: 'middle', s: 12, f: '#1e3a8a', id: 'lbC' }) + '<g id="cc">' + BY1.cc + '</g>') +
+      T(14, 270, 'E-B junction: forward biased', { s: 12 }) + T(14, 284, 'C-B junction: reverse biased', { s: 12 }) +
+      G('package', '0,6', '<line x1="44" y1="356" x2="44" y2="398" stroke="#9aa4b2" stroke-width="4"/><line x1="68" y1="356" x2="68" y2="398" stroke="#9aa4b2" stroke-width="4"/><line x1="92" y1="356" x2="92" y2="398" stroke="#9aa4b2" stroke-width="4"/><path d="M26 356 V338 Q26 312 68 312 Q110 312 110 338 V356 Z" fill="' + DK + '" stroke="#0f172a"/><rect x="56" y="332" width="24" height="16" fill="#475569" stroke="#cbd5e1" stroke-dasharray="3 2"/>' + T(14, 304, 'TO-92 case, front', { b: 1 }) + T(44, 413, 'E', { a: 'middle', b: 1 }) + T(68, 413, 'B', { a: 'middle', b: 1 }) + T(92, 413, 'C', { a: 'middle', b: 1 })) +
+      G('symbol', '0,0', npnSym(180, 358, 1, true) + npnSym(270, 358, 1, false) + T(138, 304, 'NPN', { b: 1, s: 13 }) + T(230, 304, 'PNP', { b: 1, s: 13 }) + T(212, 322, 'C', { b: 1 }) + T(212, 404, 'E', { b: 1 }) + T(302, 322, 'E', { b: 1 }) + T(302, 404, 'C', { b: 1 }) + T(136, 352, 'B', { b: 1 }) + T(226, 352, 'B', { b: 1 }) + T(130, 416, 'arrow out = NPN, in = PNP', { s: 12 })) +
+      G('circuit', '0,0', T(344, 18, 'Common-emitter switch / amplifier', { b: 1, s: 13 }) + '<polyline points="360,56 524,56 524,64" fill="none" stroke="' + DK + '" stroke-width="2.5"/><polyline points="360,56 360,130" fill="none" stroke="' + DK + '" stroke-width="2.5"/><line x1="348" y1="130" x2="372" y2="130" stroke="' + DK + '" stroke-width="3"/><line x1="354" y1="140" x2="366" y2="140" stroke="' + DK + '" stroke-width="3"/><polyline points="360,140 360,226 524,226 524,200" fill="none" stroke="' + DK + '" stroke-width="2.5"/><rect x="516" y="64" width="16" height="46" fill="#fff" stroke="' + DK + '" stroke-width="2.5"/><line x1="524" y1="110" x2="524" y2="118" stroke="' + DK + '" stroke-width="2.5"/>' + npnSym(500, 160, 1, true) + '<polyline points="390,160 420,160" fill="none" stroke="' + DK + '" stroke-width="2.5"/><rect x="420" y="152" width="40" height="16" fill="#fff" stroke="' + DK + '" stroke-width="2.5"/><line x1="460" y1="160" x2="466" y2="160" stroke="' + DK + '" stroke-width="2.5"/><circle cx="390" cy="160" r="4" fill="' + DK + '"/>' + T(366, 112, 'Vcc', { b: 1 }) + T(498, 92, 'Rc', { b: 1, a: 'end' }) + T(440, 186, 'Rb', { a: 'middle', b: 1 }) + T(366, 206, 'base drive', {}) + T(388, 138, BY1.tIb, { id: 'tIb', b: 1, f: '#7f1d1d' }) + T(548, 80, BY1.tIc, { id: 'tIc', b: 1, f: '#1e3a8a' }) + T(548, 166, BY1.tV, { id: 'tV', b: 1 }) + T(344, 244, 'PNP: same circuit, supply reversed', { s: 12 })) +
+      G('loadline', '0,0', '<rect x="335" y="252" width="295" height="164" rx="6" fill="#fff" stroke="#cbd5e1"/><rect x="372" y="374" width="240" height="8" fill="#e2e8f0"/><rect x="372" y="282" width="12" height="100" fill="#fde68a" fill-opacity=".6"/><line x1="372" y1="382" x2="618" y2="382" stroke="#64748b" stroke-width="1.5"/><line x1="372" y1="272" x2="372" y2="382" stroke="#64748b" stroke-width="1.5"/>' + T(622, 268, 'Load line: Ic against Vce', { b: 1, a: 'end' }) + T(500, 330, 'ACTIVE: Ic = β × Ib', { a: 'middle', f: '#334155' }) + T(560, 372, 'cutoff', { a: 'middle', f: '#64748b' }) + T(378, 396, 'saturation', { f: '#92400e' }) + T(495, 410, 'Vce, 0 to Vcc', { a: 'middle' }) + '<g id="ll">' + BY1.ll + '</g>' + T(342, 268, 'Ic max ' + BY1.top, { id: 'lltop' }) + T(612, 396, BY1.right, { id: 'llright', a: 'end' })) +
       '</svg>',
     parts: [
       { id: 'emitter', name: 'Emitter', what: 'The heavily doped outer layer (N-type in an NPN, P-type in a PNP) with a metal contact on top.', does: 'Its job is to supply the carriers: electrons in an NPN, holes in a PNP. The emitter-base junction is forward biased, so carriers pour from the emitter into the base.', look: 'In the symbol the emitter is the lead with the arrow. The arrow shows the direction of conventional current.', calc: 'Ie = Ib + Ic' },
@@ -489,7 +489,7 @@
     controls: [
       { id: 'Vcc', label: 'Supply voltage Vcc', min: 3, max: 48, step: 0.5, val: 12, unit: 'V' },
       { id: 'Rc', label: 'Collector resistor (the load)', min: 10, max: 2000, step: 10, val: 470, unit: 'Ω' },
-      { id: 'Ib', label: 'Base current Ib', min: 0, max: 2, step: 0.01, val: 0.1, unit: 'mA' },
+      { id: 'Ib', label: 'Base current Ib', min: 0, max: 0.002, step: 0.00001, val: 0.0001, unit: 'A' },
       { id: 'beta', label: 'Current gain β (hFE)', type: 'select', val: 100, opts: [[20, '20 (power transistor)'], [50, '50'], [100, '100 (typical small signal)'], [200, '200'], [400, '400']] },
       { id: 'pol', label: 'Type', type: 'select', val: 1, opts: [[1, 'NPN'], [2, 'PNP']] }
     ],
@@ -506,7 +506,7 @@
       var d = bdyn2(v, t), pol = v.pol
       H(svg, 'ce', d.ce); H(svg, 'cb', d.cb); H(svg, 'cc', d.cc); H(svg, 'll', d.ll)
       A(svg, 'rE', 'fill', pol === 1 ? NF2 : '#e8a3a3'); A(svg, 'rB', 'fill', pol === 1 ? PF : NF); A(svg, 'rC', 'fill', pol === 1 ? NF : PF)
-      var s = { lbE: pol === 1 ? 'Emitter N+, heavily doped' : 'Emitter P+, heavily doped', lbB: pol === 1 ? 'Base P, thin and lightly doped' : 'Base N, thin and lightly doped', lbC: pol === 1 ? 'Collector N, wide and lightly doped' : 'Collector P, wide and lightly doped', btitle: pol === 1 ? 'NPN transistor die, cross-section' : 'PNP transistor die, cross-section', tIc: d.tIc, tIb: d.tIb, tV: d.tV, lltop: d.top, llright: d.right }
+      var s = { lbE: pol === 1 ? 'Emitter N+, heavily doped' : 'Emitter P+, heavily doped', lbB: pol === 1 ? 'Base P, thin and lightly doped' : 'Base N, thin and lightly doped', lbC: pol === 1 ? 'Collector N, wide and lightly doped' : 'Collector P, wide and lightly doped', btitle: pol === 1 ? 'NPN transistor die, cross-section' : 'PNP transistor die, cross-section', tIc: d.tIc, tIb: d.tIb, tV: d.tV, lltop: 'Ic max ' + d.top, llright: d.right }
       Object.keys(s).forEach(function (k) { var e = E(svg, k); if (e) e.textContent = s[k] })
     },
     formulas: [
@@ -518,10 +518,10 @@
       { name: 'Silicon base-emitter drop', eq: 'Vbe ≈ 0.6 to 0.7 V (NPN),  Veb ≈ 0.6 to 0.7 V (PNP)', why: 'The base-emitter junction is a diode. The base voltage never needs to go more than about 0.7 V above the emitter.' }
     ],
     variations: [
-      { name: 'NPN switch to ground', text: 'The load connects between the supply and the collector, the emitter goes to ground, and a positive base drive turns it on. It is the most common low-side switch for relays, solenoids and LEDs. Add a flyback diode across an inductive load.', set: { Ib: 1, Rc: 470 } },
-      { name: 'PNP high-side switch', text: 'The emitter goes to the positive supply, the load is between the collector and ground, and pulling the base below the emitter turns it on. Used where the load must stay at ground, but PNP parts are usually slower and less efficient.', set: { pol: 2, Ib: 1 } },
+      { name: 'NPN switch to ground', text: 'The load connects between the supply and the collector, the emitter goes to ground, and a positive base drive turns it on. It is the most common low-side switch for relays, solenoids and LEDs. Add a flyback diode across an inductive load.', set: { Ib: 0.001, Rc: 470 } },
+      { name: 'PNP high-side switch', text: 'The emitter goes to the positive supply, the load is between the collector and ground, and pulling the base below the emitter turns it on. Used where the load must stay at ground, but PNP parts are usually slower and less efficient.', set: { pol: 2, Ib: 0.001 } },
       { name: 'Cutoff, active, saturation', text: 'Set Ib to zero for cutoff. Raise it slowly to see the active region where Ic = β × Ib. Keep raising it and the red dot hits the top of the load line: the transistor saturates and extra base current does nothing more.', set: { Ib: 0 } },
-      { name: 'Amplifier operating point', text: 'To amplify, bias the transistor in the middle of the load line so that signal swings up and down without clipping. In this setting half the supply drops across the transistor and half across the load.', set: { Ib: 0.25, Vcc: 12, Rc: 470 } },
+      { name: 'Amplifier operating point', text: 'To amplify, bias the transistor in the middle of the load line so that signal swings up and down without clipping. In this setting half the supply drops across the transistor and half across the load.', set: { Ib: 0.00025, Vcc: 12, Rc: 470 } },
       { name: 'Darlington pair', text: 'Two transistors with the first driving the second give a combined gain of β1 × β2, often over 1000. The drop is higher (about 1.2 V base-emitter, 0.9 V or more saturated) and slower. Used for relays and small motors.' },
       { name: 'Power transistors and IGBT', text: 'Bipolar transistors with large area and a metal tab handle many amps, but the base needs lots of current. In drives the BJT has been replaced by the IGBT, whose gate is voltage-driven. See the MOSFET and IGBT entry.' }
     ],
@@ -559,4 +559,3 @@
       { t: 'Fluke: How to test diodes with a digital multimeter (junction checks)', u: 'https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-diodes' }
     ]
   })
-})()

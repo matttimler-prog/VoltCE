@@ -460,4 +460,253 @@
       { t: 'UL 489 Molded-case circuit breakers (standard, general reference)' }
     ]
   })
+
+  /* ================= 4. GFCI ================= */
+  var gf = { st: 'on', ts: 0, lt: 0, ang: 0, pl: 0 }
+  function gfImb(v) { return Math.abs((v.leak + (v.test ? 8 : 0)) / 1000 - v.other) }
+  PARTS.add({
+    id: 'gfci', group: G, name: 'GFCI (ground-fault circuit interrupter)',
+    tag: 'Compares the current going out on the hot with the current coming back on the neutral, and trips in a fraction of a second if even a few thousandths of an amp go missing.',
+    keywords: 'GFCI GFI ground fault differential current transformer 5 mA class A test reset shared neutral 210.8 590.6 AFCI nuisance trip outlet breaker',
+    svg: '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">' +
+      '<g data-p="conductors" data-ex="0,-24"><path d="M30 156 H500" stroke="' + INK + '" stroke-width="7" fill="none"/><path d="M30 184 H500" stroke="#94a3b8" stroke-width="7" fill="none"/><path d="M30 156 H500" stroke="#475569" stroke-width="3" fill="none"/>' + T(34, 148, 'LINE hot', { b: 1, s: 11 }) + T(34, 208, 'LINE neutral', { b: 1, s: 11 }) + T(440, 148, 'LOAD hot', { b: 1, s: 11 }) + T(440, 208, 'LOAD neutral', { b: 1, s: 11 }) + '<g id="gf-d1"></g><g id="gf-d2"></g></g>' +
+      '<g data-p="core" data-ex="0,-40"><circle cx="230" cy="170" r="52" fill="none" stroke="' + FE + '" stroke-width="36"/><circle id="gf-glow" cx="230" cy="170" r="52" fill="none" stroke="' + RD + '" stroke-width="36" opacity="0"/><circle cx="230" cy="170" r="70" fill="none" stroke="' + FED + '"/><circle cx="230" cy="170" r="34" fill="none" stroke="' + FED + '"/>' + T(230, 258, 'Differential transformer core', { a: 'middle', s: 11, b: 1 }) + '</g>' +
+      '<g data-p="sense" data-ex="0,-62"><circle cx="230" cy="170" r="52" fill="none" stroke="' + CU + '" stroke-width="42" stroke-dasharray="2.5 4.5"/><path d="M200 104 C 150 100,140 220,170 272 L192 290" fill="none" stroke="' + CUD + '" stroke-width="2.5"/>' + T(246, 96, 'Sensing coil', { s: 11, b: 1 }) + '</g>' +
+      '<g data-p="amp" data-ex="-30,26"><rect x="190" y="276" width="86" height="50" rx="5" fill="' + DK + '"/><rect x="204" y="288" width="34" height="26" fill="#0f172a" stroke="#64748b"/>' + T(221, 305, 'IC', { a: 'middle', s: 11, f: '#e2e8f0', b: 1 }) + '<polygon points="252,288 266,288 259,306" fill="' + AMB + '"/><path d="M252 308 H266" stroke="' + AMB + '" stroke-width="3"/>' + T(259, 320, 'SCR', { a: 'middle', s: 10, f: '#e2e8f0' }) + T(233, 340, 'Amplifier + SCR', { a: 'middle', s: 11, b: 1 }) + '</g>' +
+      '<g data-p="contacts" data-ex="24,-24"><rect x="344" y="152" width="8" height="8" fill="' + CU + '"/><rect x="344" y="180" width="8" height="8" fill="' + CU + '"/><rect x="392" y="152" width="8" height="8" fill="' + CU + '"/><rect x="392" y="180" width="8" height="8" fill="' + CU + '"/><g id="gf-c1" transform="rotate(0 348 156)"><rect x="348" y="154" width="48" height="4" fill="' + CU + '" stroke="' + CUD + '"/></g><g id="gf-c2" transform="rotate(0 348 184)"><rect x="348" y="182" width="48" height="4" fill="' + CU + '" stroke="' + CUD + '"/></g><rect x="368" y="140" width="6" height="60" fill="#475569" opacity=".35"/>' + T(344, 226, 'Contacts (hot + neutral)', { s: 11, b: 1 }) + '</g>' +
+      '<g data-p="trip" data-ex="30,26"><rect x="380" y="256" width="60" height="30" rx="3" fill="' + CU + '" stroke="' + CUD + '"/>' + winding(382, 258, 56, 26, 6, CUD) + '<g id="gf-pl"><rect x="403" y="214" width="14" height="42" fill="' + FED + '" stroke="#475569"/><circle cx="410" cy="212" r="5" fill="' + AMB + '"/></g>' + T(448, 276, 'Trip solenoid', { s: 11, b: 1 }) + T(448, 289, '+ latch', { s: 11 }) + '</g>' +
+      '<g data-p="reset" data-ex="-10,30"><rect x="310" y="248" width="38" height="26" rx="4" fill="#2563eb" stroke="#1e40af"/>' + T(329, 265, 'RESET', { a: 'middle', s: 10, f: '#fff', b: 1 }) + '<path d="M329 248 V230 H410" stroke="#475569" stroke-width="3" fill="none"/>' + T(300, 292, 'Reset button', { s: 11, b: 1 }) + '</g>' +
+      '<g data-p="test" data-ex="0,30"><path d="M470 160 V350 H110 V188" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 4" fill="none"/><g id="gf-td"></g><rect x="150" y="340" width="40" height="20" rx="4" fill="#f59e0b" stroke="#b45309"/>' + T(170, 354, 'TEST', { a: 'middle', s: 10, b: 1 }) + '<polyline points="' + zig(330, 350, 410, 350, 10, 6).replace(/(\d+\.?\d*),(\d+\.?\d*)/g, function (m, a, b) { return a + ',' + (+b) }) + '" fill="none" stroke="#7c3aed" stroke-width="2.4"/>' + T(210, 376, 'Test path: a deliberate small leak around the core', { s: 11, b: 1 }) + '</g>' +
+      '<g data-p="leak" data-ex="30,0"><path d="M500 156 V250 M500 250 l-8 8 l16 8 l-16 8 l16 8 l-8 8" stroke="' + RD + '" stroke-width="2.4" fill="none" stroke-dasharray="1 0"/><path d="M486 306 H514 M490 311 H510 M495 316 H505" stroke="' + INK + '" stroke-width="2.4"/><g id="gf-d3"></g>' + T(520, 262, 'Leakage to ground', { s: 11, b: 1 }) + T(520, 275, '(fault or person)', { s: 11 }) + '<rect x="530" y="150" width="90" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7"/>' + T(575, 175, 'Load', { a: 'middle', b: 1 }) + '</g>' +
+      T(30, 36, 'GFCI: comparing out and back', { b: 1, s: 14 }) + '<text id="gf-st" x="30" y="56" font-size="13" fill="' + BL + '">Normal</text></svg>',
+    parts: [
+      { id: 'conductors', name: 'Hot and neutral conductors', what: 'The two current carrying conductors of the circuit. Both pass together through the center of the sensing core. The ground (equipment grounding conductor) never goes through it.', does: 'In a healthy circuit every amp that leaves on the hot comes back on the neutral, so the two currents cancel inside the core. Only a leak to ground, or return current taking another path, upsets that balance.', look: 'On a GFCI receptacle, LINE terminals are the supply side and LOAD terminals feed downstream outlets. Swapping them defeats the protection of downstream receptacles and, on many models, the device will not reset.' },
+      { id: 'core', name: 'Differential current transformer (core)', what: 'A ring of magnetic material with hot and neutral running through its hole as a one-turn primary.', does: 'Each conductor sets up a magnetic field in the ring. Equal and opposite currents make fields that cancel, so there is no net flux. A difference makes net flux.', look: 'Hidden inside the device. The rating is how small a difference it can detect, 4 to 6 milliamps in a Class A GFCI.', calc: 'Net flux ∝ (hot current - neutral current)' },
+      { id: 'sense', name: 'Sensing coil', what: 'A fine winding around the core.', does: 'The tiny net flux from an imbalance induces a small voltage in the winding at line frequency. A balanced circuit induces nothing.', look: 'Damaged or open sensing circuits cause a device that tests dead, or never trips. Moisture and corrosion in a worn GFCI are common causes.' },
+      { id: 'amp', name: 'Amplifier and SCR', what: 'A small integrated circuit (often with a thyristor, SCR) supplied from the line.', does: 'Compares the sensed signal to a threshold. When the imbalance is above about 5 milliamps, it fires the SCR, which sends current through the trip solenoid.', look: 'Surge damage can kill these electronics so that the device stops protecting while still passing power. That is why the monthly TEST matters.' },
+      { id: 'trip', name: 'Trip solenoid and latch', what: 'A small coil with a plunger that holds a spring-loaded latch.', does: 'When the SCR fires, the coil pulls the plunger and unlatches the contacts. The contacts are thrown open by a spring, so the whole action takes a few hundredths of a second.', look: 'The click you hear when a GFCI trips is the latch releasing.' },
+      { id: 'contacts', name: 'Interrupting contacts', what: 'A pair of contacts that open both the hot and the neutral at the same time.', does: 'Disconnects the load side completely, not just the hot, so no part of the load side can still carry a return path through a person.', look: 'A GFCI that trips and will not reset may have a failed latch or contact, or may be wired with line and load reversed.' },
+      { id: 'reset', name: 'Reset button', what: 'A spring loaded plunger that re-latches the contacts.', does: 'Pressing it re-cocks the mechanism. A GFCI will refuse to reset if there is still a ground fault on the load side, if the electronics have failed, or on some models if line and load are swapped.', look: 'If a GFCI does not stay reset, do not defeat it. Find the fault.' },
+      { id: 'test', name: 'Test button and test resistor', what: 'A push button and a resistor that connect the load side of the hot to the line side of the neutral, bypassing the core.', does: 'The path carries a leak of about 8 milliamps (more than the trip level) that the core cannot see cancel. Pressing TEST should trip the device immediately.', look: 'Test monthly, and after a storm or power surge. A GFCI that does not trip on TEST is dead and must be replaced.' },
+      { id: 'leak', name: 'Ground-fault path (leak)', what: 'Any path to ground that does not return on the neutral: a person, a wet appliance, a damaged cord, or a cable with a nicked insulation.', does: 'The leaked current leaves on the hot but does not return on the neutral through the core. The shortfall equals the leakage.', look: 'Typical causes: moisture in outdoor boxes, damaged cords, neutral-to-ground faults or a neutral shared with another circuit.', calc: 'Imbalance = leakage current' }
+    ],
+    controls: [
+      { id: 'load', label: 'Load current on the circuit', min: 0, max: 15, step: 0.5, val: 5, unit: 'A' },
+      { id: 'leak', label: 'Leakage to ground', min: 0, max: 40, step: 0.5, val: 0, unit: 'mA' },
+      { id: 'other', label: 'Other circuit on the same neutral', min: 0, max: 10, step: 0.5, val: 0, unit: 'A' },
+      { id: 'test', label: 'TEST button', type: 'select', val: 0, opts: [[0, 'Not pressed'], [1, 'Pressed (adds about 8 mA)']] }
+    ],
+    calc: function (v) {
+      var lk = v.leak + (v.test ? 8 : 0), D = gfImb(v), Dm = D * 1000, neu = Math.max(0, v.load - lk / 1000 + v.other)
+      var tt = Dm >= 6 ? Math.max(0.025, Math.pow(20 / Dm, 1.43)) : Infinity, will = Dm >= 6, may = Dm > 4 && Dm < 6
+      var eff = lk < 1 ? 'Below perception' : lk < 6 ? 'Tingle (perceptible)' : lk < 16 ? 'Painful, may not let go' : lk < 50 ? 'Muscle lock, cannot let go' : 'Dangerous: fibrillation risk'
+      var rows = [['Hot current through core', v.load, 'A'], ['Neutral current through core', neu, 'A'], ['Imbalance seen by the core', Dm.toFixed(Dm < 100 ? 1 : 0) + ' mA', '', will ? 'bad' : may ? 'warn' : 'good'],
+        ['Class A trip window', '4 mA no trip, 6 mA must trip', ''], ['Result', will ? 'TRIPS' : may ? 'May or may not trip' : 'Does not trip', '', will ? 'bad' : may ? 'warn' : 'good'],
+        ['Trip time (UL 943 limit)', will ? (tt < 0.03 ? '25 ms or less' : (tt * 1000).toFixed(0) + ' ms or less') : 'n/a', ''], ['Person leakage effect (typical)', eff, '', lk >= 6 ? 'warn' : '']]
+      var notes = ['Trip time uses the UL 943 formula T = (20 ÷ I)^1.43 with I in milliamps and T in seconds. Devices can trip faster.']
+      if (v.other > 0.0) notes.push('A neutral shared with another circuit puts that circuit\'s return current through this neutral but not through this hot. The core sees it as a leak and trips, even with no fault.')
+      if (v.test) notes.push('TEST adds a deliberate leak of about 8 mA that bypasses the core. The device must trip.')
+      if (Dm >= 4 && Dm < 6) notes.push('Between 4 and 6 mA a Class A GFCI is allowed to trip or not. Anything under 4 mA must not trip; 6 mA and over must trip.')
+      return { rows: rows, notes: notes }
+    },
+    draw: function (svg, v, res, t) {
+      var dt = Math.max(0, Math.min(.1, t - gf.lt)); if (t < gf.lt) dt = 0; gf.lt = t
+      var D = gfImb(v) * 1000, will = D >= 6
+      if (gf.st === 'on' && will) { gf.st = 'trip'; gf.ts = t }
+      if (gf.st === 'trip' && !(D >= 4) && t - gf.ts > 2) { gf.st = 'reset'; gf.ts = t }
+      if (gf.st === 'reset' && t - gf.ts > .5) gf.st = (D >= 6 ? 'trip' : 'on')
+      var on = gf.st !== 'trip', tgt = on ? 0 : -20; gf.ang += (tgt - gf.ang) * Math.min(1, dt * 22 + (dt ? 0 : 1))
+      set(svg, 'gf-c1', 'transform', 'rotate(' + gf.ang.toFixed(1) + ' 348 156)'); set(svg, 'gf-c2', 'transform', 'rotate(' + (-gf.ang).toFixed(1) + ' 348 184)')
+      gf.pl += ((on ? 0 : -12) - gf.pl) * Math.min(1, dt * 22 + (dt ? 0 : 1)); set(svg, 'gf-pl', 'transform', 'translate(0 ' + gf.pl.toFixed(1) + ')')
+      set(svg, 'gf-glow', 'opacity', on ? Math.min(.85, D / 6 * .8).toFixed(2) : '0')
+      var spd = 40 + v.load * 6, ar = [[30, 156], [344, 156]], br2 = [[344, 184], [30, 184]]
+      dots(svg, 'gf-d1', v.load > 0 ? (on ? [[30, 156], [500, 156]] : ar) : [], t, v.load > 0, '#1e293b', spd)
+      dots(svg, 'gf-d2', v.load > 0 || v.other > 0 ? (on ? [[500, 184], [30, 184]] : br2) : [], t, v.load > 0 || v.other > 0, '#475569', spd)
+      var lk = v.leak + (v.test ? 8 : 0)
+      dots(svg, 'gf-d3', [[500, 156], [500, 250], [500, 300]], t, on && v.leak > 0, RD, 40)
+      dots(svg, 'gf-td', [[470, 160], [470, 350], [110, 350], [110, 188]], t, on && v.test === 1, '#7c3aed', 60)
+      var st = q(svg, 'gf-st'); if (st) { st.textContent = gf.st === 'trip' ? 'TRIPPED: imbalance ' + D.toFixed(1) + ' mA, load side is dead' : gf.st === 'reset' ? 'Reset' : (D > 4 ? 'Imbalance ' + D.toFixed(1) + ' mA (in the grey zone)' : 'Normal: hot and neutral balanced'); st.setAttribute('fill', gf.st === 'trip' ? RD : BL) }
+    },
+    formulas: [
+      { name: 'What the GFCI measures', eq: 'I imbalance = I hot - I neutral', vars: 'Both measured through the same core', why: 'By Kirchhoff, all the current that leaves must return. Any difference went somewhere else, and "somewhere else" is a path to ground that could be a person.', ex: 'Hot 8.000 A out, neutral 7.994 A back: the missing 6 mA went to ground. The Class A device trips.' },
+      { name: 'Class A trip window', eq: 'Trips for I ≥ 6 mA. Must not trip for I ≤ 4 mA. Nominal 5 mA.', vars: 'UL 943 Class A personnel protection', why: 'The levels are low enough to prevent a lethal shock from a hand-to-hand or hand-to-feet path, yet high enough to avoid constant nuisance trips from normal leakage in cords and appliances.', ex: '4.5 mA of leakage: may or may not trip.' },
+      { name: 'Trip time (UL 943)', eq: 'T = (20 ÷ I)^1.43 seconds, I in mA', vars: 'Valid from 6 mA up to 264 mA', why: 'A small leak is allowed to take a moment. A big one has to be cleared quickly because the danger of fibrillation depends on both current and time.', ex: 'At 6 mA, the limit is (20 ÷ 6)^1.43 = 5.6 s; at 20 mA, 1 s; at 100 mA, about 0.1 s.' },
+      { name: 'Test button leak', eq: 'I test = V ÷ R test', vars: 'R test is a few kilohms to tens of kilohms', why: 'The built-in resistor is chosen so the test leak is a few milliamps above the trip level, which proves the sensing, amplifier and trip mechanism, but not the supply or ground wiring.', ex: '120 V ÷ 15 kilohms = 8 mA.' },
+      { name: 'Shared neutral imbalance', eq: 'I seen = |I leak - I other|', vars: 'I other: return current of another circuit flowing in this neutral', why: 'The core has no way to know which circuit the neutral current belongs to. If another circuit drops current into this neutral, the core sees a mismatch.', ex: 'Multiwire circuit: GFCI on hot A, hot B shares the neutral and carries 5 A. The neutral through the core shows the 5 A mismatch and trips.' }
+    ],
+    variations: [
+      { name: 'GFCI receptacle, breaker and portable', text: 'Same sensing principle in all three. A receptacle protects itself and anything downstream wired to the LOAD terminals. A breaker protects the whole circuit and its wiring. Portable GFCIs plug into the outlet and protect cords for tools and temporary power.' },
+      { name: 'Class A versus other classes', text: 'Class A is the personnel protection type in the US: trips at about 5 mA. Equipment protection ("GFPE", trip at 30 mA) is listed differently and is not for people. Older codes allow different devices for specific uses; look at the listing.' },
+      { name: 'Where it is required', text: 'NEC 210.8 requires GFCI protection for personnel in the listed locations (bathrooms, kitchens, garages, outdoors, basements, laundry areas and others, in dwellings and some non-dwellings). NEC 590.6 requires it for temporary power receptacles on construction sites.' },
+      { name: 'AFCI (arc-fault) comparison', text: 'An arc-fault circuit interrupter looks for the electrical signature of an arc (a high frequency noise pattern in the current) rather than an imbalance. It is aimed at fires, not shock, and is covered by NEC 210.12. A dual function (AFCI plus GFCI) breaker does both. They are not the same thing.' },
+      { name: 'Shared neutral trip (multiwire circuits)', text: 'Put 5 A in the "other circuit on the same neutral" control and the GFCI trips with no fault at all. Fix: protect a multiwire circuit with a 2-pole GFCI breaker so both hots go through the same core, or separate the neutrals.', set: { other: 5 } },
+      { name: 'Press TEST', text: 'A healthy GFCI trips when you press the button. Releasing the button and a reset restores the power.', set: { test: 1 } },
+      { name: 'Small leak versus big leak', text: 'Try 3 mA (stays on), 5 mA (grey zone) and 30 mA (trips fast).', set: { leak: 30 } }
+    ],
+    field: [
+      'Press TEST then RESET at installation, and monthly. A GFCI that does not trip on TEST is not protecting anyone.',
+      'LINE and LOAD terminals are marked. Do not reverse them. Use a plug-in GFCI tester, and with a proper meter confirm which side the power arrives at.',
+      'A GFCI that trips only when it rains: moisture in an outdoor box or a downstream fitting. Look for a damaged cord, a leaky box cover or in-use cover and wet splices.',
+      'A GFCI that trips with nothing plugged in (and the load wires disconnected) is faulty. If it trips only with wires connected, look for a neutral that touches ground downstream, or a shared neutral.',
+      'Neutral and ground tied together beyond the service: a "bootleg" neutral-to-ground connection shunts some of the neutral current onto the ground path, so the core sees an imbalance. This is a very common cause.',
+      'Multiwire branch circuit (shared neutral) with only one hot through the GFCI: replace with a 2-pole breaker, or use independent neutrals. Do not just swap devices.',
+      'A GFCI does not protect from line-to-neutral or line-to-line shock (both hand on hot and neutral). It does not limit current in a short circuit. It does not need a ground to operate (an ungrounded outlet protected by a GFCI must be labeled as such per code).',
+      'Some devices are required to be listed for the location (outdoor weather resistant, tamper resistant). Check the labels.'
+    ],
+    tour: [
+      { title: 'What a GFCI is', focus: ['conductors', 'core', 'leak'], text: 'A GFCI watches the current going out on the hot and coming back on the neutral. If they are not equal, the missing current went somewhere it should not, perhaps through a person. It cuts off the power in a fraction of a second.', zoom: false },
+      { title: 'The two conductors', focus: ['conductors'], explode: 40, text: 'The hot and the neutral run side by side through a ring-shaped core. Notice the ground wire does not go through the ring. In a healthy circuit, the same amps go out as come back.' },
+      { title: 'The differential core', focus: ['core', 'conductors'], explode: 60, text: 'Each conductor makes a magnetic field in the ring. Current going one way and the same current coming back make fields that cancel exactly, so the ring has no net flux. A leak breaks that cancellation.' },
+      { title: 'The sensing coil', focus: ['sense', 'core'], explode: 70, text: 'A fine coil on the ring picks up any net flux and turns it into a tiny voltage. When the circuit is balanced it makes nothing at all. A few milliamps of leakage makes a small signal.' },
+      { title: 'Amplifier and SCR', focus: ['sense', 'amp'], explode: 60, text: 'A small circuit amplifies the signal and compares it with a threshold of about five milliamps. A Class A device must trip at six milliamps and not at four. Above the threshold, it fires an SCR, a tiny electronic switch.' },
+      { title: 'Trip solenoid, latch and contacts', focus: ['amp', 'trip', 'contacts'], explode: 60, text: 'The SCR passes current through a solenoid, which pulls a latch free. A spring snaps open both the hot and the neutral contacts. That is the click you hear. The whole thing takes a few hundredths of a second.' },
+      { title: 'Test and reset', focus: ['test', 'reset'], explode: 50, text: 'The test button makes a small deliberate leak around the core, about eight milliamps. Pressing it should trip the device. The reset button re-latches the contacts, and will refuse if a fault is still present.' },
+      { title: 'Why a shared neutral trips it, and field checks', focus: ['conductors', 'leak', 'core'], explode: 0, text: 'The core cannot tell whose neutral current it is. If another circuit puts current into this neutral, or neutral touches ground downstream, the balance is upset and it trips. Test monthly, never reverse line and load, and look for moisture, bootleg neutrals and shared neutrals when it trips with no obvious fault.' }
+    ],
+    summary: ['A GFCI compares hot and neutral current. Any difference is leakage to ground.', 'Class A trips at 6 mA and above, must not trip at 4 mA or below, and acts within a fraction of a second.', 'A shared neutral or a neutral-to-ground connection downstream causes false trips.', 'Test monthly. The test button proves the electronics and the trip mechanism, not the wiring.', 'GFCI is for shock. AFCI is for arcs and fires. They do different jobs.'],
+    quiz: [
+      { q: 'Hot current through a GFCI is 10.000 A and neutral is 9.990 A. What does it do?', opts: ['Nothing', 'Trips: 10 mA imbalance', 'Trips only on reset', 'Depends on the ground'], a: 1, why: 'The missing 10 mA exceeds the 6 mA trip level.' },
+      { q: 'What is the trip threshold of a Class A personnel GFCI?', opts: ['30 mA', '15 A', 'About 5 mA (trips at 6, not at 4)', '100 mA'], a: 2, why: 'Class A: no trip at 4 mA or below, must trip at 6 mA or above.' },
+      { q: 'A GFCI on one hot of a multiwire circuit trips as soon as the other hot is loaded. Why?', opts: ['Bad ground', 'The shared neutral carries the other circuit\'s current, so it does not match this hot', 'Overload', 'Test button stuck'], a: 1, why: 'Part of the neutral current belongs to the other circuit, and the core sees the mismatch.' },
+      { q: 'You press TEST and nothing happens. What is the right action?', opts: ['Ignore it', 'Replace the GFCI', 'Press harder', 'Reverse line and load'], a: 1, why: 'A GFCI that does not trip on TEST is not protecting, whatever the cause.' },
+      { q: 'Which statement is true about a GFCI?', opts: ['It protects against overload', 'It protects against hot-to-neutral shock', 'It detects leakage to ground', 'It replaces the ground wire'], a: 2, why: 'It detects current leaving the circuit by any path other than the neutral.' }
+    ],
+    assume: ['The "other circuit" control simply adds current to the neutral without the hot; the actual phase relationship determines the sign but not whether it trips.', 'Test leak assumed to be 8 mA; real devices use various resistor values.', 'UL 943 trip time formula is applied above 6 mA and extrapolated beyond 264 mA to a 25 ms floor.', 'Human current effects are rough, from published threshold studies, and vary by person, path and duration.'],
+    refs: [
+      { t: 'Schneider Electric FAQ: UL 943 GFCI trip time formula T = (20/I)^1.43, 6 mA to 264 mA', u: 'https://www.se.com/us/en/faqs/FA105578' },
+      { t: 'UL 943 Standard for Ground-Fault Circuit-Interrupters (Class A: trip at 6 mA, no trip at 4 mA)' },
+      { t: 'NFPA 70 (NEC 2023): 210.8 GFCI protection for personnel, 210.12 AFCI protection, 590.6 temporary installations' }
+    ]
+  })
+
+  /* ================= 5. FUSE ================= */
+  var fu = { st: 'on', ts: 0, lt: 0, h: 0 }
+  var FCLS = { 0: { n: 'Class CC', v: 600, max: 30, ir: 200, d: '13/32 × 1½ in' }, 1: { n: 'Class J', v: 600, max: 600, ir: 200, d: 'own size, no rejection of others' }, 2: { n: 'Class RK5', v: 600, max: 600, ir: 200, d: 'ferrule or knife blade, rejection feature' } }
+  function fuMelt(v) { var m = v.mult; return m < 1.35 ? Infinity : (v.td ? 288 : 30) / (m * m - 1) }
+  function fuLimit(v) {
+    var If = v.fault * 1000, Ith = 12 * v.rate, pk = 2.3 * If, r = If <= Ith ? 1 : Math.min(1, Math.pow(Ith / If, 0.7) * (v.td ? 1.2 : 1))
+    return { pk: pk, ip: pk * r, r: r, Ith: Ith }
+  }
+  function fuSvg() {
+    var s = '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="fu-sand" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f3e6c8"/><circle cx="2" cy="2" r="1" fill="#d9c28f"/><circle cx="6" cy="5" r="1" fill="#d9c28f"/><circle cx="3" cy="7" r=".8" fill="#e8d5a8"/></pattern></defs>', i, k, necks = [200, 250, 300, 350]
+    s += '<g data-p="label" data-ex="0,-26"><rect x="210" y="52" width="230" height="34" rx="4" fill="#fff" stroke="#94a3b8"/><text id="fu-l1" x="325" y="67" text-anchor="middle" font-size="12" font-weight="800" fill="' + INK + '">CLASS J  TIME-DELAY</text><text id="fu-l2" x="325" y="81" text-anchor="middle" font-size="11" fill="' + INK + '">20 A   600 V AC   200 kA IR</text></g>'
+    s += '<g data-p="fill" data-ex="0,12"><rect x="150" y="106" width="340" height="84" fill="url(#fu-sand)"/>' + T(160, 120, 'Silica sand filler', { s: 10, b: 1 }) + '</g>'
+    s += '<g data-p="body" data-ex="0,-14"><rect x="120" y="92" width="400" height="14" fill="#cbd5e1" stroke="#64748b"/><rect x="120" y="190" width="400" height="14" fill="#cbd5e1" stroke="#64748b"/>' + T(380, 202, 'Tube (glass-melamine or ceramic)', { s: 10 }) + '</g>'
+    s += '<g data-p="cap-l" data-ex="-44,0"><rect x="100" y="86" width="52" height="124" rx="6" fill="' + CU + '" stroke="' + CUD + '"/><rect x="108" y="86" width="6" height="124" fill="#e8a766"/>' + T(126, 238, 'End cap', { a: 'middle', s: 10, b: 1 }) + '</g>'
+    s += '<g data-p="cap-r" data-ex="44,0"><rect x="488" y="86" width="52" height="124" rx="6" fill="' + CU + '" stroke="' + CUD + '"/><rect x="496" y="86" width="6" height="124" fill="#e8a766"/></g>'
+    s += '<g data-p="element" data-ex="0,-30"><g id="fu-ribs">'
+    for (i = 0; i < 2; i++) { var y = i ? 166 : 130; s += '<rect x="150" y="' + (y - 5) + '" width="250" height="10" fill="#d1d5db" stroke="#6b7280" stroke-width=".8"/>'; necks.forEach(function (xn) { s += '<polygon points="' + (xn - 10) + ',' + (y - 5) + ' ' + xn + ',' + (y - 1.5) + ' ' + (xn + 10) + ',' + (y - 5) + '" fill="#f3e6c8"/><polygon points="' + (xn - 10) + ',' + (y + 5) + ' ' + xn + ',' + (y + 1.5) + ' ' + (xn + 10) + ',' + (y + 5) + '" fill="#f3e6c8"/>' }) }
+    s += '<rect x="396" y="130" width="8" height="40" fill="#d1d5db" stroke="#6b7280" stroke-width=".8"/><rect x="400" y="144" width="90" height="8" fill="#d1d5db" stroke="#6b7280" stroke-width=".8"/><rect x="150" y="124" width="6" height="48" fill="#d1d5db"/></g>'
+    for (i = 0; i < 2; i++) necks.forEach(function (xn, kk) { s += '<ellipse id="fu-g' + i + kk + '" cx="' + xn + '" cy="' + (i ? 166 : 130) + '" rx="12" ry="9" fill="#ff5a00" opacity="0"/><rect id="fu-x' + i + kk + '" x="' + (xn - 5) + '" y="' + ((i ? 166 : 130) - 6) + '" width="10" height="12" fill="#3b3b3b" opacity="0"/>' })
+    s += T(160, 150, 'Element (notched strip)', { s: 10, b: 1 }) + '<g id="fu-d1"></g><g id="fu-d2"></g></g>'
+    s += '<g data-p="td" data-ex="10,38"><g id="fu-tdg"><polyline points="' + zig(414, 168, 474, 168, 12, 7) + '" fill="none" stroke="#475569" stroke-width="2.4"/><rect x="472" y="160" width="14" height="16" fill="#9ca3af" stroke="#4b5563"/><rect x="404" y="148" width="12" height="24" fill="#d1d5db" stroke="#6b7280"/>' + T(414, 188, 'spring + solder link', { s: 9 }) + T(414, 160, 'Time-delay section', { s: 10, b: 1 }) + '</g></g>'
+    s += '<g data-p="clip" data-ex="0,0"><rect x="100" y="238" width="440" height="152" rx="8" fill="#fff" stroke="#cbd5e1"/>' + T(320, 256, 'Current-limiting action: first half cycle of a short circuit', { a: 'middle', s: 11, b: 1 }) + '<path d="M120 374 H520 M120 374 V268" stroke="#64748b" fill="none"/>' + T(120, 387, '0', { a: 'middle', s: 10 }) + T(520, 387, '8.3 ms', { a: 'middle', s: 10 }) +
+      '<path id="fu-pk" d="M120 374" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" fill="none"/><path id="fu-ac" d="M120 374" stroke="' + RD + '" stroke-width="3" fill="none"/><text id="fu-ct" x="130" y="286" font-size="11" fill="' + INK + '"></text></g>'
+    s += '<text x="30" y="36" font-size="14" font-weight="700" fill="' + INK + '">Cartridge fuse cutaway</text><text id="fu-st" x="260" y="36" font-size="13" fill="' + BL + '"></text></svg>'
+    return s
+  }
+  PARTS.add({
+    id: 'fuse', group: G, name: 'Fuse (cartridge, current-limiting)',
+    tag: 'A deliberately weak link that melts and opens the circuit; the good ones squeeze a short circuit down before it reaches its peak.',
+    keywords: 'fuse cartridge class J RK5 CC time delay fast acting current limiting let-through interrupting rating element link silica sand 240 never upsize',
+    svg: fuSvg(),
+    parts: [
+      { id: 'label', name: 'Label (class and ratings)', what: 'Printed or stamped on the tube or the end cap: UL class (J, RK5, CC), ampere rating, voltage rating, interrupting rating and often "time-delay" or "fast acting".', does: 'The label is the part number for the job. It tells you what can replace it and what it will interrupt.', look: 'Match the class, the amperes and the voltage. A fuse can have a lower voltage rating than the system only if the code and listing allow it. Never go lower than the system voltage.', calc: 'Voltage rating ≥ system voltage; interrupting rating ≥ available fault current' },
+      { id: 'body', name: 'Tube (barrel)', what: 'Glass-melamine, fiber or ceramic tube that contains the heat, pressure and arc of the operation.', does: 'Holds the sand and the element in place and resists the pressure of the gas generated when the element vaporizes.', look: 'Cracks, blistering or blackening of the tube are a sign of a poor connection or repeated overload. Replace.' },
+      { id: 'cap-l', name: 'End cap (ferrule or blade), line side', what: 'Brass or copper cap crimped or soldered to the tube, with the element welded to it.', does: 'Provides the connection to the fuse clip or block. Poor clip tension or corroded caps cause heating, discoloration and sometimes premature opening.', look: 'A bluish, brown or melted cap or fuse clip means a loose or corroded connection. Fuse clips lose tension over time and need replacement.' },
+      { id: 'cap-r', name: 'End cap, load side', what: 'The second cap on the other end.', does: 'Same job at the other end. Fuses have no polarity.', look: 'Compare both ends with an infrared thermometer under load. A hot end means a bad clip.' },
+      { id: 'element', name: 'Element (fuse link)', what: 'One or more thin strips of silver or copper with deliberate narrow necks (notches) between wide sections.', does: 'Current heats the narrow necks the most, because they have less metal. At the neck, melting begins, and the arc that follows is divided among several necks in series. The number and shape of the necks set how fast it opens and the arc voltage.', look: 'You can see an element through a clear window on some small fuses. A blown fuse often shows a gap, soot or a melted section.', calc: 'Melting energy I²t is fixed by the geometry' },
+      { id: 'fill', name: 'Silica sand filler', what: 'Clean quartz sand, tightly packed around the element.', does: 'The vaporized element makes an arc that is cooled and absorbed by the sand, which melts into a glassy material. This is what lets a fuse interrupt a very large fault in a very small space, and it is the reason current-limiting fuses work at 200,000 amps.', look: 'You cannot see it, but a fuse that is heavy and sealed has sand. Never open or repair a cartridge fuse.' },
+      { id: 'td', name: 'Time-delay section (spring and solder link)', what: 'In a dual-element or time-delay fuse, a spring-loaded thermal cutout (a solder joint that melts at a set temperature) is in series with the short-circuit element.', does: 'A motor start surge of 5 to 8 times lasts a few seconds. The thermal cutout needs sustained heat, so the fuse rides through the surge. A sustained overload melts the solder and the spring pulls the link apart, while a short circuit is cleared by the notched elements.', look: 'Time-delay fuses are marked "time-delay" or "dual element". They must hold 500% of rating for at least 10 seconds.' , calc: 'Time-delay: hold 500% for at least 10 s' },
+      { id: 'clip', name: 'Current-limiting (let-through) chart', what: 'A graph of one half cycle of a short circuit with and without the fuse.', does: 'A current-limiting fuse melts and arcs so fast that the current is forced to zero before it reaches the peak it would have had. The peak current actually let through is much smaller than the prospective (available) peak, so the energy and magnetic forces on the equipment are far lower.', look: 'The manufacturer gives peak let-through curves and I²t values for each fuse. They are used to check that downstream equipment can take it.', calc: 'Let-through peak = prospective peak × limiting factor' }
+    ],
+    controls: [
+      { id: 'cls', label: 'Fuse class', type: 'select', val: 1, opts: [[0, 'Class CC (to 30 A)'], [1, 'Class J'], [2, 'Class RK5']] },
+      { id: 'rate', label: 'Fuse rating', type: 'select', val: 20, opts: [[10, '10 A'], [20, '20 A'], [30, '30 A'], [60, '60 A'], [100, '100 A'], [200, '200 A']] },
+      { id: 'td', label: 'Speed', type: 'select', val: 1, opts: [[0, 'Fast-acting'], [1, 'Time-delay']] },
+      { id: 'mult', label: 'Current, multiple of rating', min: 0.5, max: 12, step: 0.05, val: 3, unit: '×' },
+      { id: 'fault', label: 'Available fault current', min: 1, max: 200, step: 1, val: 50, unit: 'kA' },
+      { id: 'sysv', label: 'System voltage', type: 'select', val: 480, opts: [[120, '120 V'], [240, '240 V'], [480, '480 V'], [600, '600 V'], [690, '690 V']] }
+    ],
+    calc: function (v) {
+      var c = FCLS[v.cls], I = v.mult * v.rate, tm = fuMelt(v), L = fuLimit(v), over = v.rate > c.max, vv = v.sysv > c.v, ir = v.fault > c.ir
+      var rows = [['Class', c.n + ': ' + c.v + ' V max, up to ' + c.max + ' A, ' + c.ir + ' kA IR', '', over || vv ? 'bad' : 'good'], ['Current', I, 'A'], ['Time to open (typical)', tm === Infinity ? 'Carries it; may open after a long time' : fmtT(tm), '', tm < 10 ? 'bad' : tm === Infinity ? 'good' : 'warn'],
+        ['Prospective peak (fault)', L.pk, 'A'], ['Peak let-through (illustrative)', L.ip, 'A', L.r < 0.5 ? 'good' : 'warn'], ['Limiting', (L.r * 100).toFixed(0) + '% of the prospective peak' + (v.fault * 1000 <= L.Ith ? ' (not in the current-limiting range)' : ''), ''], ['Fuse fits the system?', vv ? 'No: system voltage above fuse rating' : over ? 'No: rating above class maximum' : ir ? 'No: fault above interrupting rating' : 'Yes', '', vv || over || ir ? 'bad' : 'good']]
+      var notes = ['Open-time uses a simple I² t model; real fuses have a band. Use the manufacturer time-current curve to choose and to coordinate.', 'Let-through is a made-up smooth model (about 12 times rating threshold). Real values come from manufacturer peak let-through charts.']
+      if (v.td && tm !== Infinity) notes.push('Time-delay: at 500% it must hold at least 10 seconds. Try 5 times to check.')
+      if (!v.td) notes.push('Fast-acting fuses open quickly on overload and do not ride through motor starting surges.')
+      if (v.cls === 2) notes.push('Class RK5 fuses are time-delay or fast, and let through more energy than RK1 or Class J. Check let-through if equipment has a short-circuit current rating.')
+      return { rows: rows, notes: notes }
+    },
+    draw: function (svg, v, res, t) {
+      var dt = Math.max(0, Math.min(.1, t - fu.lt)); if (t < fu.lt) dt = 0; fu.lt = t
+      var tm = fuMelt(v), fast = v.mult >= 10 || tm < 0.2
+      if (fu.st === 'on') { if (tm === Infinity) { fu.h += (Math.min(.45, (v.mult - 0.8) * .7) - fu.h) * Math.min(1, dt * 2) } else { var D = fast ? .9 : 1.2 + 3.2 * Math.log(1 + tm) / Math.LN10 / 3.5; fu.h += dt / D; if (fu.h >= 1) { fu.st = 'blown'; fu.ts = t } } }
+      else if (fu.st === 'blown' && t - fu.ts > 2.6) { fu.st = 'on'; fu.h = 0 }
+      var on = fu.st === 'on', ht = clamp(fu.h, 0, 1)
+      for (var i = 0; i < 2; i++) for (var k = 0; k < 4; k++) { var g = (!on) ? 0 : clamp(ht * (0.8 + 0.2 * Math.sin(t * 3 + k * 1.7 + i)), 0, 1); set(svg, 'fu-g' + i + k, 'opacity', (on ? g * .85 : 0).toFixed(2)); set(svg, 'fu-x' + i + k, 'opacity', on ? 0 : 1) }
+      set(svg, 'fu-tdg', 'opacity', v.td ? 1 : .22)
+      var c = FCLS[v.cls], l1 = q(svg, 'fu-l1'), l2 = q(svg, 'fu-l2'); if (l1) l1.textContent = c.n.toUpperCase() + (v.td ? '  TIME-DELAY' : '  FAST-ACTING'); if (l2) l2.textContent = v.rate + ' A   ' + (v.cls === 2 && v.sysv <= 250 ? '250' : c.v) + ' V AC   ' + c.ir + ' kA IR'
+      var st = q(svg, 'fu-st'); if (st) { st.textContent = on ? (ht > .6 ? 'Heating: necks glowing' : 'Closed, carrying ' + (v.mult * v.rate).toFixed(0) + ' A') : 'OPEN (blown): replace with the same class, size and voltage'; st.setAttribute('fill', on ? BL : RD) }
+      dots(svg, 'fu-d1', on ? [[104, 148], [150, 148], [150, 130], [400, 130], [400, 148], [540, 148]] : [], t, on, BL, 40 + v.mult * 14)
+      dots(svg, 'fu-d2', on ? [[104, 148], [150, 148], [150, 166], [400, 166], [400, 148], [540, 148]] : [], t, on, BL, 40 + v.mult * 14)
+      /* let-through chart */
+      var L = fuLimit(v), A = 90, pts = [], pts2 = [], T0 = 8.333, x, r = L.r, tmelt = r >= 1 ? T0 : Math.asin(r) / Math.PI * T0, tarc = Math.min(T0 - tmelt, tmelt * 1.3 + 0.2), n
+      for (n = 0; n <= 60; n++) { x = n / 60 * T0; pts.push((120 + x / T0 * 400).toFixed(1) + ',' + (374 - A * Math.sin(Math.PI * x / T0)).toFixed(1)) }
+      for (n = 0; n <= 60; n++) { x = n / 60 * T0; var y; if (r >= 1) y = A * Math.sin(Math.PI * x / T0); else if (x <= tmelt) y = A * Math.sin(Math.PI * x / T0); else if (x <= tmelt + tarc) { var f = (x - tmelt) / tarc; y = A * r * (1 - f) * (1 - f * .2) } else y = 0; pts2.push((120 + x / T0 * 400).toFixed(1) + ',' + (374 - y).toFixed(1)) }
+      set(svg, 'fu-pk', 'd', 'M' + pts.join(' L')); set(svg, 'fu-ac', 'd', 'M' + pts2.join(' L'))
+      var ct = q(svg, 'fu-ct'); if (ct) ct.textContent = 'Prospective peak ' + (L.pk / 1000).toFixed(1) + ' kA (dashed), let-through ' + (L.ip / 1000).toFixed(1) + ' kA (red)'
+    },
+    formulas: [
+      { name: 'Melting energy (I² t)', eq: 'I² × t = constant (for fast opening)', vars: 'I in amps, t in seconds; the constant belongs to the fuse', why: 'When opening takes only a few milliseconds, the heat has no time to leave the neck, so the energy needed to melt it is fixed. This means doubling the current cuts the time to a quarter.', ex: 'A fuse that melts at 10,000 A² s opens a 1000 A fault in 10 milliseconds, and a 2000 A fault in 2.5 milliseconds.' },
+      { name: 'Prospective peak current', eq: 'I peak ≈ 1.41 × K × I rms,   K ≈ 1.6 for X/R of about 6.6', vars: 'K is the asymmetry factor, about 1.4 to 2 for typical systems; the maximum is about 2.3 when you combine 1.41 and 1.64', why: 'A fault on a mostly inductive circuit starts with a DC offset, so its first peak is bigger than the rms value suggests. The peak is what creates the mechanical force on bus bars.', ex: '50,000 A rms available: first peak up to about 115,000 A.' },
+      { name: 'Time-delay requirement', eq: 'Time-delay: hold 500% of rating for at least 10 seconds', vars: 'Typical listing requirement for time-delay Class J, RK5 and CC fuses (8 s for some small sizes)', why: 'Motor locked rotor current is about 6 times full load for several seconds. A time-delay fuse can be sized near the motor current without nuisance blowing, and still protect against sustained overload and short circuit.', ex: 'A 20 A time-delay fuse must hold 100 A for at least 10 s.' },
+      { name: 'Choosing the fuse', eq: 'Rating ≥ load requirement; voltage rating ≥ system volts; IR ≥ available fault', vars: 'And the rating protects the conductor, per NEC Article 240', why: 'A fuse has three jobs: carry the load, protect the wire, interrupt the fault. Standard sizes follow NEC 240.6(A). Motor circuits have their own rules in Article 430, with larger permitted ratings for time-delay fuses.', ex: '480 V system, 50 kA available: use a 600 V class with at least 100 kA IR, such as Class J, which has 200 kA.' },
+      { name: 'Current-limiting definition', eq: 'Peak let-through < prospective peak', vars: 'Only above the fuse threshold current', why: 'A fuse is current-limiting only if the available current is high enough to melt the element within the first quarter cycle or so. Below that threshold the fuse acts like an ordinary delayed device.', ex: 'Threshold about 12 times rating in this model: a 100 A fuse starts limiting around 1,200 A.' }
+    ],
+    variations: [
+      { name: 'Class J', text: '600 V, 0 to 600 A, 200 kA interrupting rating, current-limiting. Smaller than an RK fuse of the same rating, with its own dimensions so it cannot be mixed up with other classes: ferrule ends up to 60 A, blade ends above. Very popular on motor circuits and disconnects.', set: { cls: 1 } },
+      { name: 'Class RK5 (and RK1)', text: 'Available at 250 V or 600 V, 0 to 600 A, 200 kA interrupting rating, current-limiting. They have a rejection feature to keep non-limiting Class H fuses out of blocks built for them. RK5 lets through more energy than RK1, which is the better limiter.', set: { cls: 2 } },
+      { name: 'Class CC', text: '600 V, up to 30 A, 200 kA interrupting rating, current-limiting. Small (13/32 × 1½ inch) and used for control transformers, small motors and branch circuits. It is not interchangeable with 10 × 38 mm or midget fuses of lower rating.', set: { cls: 0, rate: 10 } },
+      { name: 'Fast-acting versus time-delay', text: 'Fast-acting fuses react quickly to a small overload and protect sensitive equipment. Time-delay fuses ride through short surges, such as motor starting or transformer inrush, but still blow on sustained overload.', set: { td: 0 } },
+      { name: 'Non-current-limiting fuses (Class H, plug fuses)', text: 'Class H "one-time" and "renewable" fuses have low interrupting ratings (10,000 A) and no current limiting. They are found on older panels. Replace them, or check the available fault current, before relying on them.' },
+      { name: 'Short circuit', text: 'Set the multiple to 12 and the fault current to 100 kA to see the let-through chart flatten.', set: { mult: 12, fault: 100 } },
+      { name: 'Fuse rating above class maximum or too little voltage', text: 'Try Class CC with a 100 A rating, or a 120 V rated device on 480 V. The "fits" row will flag it.', set: { cls: 0, rate: 100 } }
+    ],
+    field: [
+      'Never replace a fuse with a larger one, a copper penny, a bit of foil or a wire. The fuse rating protects the conductor and the equipment. The next size up can overheat the wire.',
+      'Match everything: class (J, RK5, CC), ampere rating, voltage rating, interrupting rating, and speed. A class H fuse is not an RK5.',
+      'Test fuses with the power off. A good fuse reads near zero ohms across it; a blown fuse reads open (OL). Fuses in a live circuit can be checked with a voltmeter across the fuse: full voltage across a blown fuse, near zero across a good one.',
+      'Pull fuses with an insulated puller, with the circuit off and proper PPE. Never pull a fuse under load.',
+      'Check the clips: if a fuse end is discolored or the clip has lost tension, the connection is hot. Replace clips, and torque lugs.',
+      'A fuse that blows repeatedly points to an overload, a failing motor or a ground fault. Find the cause instead of upsizing.',
+      'In a 3-phase system, when one fuse blows, check the others and the motor. Single phasing can burn out a motor. Replace all three at once if the fuses are the same age and one opened on a fault.',
+      'Check the label: look for a rejection feature and the interrupting rating (200 kA IR for these classes). Fuses with an indicator or open-fuse alarm are useful.'
+    ],
+    tour: [
+      { title: 'What a fuse is', focus: ['body', 'element', 'label'], text: 'A fuse is a purposely weak piece of metal in a protective tube. If the current is too high for too long, it melts, and that opens the circuit. Once it has blown, it has to be replaced.', zoom: false },
+      { title: 'The label', focus: ['label'], explode: 40, text: 'The label is the key information. It shows the class, such as J, RK5 or CC, the amp rating, the voltage rating, the interrupting rating, and whether it is fast-acting or time-delay. Replace a blown fuse only with one that matches in every one of those.' },
+      { title: 'Tube and end caps', focus: ['body', 'cap-l', 'cap-r'], explode: 60, text: 'The tube holds everything together and contains the pressure of an interruption. The end caps are the electrical contacts. Current enters on one cap, goes through the element and leaves on the other. Hot or discolored caps point to a loose or corroded clip.' },
+      { title: 'The element and the notches', focus: ['element'], explode: 60, text: 'Inside is a thin ribbon of silver or copper with narrow necks along it. The necks have less metal, so they heat most, and they melt first. A big fault makes all of them open at the same time, splitting the arc into several short ones in series.' },
+      { title: 'The sand', focus: ['fill', 'element'], explode: 50, text: 'The element is surrounded by pure quartz sand. When the necks vaporize, the arc is cooled and absorbed by the sand, which melts into glass. That lets a small fuse safely clear a fault of 200 thousand amps.' },
+      { title: 'Time-delay', focus: ['td'], explode: 50, text: 'A time-delay fuse adds a spring-loaded link held by solder. A brief motor starting surge does not heat the solder enough to let go, so the fuse stays whole. A sustained overload melts the solder and the spring pulls the link apart.' },
+      { title: 'Current limiting', focus: ['clip'], explode: 0, text: 'A current-limiting fuse acts so fast that the fault current never reaches its prospective peak. The chart shows the dashed prospective current and the actual current in red. Less peak current means far less force and heat in the equipment.' },
+      { title: 'Never upsize, and how to find a blown fuse', focus: ['label', 'element'], explode: 0, text: 'A fuse protects the wire, so putting in a larger one defeats the protection. To find a blown fuse, de-energize and test across it for continuity, or measure the voltage across it in a live circuit with a meter, where a blown fuse shows full voltage across it.' }
+    ],
+    summary: ['A fuse is a calibrated link that melts on overcurrent. It protects wire and equipment and is a one-time device.', 'Class J, RK5 and CC are current-limiting types with 200 kA interrupting rating.', 'Time-delay fuses ride through motor starting surges; fast-acting fuses do not.', 'Current-limiting fuses cut the peak of a short circuit. Sand cools and absorbs the arc.', 'Replace with the same class, rating, voltage and speed. Never upsize.'],
+    quiz: [
+      { q: 'A blown fuse is checked in a live circuit with a voltmeter across the fuse. What reads for a blown fuse?', opts: ['0 V', 'Full circuit voltage', 'Half voltage', 'Negative voltage'], a: 1, why: 'The open fuse is in series with the load, so the full voltage drops across the open gap.' },
+      { q: 'Which statement describes a time-delay fuse?', opts: ['Opens instantly on any overload', 'Holds 500% of rating for at least about 10 seconds', 'Has no interrupting rating', 'Is only for DC'], a: 1, why: 'That is the listing definition and it is why they suit motor starting.' },
+      { q: 'A 600 V system has 80 kA of fault current. Which is acceptable?', opts: ['Class H, 10 kA', 'Plug fuse', 'Class J, 200 kA IR', 'Any fuse'], a: 2, why: 'Class J is rated 600 V and 200 kA interrupting.' },
+      { q: 'Fault current available is 60 kA rms, with a peak factor of 2.3. What is the prospective peak?', opts: ['60 kA', '85 kA', '138 kA', '14 kA'], a: 2, why: '60 kA × 2.3 = 138 kA.' },
+      { q: 'A 20 A fuse keeps blowing on a 12 AWG copper circuit. What should you do?', opts: ['Use a 40 A fuse', 'Find the cause of the overload', 'Use a copper penny', 'Remove the fuse'], a: 1, why: 'The fuse is doing its job of protecting the conductor. Upsizing it defeats that protection; find the overload or fault.' }
+    ],
+    assume: ['Melting time uses a simple I² t law with two constants (fast 30, time-delay 288). Real fuses vary and are given as bands.', 'The let-through model (threshold 12 times rating, exponent 0.7) is illustrative, not from any manufacturer curve.', 'Class limits (CC 30 A, J and RK5 600 A, 600 V, 200 kA IR) are as published by major manufacturers; RK5 is also made in 250 V versions.', 'Peak factor 2.3 is a worst-case figure for X/R about 6.6; actual systems vary.'],
+    refs: [
+      { t: 'Eaton Bussmann: Class RK5 fuses (250 and 600 V, 0 to 600 A, 200 kA IR, time-delay at least 10 s at 500%)', u: 'https://www.eaton.com/in/en-us/catalog/fuses-and-fuse-holders/bussmann-series-class-rk5-fuses.html' },
+      { t: 'Eaton Bussmann: Class CC fuses (600 V, 1/10 to 30 A, 200 kA IR, current limiting)', u: 'https://eaton.com/in/en-us/catalog/fuses-and-fuse-holders/bussmann-series-class-cc-fuses.html' },
+      { t: 'UL 248 Low-voltage fuses (Class J: 600 V, 0 to 600 A, 200 kA; reference)' },
+      { t: 'NFPA 70 (NEC 2023) Article 240 (240.4, 240.6, 240.60) and 110.9 Interrupting rating' }
+    ]
+  })
 })()
