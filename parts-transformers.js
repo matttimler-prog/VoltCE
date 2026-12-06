@@ -185,4 +185,138 @@
       { t: 'NFPA 70 (NEC) 2023, Article 450 Transformers and Transformer Vaults; 250.30 Separately derived systems; 110.24 Available fault current' }
     ]
   })
+
+  /* ===================== 2. Split-phase (center-tapped) 120/240 V ===================== */
+  function M2(v) {
+    var ifl = v.kva * 1000 / 240, il1 = v.i1 + v.i240, il2 = v.i2 + v.i240, inn = v.i1 - v.i2
+    var s = 120 * v.i1 + 120 * v.i2 + 240 * v.i240, ip = v.vp > 0 ? s / v.vp : 0
+    var tot = v.i1 + v.i2
+    return { ifl: ifl, il1: il1, il2: il2, inn: inn, s: s, ip: ip, ratio: v.vp / 240, pct: s / (v.kva * 1000) * 100, mx: Math.max(il1, il2), v1: tot > 0 ? 240 * v.i2 / tot : 120, v2: tot > 0 ? 240 * v.i1 / tot : 120, imb: Math.max(v.i1, v.i2) > 0 ? Math.abs(v.i1 - v.i2) / Math.max(v.i1, v.i2) * 100 : 0 }
+  }
+  var D2 = M2({ vp: 7200, kva: 25, i1: 60, i2: 40, i240: 30 })
+  function lamp(id, cx, cy) { return '<circle id="' + id + '" cx="' + cx + '" cy="' + cy + '" r="13" fill="#fde047" fill-opacity=".35" stroke="#334155" stroke-width="2"/><path d="M' + (cx - 9) + ' ' + (cy - 9) + 'L' + (cx + 9) + ' ' + (cy + 9) + 'M' + (cx + 9) + ' ' + (cy - 9) + 'L' + (cx - 9) + ' ' + (cy + 9) + '" stroke="#334155" stroke-width="2"/>' }
+  var tf2svg = '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">' +
+    '<g data-p="core">' + ironRect(90, 110, 40, 140, true) + ironRect(290, 110, 40, 140, true) + ironRect(90, 70, 240, 40, false) + ironRect(90, 250, 240, 40, false) + T(210, 96, 'Core', { a: 'middle', c: '#fff', b: 1, s: 14, h: IROND }) +
+    '<rect x="110" y="90" width="200" height="180" rx="20" fill="none" stroke="' + BL + '" stroke-width="2" stroke-dasharray="3 5" opacity=".6"/><g id="fxd2"></g></g>' +
+    '<g data-p="primary" data-ex="-28,0"><path d="M74 140H60M74 220H60" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(74, 118, 72, 124, 12) + '<circle cx="85" cy="128" r="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><rect x="78" y="162" width="64" height="40" rx="6" fill="#5a3314" opacity=".78"/>' + T(110, 178, 'Primary', { a: 'middle', c: '#fff', b: 1 }) + T(110, 194, '7200 V', { a: 'middle', c: '#fff', b: 1, id: 'lbPv' }) + '<g id="dPri"></g>' + pad(26, 132, 34, 22, 'H1') + pad(26, 208, 34, 22, 'H2') + '</g>' +
+    '<g data-p="sec-upper" data-ex="22,-32"><path d="M346 128H370M346 181H370" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(274, 118, 72, 60, 6) + '<rect x="278" y="136" width="64" height="24" rx="5" fill="#5a3314" opacity=".78"/>' + T(310, 153, '120 V', { a: 'middle', c: '#fff', b: 1 }) + '<g id="dSu"></g></g>' +
+    '<g data-p="sec-lower" data-ex="22,32"><path d="M346 235H370" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(274, 184, 72, 58, 6) + '<rect x="278" y="202" width="64" height="24" rx="5" fill="#5a3314" opacity=".78"/>' + T(310, 219, '120 V', { a: 'middle', c: '#fff', b: 1 }) + '<g id="dSl"></g></g>' +
+    '<g data-p="x-term" data-ex="18,0">' + pad(370, 116, 52, 24, 'X1') + pad(370, 169, 52, 24, 'X2') + pad(370, 223, 52, 24, 'X3') + '</g>' +
+    '<g data-p="lines"><path d="M422 128H600" stroke="#111827" stroke-width="5" fill="none"/><path d="M422 235H600" stroke="' + RD + '" stroke-width="5" fill="none"/>' + T(428, 117, '60 A', { id: 'lbL1', b: 1 }) + T(428, 226, '30 A', { id: 'lbL2', b: 1 }) + '<g id="dL1"></g><g id="dL2"></g></g>' +
+    '<g data-p="neutral" data-ex="0,16"><path d="M422 181H560" stroke="#94a3b8" stroke-width="8" fill="none"/><path d="M422 181H560" stroke="#f8fafc" stroke-width="5" fill="none"/><path d="M440 181V198M430 198H450M434 203H446M438 208H442" stroke="#334155" stroke-width="2.4" fill="none"/>' + T(428, 172, 'N 20 A', { id: 'lbN', b: 1 }) + '<g id="dN"></g></g>' +
+    '<g data-p="loads" data-ex="20,0"><path d="M478 128V141M478 167V181" stroke="#111827" stroke-width="3" fill="none"/>' + lamp('lampA', 478, 154) + '<path d="M545 181V194M545 220V235" stroke="#111827" stroke-width="3" fill="none"/>' + lamp('lampB', 545, 207) + '<path d="M605 128V152M605 208V235M595 152H615V208H595Z" stroke="#111827" stroke-width="3" fill="none"/><path d="M598 160L612 168L598 176L612 184L598 192L612 200" stroke="#b45309" stroke-width="2.4" fill="none"/>' + T(494, 158, '120 V', { s: 12 }) + T(530, 211, '120 V', { s: 12, a: 'end' }) + T(592, 192, '240 V', { s: 12, a: 'end' }) + '</g>' +
+    '<g data-p="phasor">' + T(520, 312, 'Voltages from the center tap', { a: 'middle', b: 1 }) + '<path d="M520 340H588" stroke="#111827" stroke-width="3"/><path d="M588 340L580 335V345Z" fill="#111827"/><path d="M520 340H452" stroke="' + RD + '" stroke-width="3"/><path d="M452 340L460 335V345Z" fill="' + RD + '"/><circle cx="520" cy="340" r="4" fill="#475569"/>' + T(556, 330, 'L1 120 V', { a: 'middle', s: 12 }) + T(486, 330, 'L2 120 V', { a: 'middle', s: 12 }) + '<path d="M452 356V364H588V356" stroke="#475569" stroke-width="2" fill="none"/>' + T(520, 382, '240 V between L1 and L2', { a: 'middle', s: 12 }) + '</g>' +
+    T(210, 345, '7200 V : 240 V = 30 : 1', { a: 'middle', b: 1, id: 'lbRatio' }) + T(210, 364, 'Neutral is the center tap', { a: 'middle' }) + T(210, 382, 'Rated line current 104 A', { a: 'middle', id: 'lbRated' }) + '</svg>'
+
+  function drawTf2(svg, v, res, t) {
+    var m = M2(v), s = Math.sin(t * 3.4), pts = [[110, 270], [110, 90], [310, 90], [310, 270], [110, 270]], h = '', i
+    for (i = 0; i < 14; i++) { var p = pt(pts, i / 14 + .04 * s); h += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="#60a5fa" stroke="#1e3a8a" stroke-width=".8" opacity="' + clamp(.3 + .7 * Math.abs(s), .2, 1).toFixed(2) + '"/>' }
+    HTML(svg, 'fxd2', h)
+    function nn(i) { return i < .5 ? 0 : clamp(Math.round(1 + 6 * i / Math.max(1, m.ifl)), 1, 8) }
+    var amp = .05
+    HTML(svg, 'dL1', dots([[422, 128], [600, 128]], nn(m.il1), amp * s, 3.2, '#fde047'))
+    HTML(svg, 'dL2', dots([[422, 235], [600, 235]], nn(m.il2), -amp * s, 3.2, '#fde047'))
+    HTML(svg, 'dN', dots([[422, 181], [560, 181]], nn(Math.abs(m.inn)), amp * s * (m.inn >= 0 ? 1 : -1), 3.2, '#fde047'))
+    HTML(svg, 'dSu', dots([[310, 172], [310, 126]], nn(m.il1), .08 * s, 3.2, '#fde047')); HTML(svg, 'dSl', dots([[310, 238], [310, 192]], nn(m.il2), .08 * s, 3.2, '#fde047'))
+    HTML(svg, 'dPri', dots([[110, 128], [110, 150]], nn(m.s / 240), -.08 * s, 3, '#fde047'))
+    A(svg, 'lampA', 'fill-opacity', (.25 + .7 * clamp(v.i1 / 80, 0, 1)).toFixed(2)); A(svg, 'lampB', 'fill-opacity', (.25 + .7 * clamp(v.i2 / 80, 0, 1)).toFixed(2))
+    TX(svg, 'lbL1', 'L1 ' + num(m.il1, 0) + ' A'); TX(svg, 'lbL2', 'L2 ' + num(m.il2, 0) + ' A'); TX(svg, 'lbN', 'N ' + num(Math.abs(m.inn), 0) + ' A')
+    TX(svg, 'lbPv', (v.vp >= 1000 ? num(v.vp / 1000, v.vp % 1000 ? 2 : 0) + ' kV' : v.vp + ' V')); TX(svg, 'lbRatio', num(v.vp, 0) + ' V : 240 V = ' + num(m.ratio, 1) + ' : 1'); TX(svg, 'lbRated', 'Rated line current ' + num(m.ifl, 0) + ' A')
+    ;[].forEach.call(svg.querySelectorAll('.hotc'), function (e) { e.setAttribute('opacity', '0') })
+  }
+
+  PARTS.add({
+    id: 'transformer-split-phase', group: G, name: 'Split-phase transformer (120/240 V center-tapped)',
+    tag: 'One 240 V secondary with a center tap: the tap is the neutral, giving 120 V on each side and 240 V across both.',
+    keywords: 'split phase center tap neutral 120/240 service pole transformer balance unbalanced neutral current loss of neutral dwelling',
+    svg: tf2svg,
+    parts: [
+      { id: 'core', name: 'Core and flux path', what: 'A laminated steel core with the winding on separate limbs, often a shell-type or wound-core design on a utility pole.', does: 'Carries the alternating flux that links the primary and both halves of the secondary.', look: 'Inside a pole-mounted can, the core and coils are immersed in oil. You will not see it, only the tank and bushings.' },
+      { id: 'primary', name: 'Primary winding (H1, H2)', what: 'One winding on the medium-voltage side, often 7200 V phase-to-neutral from a 12.47 kV system.', does: 'Takes the utility voltage in and sets the flux. Its current is small, the secondary current divided by the turns ratio.', look: 'On a pole unit the primary bushing at the top is H1; the other end is H2, usually grounded to the tank or neutral on a single-bushing unit.', calc: 'Ip = (total load VA) ÷ Vp' },
+      { id: 'sec-upper', name: 'Secondary half A (X1 to X2)', what: 'The upper half of the low-voltage winding, 120 V.', does: 'Feeds line 1. Its current is the line 1 current. The two halves are wound in the same direction, so their voltages add across X1 and X3.', look: 'Often the two halves are wound together as one coil with a tap lead brought out.', calc: 'V(X1-X2) = Vs ÷ 2' },
+      { id: 'sec-lower', name: 'Secondary half B (X2 to X3)', what: 'The lower 120 V half of the secondary.', does: 'Feeds line 2. The voltage at X3 is opposite in sign to X1 when measured from the tap, so L1 and L2 are 180 degrees apart, not 120 degrees as in a three-phase system.', look: 'This is single phase with a center tap. It is not two-phase.' },
+      { id: 'x-term', name: 'X terminals (X1, X2, X3)', what: 'The three secondary terminals. X2 is the center tap.', does: 'X1 and X3 are the hot ends (240 V between them). X2 is the neutral, 120 V to each.', look: 'On a pole unit, X1 and X3 go to the two hot conductors of the triplex or service drop and X2 to the bare or white neutral.' },
+      { id: 'lines', name: 'Hot conductors L1 and L2', what: 'The two ungrounded conductors, usually black and red.', does: 'Each carries the sum of its own 120 V load and any 240 V load. They are 240 V apart.', look: 'Voltage L1 to L2 reads 240; L1 to neutral reads 120; L2 to neutral reads 120.', calc: 'IL1 = I(120 V on L1) + I(240 V loads)' },
+      { id: 'neutral', name: 'Neutral (grounded conductor from the center tap)', what: 'The conductor tied to X2, bonded to ground at the service, usually white or gray.', does: 'Carries only the difference between the two leg currents. If the legs are balanced, it carries nothing. 240 V loads never use it.', look: 'A loose or open neutral is dangerous. The 120 V loads in series across the 240 V split it by their resistance, so the lightly loaded side sees well over 120 V.', calc: 'IN = |IA − IB|' },
+      { id: 'loads', name: 'Loads', what: 'A lamp-type 120 V load on each leg and a 240 V load across both.', does: '120 V loads connect line to neutral. 240 V loads, such as ranges, dryers, water heaters and air conditioners, connect line to line and add equal current to both lines and nothing to the neutral.', look: 'Spread 120 V circuits evenly across the two bus bars in a panel so the neutral current is small.' },
+      { id: 'phasor', name: 'Voltage relationship', what: 'A phasor diagram of the two 120 V legs measured from the neutral.', does: 'They are exactly opposite (180 degrees), so they add to 240 V line to line. If they were 120 degrees apart, as in three-phase, the line-to-line voltage would be 208 V.', look: 'That is why 120/240 single phase and 208Y/120 three phase are different animals even though both give 120 V to neutral.' }
+    ],
+    controls: [
+      { id: 'vp', label: 'Primary voltage', type: 'select', val: 7200, opts: [[2400, '2400 V'], [4160, '4160 V'], [7200, '7200 V'], [7620, '7620 V'], [14400, '14 400 V']] },
+      { id: 'kva', label: 'Transformer rating', type: 'select', val: 25, opts: [[10, '10 kVA'], [15, '15 kVA'], [25, '25 kVA'], [37.5, '37.5 kVA'], [50, '50 kVA'], [75, '75 kVA'], [100, '100 kVA']] },
+      { id: 'i1', label: 'Leg 1 to neutral load (120 V)', min: 0, max: 150, step: 1, val: 60, unit: 'A' },
+      { id: 'i2', label: 'Leg 2 to neutral load (120 V)', min: 0, max: 150, step: 1, val: 40, unit: 'A' },
+      { id: 'i240', label: '240 V load (line to line)', min: 0, max: 100, step: 1, val: 30, unit: 'A' }
+    ],
+    calc: function (v) {
+      var m = M2(v), rows = [], notes = []
+      rows.push(['Turns ratio (Vp ÷ 240)', num(m.ratio, 1) + ' : 1'])
+      rows.push(['Voltage, L1 to L2', '240 V'])
+      rows.push(['Voltage, each leg to neutral', '120 V'])
+      rows.push(['Rated current per line (kVA × 1000 ÷ 240)', m.ifl, 'A'])
+      rows.push(['Line 1 current', m.il1, 'A', m.il1 > m.ifl ? 'bad' : m.il1 > .9 * m.ifl ? 'warn' : 'good'])
+      rows.push(['Line 2 current', m.il2, 'A', m.il2 > m.ifl ? 'bad' : m.il2 > .9 * m.ifl ? 'warn' : 'good'])
+      rows.push(['Neutral current |I1 − I2|', Math.abs(m.inn), 'A', Math.abs(m.inn) > .5 * m.ifl ? 'warn' : 'good'])
+      rows.push(['Imbalance between legs', num(m.imb, 0) + ' %', '', m.imb > 50 ? 'warn' : 'good'])
+      rows.push(['Total load', m.s / 1000, 'kVA'])
+      rows.push(['Loaded to', num(m.pct, 0) + ' % of rating', '', m.pct > 100 ? 'bad' : m.pct > 85 ? 'warn' : 'good'])
+      rows.push(['Primary current (ideal)', m.ip, 'A'])
+      rows.push(['If the neutral opens: leg 1 loads see', num(m.v1, 0) + ' V', '', m.v1 > 132 || m.v1 < 108 ? 'bad' : 'good'])
+      rows.push(['If the neutral opens: leg 2 loads see', num(m.v2, 0) + ' V', '', m.v2 > 132 || m.v2 < 108 ? 'bad' : 'good'])
+      if (m.mx > m.ifl) notes.push('One half of the secondary is carrying more than its rating even if total kVA is fine. Each half winding is rated for the full line current, so unbalance can overload one half first.')
+      if (m.imb > 50 && m.mx > 0) notes.push('The legs are badly unbalanced. The transformer does not mind as long as each line stays under its rating, but the neutral is carrying the difference.')
+      notes.push('With an open neutral the 240 V load still works, but the two 120 V sides become a voltage divider. The lighter load sees the higher voltage: V(leg 1) = 240 × I2 ÷ (I1 + I2).')
+      return { rows: rows, notes: notes }
+    },
+    draw: drawTf2,
+    formulas: [
+      { name: 'Voltages from the center tap', eq: 'VL-L = 2 × VL-N     240 V = 2 × 120 V', why: 'The secondary is one winding; the tap sits halfway, so each half is half the voltage. The two hot ends are opposite in polarity relative to the tap.', ex: 'A 240 V secondary gives 120 V line to neutral on each side.' },
+      { name: 'Rated line current', eq: 'I(line) = kVA × 1000 ÷ 240', why: 'Each half winding carries the rated current. A 25 kVA unit is 104 A on each line, not 52 A.', ex: '37.5 kVA ÷ 0.240 = 156 A per line.' },
+      { name: 'Line and neutral currents', eq: 'IL1 = I1 + I240    IL2 = I2 + I240    IN = |I1 − I2|', vars: 'I1 and I2 are the 120 V load currents on each leg, I240 the 240 V load', why: 'A 240 V load draws the same current in both lines and none in the neutral. Only the unbalanced 120 V portion shows up on the neutral.', ex: 'I1 = 60, I2 = 40, I240 = 30: IL1 = 90 A, IL2 = 70 A, IN = 20 A.' },
+      { name: 'Total kVA', eq: 'kVA = (120 × I1 + 120 × I2 + 240 × I240) ÷ 1000', why: 'Add the volt-amps of every load. Check also that no single line exceeds the rated line current.', ex: '(7200 + 4800 + 7200) ÷ 1000 = 19.2 kVA.' },
+      { name: 'Open neutral', eq: 'V(leg 1) = 240 × I2 ÷ (I1 + I2)', why: 'With the neutral gone the two 120 V loads are in series across 240 V, so each gets a share proportional to its resistance. Smaller load, higher resistance, higher voltage. This kills electronics and lamps.', ex: 'Legs of 60 A and 20 A: the 20 A (lighter) side sees 240 × 60 ÷ 80 = 180 V.' },
+      { name: 'Primary current', eq: 'Ip = kVA × 1000 ÷ Vp', why: 'Used to select the primary fuse or cutout. Divide by the turns ratio to move the secondary current to the primary.', ex: '25 kVA on 7200 V: 3.5 A.' }
+    ],
+    variations: [
+      { name: 'Residential 120/240 V service', text: 'The utility pole or pad-mount unit gives 240 V center-tapped. The service drop carries two hot lines and a neutral. At the service equipment the neutral is bonded to ground once.', set: { i1: 40, i2: 40, i240: 40 } },
+      { name: 'Balanced versus unbalanced', text: 'With equal 120 V loads on both legs the neutral carries almost nothing. Drop one leg and the neutral carries the full difference. Compare the neutral current row.', set: { i1: 100, i2: 0, i240: 0 } },
+      { name: 'Open neutral', text: 'Set the legs unequal and read the open-neutral voltage rows. This is the textbook reason a loose neutral at a service or a meter base burns up TVs, power supplies and lamps on one leg while the other leg gets dim.', set: { i1: 100, i2: 25, i240: 0 } },
+      { name: 'Three-wire versus four-wire single-phase', text: 'A 120/240 V three-wire single-phase service has a grounded neutral (the center tap) and two hots. Do not confuse it with 120/208 V, which is two legs of a three-phase wye system, 120 degrees apart. A 240 V single-phase load works on both, but a 120/240 V panel on a 120/208 V supply gives 208 V line to line.' },
+      { name: 'Center-tapped delta (high-leg) is different', text: 'On a center-tapped delta the tap is on one winding of a three-phase delta bank. Line to neutral is 120 V on two phases, but the third phase (the high leg) reads about 208 V to neutral. That conductor must be marked orange (NEC 110.15).' },
+      { name: 'Utility pole can versus pad-mount', text: 'Pole units are oil-filled cans with a single primary bushing, a tank ground, and three low-voltage bushings. Pad-mounts are lockable cabinets, also oil-filled, with a compartment for each side.' }
+    ],
+    field: [
+      'Measure all three: L1 to L2 should read about 240 V, and each leg to neutral about 120 V. A big difference between the legs is the first sign of a neutral problem.',
+      'Tell the customer to turn off large loads when the neutral is suspect. Lights that get brighter on one side and dimmer on the other is the classic open-neutral symptom.',
+      'In the panel, put 120 V breakers on alternating bus bars so the loads share between legs, and put 240 V loads on two-pole breakers.',
+      'Only the unbalanced current flows on the neutral. Electronic loads with third-harmonic content add on the neutral instead of cancelling, so the neutral can carry more than either leg.',
+      'Check neutral terminations first when you are chasing flicker, tripped GFCIs or dead appliances on one leg. A hot-spot at a neutral lug or a failed connection at the meter base is common.',
+      'Each half winding is rated for the full line current. When one leg is heavily loaded and the other nearly idle, the transformer can overheat that half while total kVA still looks fine.',
+      'The utility owns the transformer. If you suspect the transformer itself or the service drop, call the utility. Do not work on the line side.'
+    ],
+    tour: [
+      { title: 'What a split-phase transformer is', focus: ['core', 'primary', 'sec-upper', 'sec-lower'], zoom: false, explode: 0, text: 'This is the transformer feeding most homes and small shops in North America. It looks like an ordinary single-phase transformer, but the secondary winding has a connection brought out of its middle. That one extra lead is the neutral.' },
+      { title: 'The primary side', focus: ['primary', 'core'], explode: 45, text: 'The primary is a single winding on the medium-voltage side. On a pole it might be seven thousand two hundred volts. The turns ratio, about thirty to one here, steps it down to two hundred forty volts across the whole secondary.' },
+      { title: 'The center-tapped secondary', focus: ['sec-upper', 'sec-lower'], explode: 70, text: 'Think of the secondary as two equal coils in series. Each one makes one hundred twenty volts. Both are wound the same way on the same core, so they add across the two outer ends, giving two hundred forty volts.' },
+      { title: 'Terminals and the neutral', focus: ['x-term', 'neutral'], explode: 40, text: 'X1 and X3 are the two outer ends, the hot conductors. X2 is the middle, the neutral. The neutral is bonded to ground at the service. From either hot conductor to the neutral you get one hundred twenty volts.' },
+      { title: 'One hundred twenty versus two hundred forty', focus: ['lines', 'loads'], explode: 30, text: 'A lamp or outlet between a hot line and the neutral sees one hundred twenty volts. A range or dryer connected between the two hot lines sees two hundred forty volts and draws the same current in both lines. That current never touches the neutral.' },
+      { title: 'Balance and neutral current', focus: ['neutral', 'loads'], explode: 0, text: 'The neutral carries only the difference between the two legs. If you move the leg one and leg two sliders to different values you can watch the neutral current grow. When the legs match, it drops to zero. Good panel layout splits the loads evenly.' },
+      { title: 'Why two opposite phases add', focus: ['phasor'], explode: 0, text: 'The two hundred twenty volt legs are exactly one hundred eighty degrees apart, so they add straight to two hundred forty. This is different from three-phase, where the legs are one hundred twenty degrees apart and the line voltage is the square root of three times the phase voltage.' },
+      { title: 'How it fails and what to look for', focus: ['neutral', 'loads', 'x-term'], explode: 0, text: 'A bad neutral is the big one. The two one hundred twenty volt loads end up in series across two hundred forty volts, and the lighter load sees too much voltage. Bright lights on one leg and dim ones on the other, or dead and fried electronics, point to the neutral.' }
+    ],
+    summary: ['A center-tapped secondary gives 240 V across both ends and 120 V from each end to the tap.', 'The tap is the neutral, bonded to ground at the service. The legs are 180 degrees apart.', 'Each half winding is rated for the full line current: I = kVA × 1000 ÷ 240.', 'Neutral current is the difference between the legs. 240 V loads add nothing to it.', 'A lost neutral shifts voltage between the legs: V = 240 × (other leg current) ÷ (sum of currents).'],
+    quiz: [
+      { q: 'A 120/240 V split-phase transformer measures how many volts between the two hot conductors?', opts: ['120 V', '208 V', '240 V', '277 V'], a: 2, why: 'The two hot legs are opposite in phase, so they add: 120 + 120 = 240 V.' },
+      { q: 'Leg 1 carries a 70 A load at 120 V and leg 2 carries 50 A at 120 V. There is no 240 V load. What is the neutral current?', opts: ['120 A', '70 A', '20 A', '0 A'], a: 2, why: 'The neutral carries the difference: 70 − 50 = 20 A.' },
+      { q: 'A 25 kVA 120/240 V transformer. What is the rated current on each hot line?', opts: ['52 A', '104 A', '208 A', '25 A'], a: 1, why: '25 000 ÷ 240 = 104 A.' },
+      { q: 'A 240 V water heater draws 18 A. How much does it add to the neutral?', opts: ['18 A', '9 A', '36 A', 'Nothing'], a: 3, why: 'A line-to-line load draws the same current in both lines and none in the neutral.' },
+      { q: 'The neutral opens. Leg 1 has 40 A and leg 2 has 10 A (120 V loads). What does the leg 2 load see?', opts: ['48 V', '120 V', '192 V', '240 V'], a: 2, why: 'V(leg 2) = 240 × I1 ÷ (I1 + I2) = 240 × 40 ÷ 50 = 192 V. The lighter load gets the higher voltage.' }
+    ],
+    assume: ['Resistive loads at unity power factor so currents add arithmetically; real loads add as phasors.', 'Nominal 120 and 240 V are used; no voltage drop or regulation is modeled.', 'Open-neutral voltages use constant-resistance loads and ignore the 240 V load, which sits across the full 240 V regardless.', 'A single-phase unit on one phase of a primary system is shown; a primary of the voltage you select is assumed available.'],
+    refs: [
+      { t: 'Split-phase electric power, general reference on center-tapped single-phase 120/240 V', u: 'https://en.wikipedia.org/wiki/Split-phase_electric_power' },
+      { t: 'IEEE Std C57.12.20 and C57.12.00, overhead-type distribution transformers (single-phase 120/240 V connections and H/X terminal marking)' },
+      { t: 'NFPA 70 (NEC) 2023, Article 250 grounding and bonding of the grounded conductor; Article 450 transformers; 110.15 high-leg marking' }
+    ]
+  })
 })()
