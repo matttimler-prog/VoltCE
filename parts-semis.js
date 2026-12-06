@@ -427,4 +427,136 @@
       { t: 'Fluke: How to test diodes with a digital multimeter', u: 'https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-diodes' }
     ]
   })
+
+  /* ====================================================================== 4. BIPOLAR JUNCTION TRANSISTOR */
+  function jsolve(v) {
+    var vsat = 0.2, icsat = Math.max((v.Vcc - vsat) / v.Rc, 1e-9), ib = v.Ib / 1000, want = v.beta * ib, ic, vce, reg
+    if (ib < 1e-6) { ic = 0; vce = v.Vcc; reg = 0 } else if (want >= icsat) { ic = icsat; vce = vsat; reg = 2 } else { ic = want; vce = v.Vcc - ic * v.Rc; reg = 1 }
+    return { icsat: icsat, ib: ib, ic: ic, vce: vce, reg: reg, p: vce * ic + 0.7 * ib, vcc: v.Vcc, beta: v.beta }
+  }
+  function lx(vce, J) { return 372 + clamp(vce / J.vcc, 0, 1) * 240 }
+  function ly(ic, J) { return 382 - clamp(ic / J.icsat, 0, 1.25) * 100 }
+  function npnSym(x, y, s, arrowOut, ids) {
+    var sg = arrowOut ? 1 : -1
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><circle cx="12" cy="0" r="30" fill="#fff" fill-opacity=".6" stroke="' + DK + '" stroke-width="1.5"/><path d="M-34 0 H0" stroke="' + DK + '" stroke-width="3" fill="none"/><path d="M0 -18 V18" stroke="' + DK + '" stroke-width="4"/>' +
+      (arrowOut ? '<path d="M0 -8 L24 -24 V-40" fill="none" stroke="' + DK + '" stroke-width="3"/><path d="M0 8 L24 24 V40" fill="none" stroke="' + DK + '" stroke-width="3"/><path d="M8 13 L20 21.5" stroke="' + DK + '" stroke-width="3" marker-end="url(#ah)"/>' :
+        '<path d="M0 -8 L24 -24 V-40" fill="none" stroke="' + DK + '" stroke-width="3"/><path d="M0 8 L24 24 V40" fill="none" stroke="' + DK + '" stroke-width="3"/><path d="M22 -23.5 L9 -14" stroke="' + DK + '" stroke-width="3" marker-end="url(#ah)"/>') + '</g>'
+  }
+  function bdyn2(v, t) {
+    var J = jsolve(v), pol = v.pol, k, ce = '', cb = '', cc = '', ratio = J.ic / J.icsat, n = J.ic > 1e-4 ? Math.max(2, Math.round(ratio * 10)) : 0, sp = 0.25 + 0.9 * ratio
+    var cMaj = pol === 1 ? '<circle cx="X" cy="Y" r="4.5" fill="' + BL + '" opacity="O"/>' : '<circle cx="X" cy="Y" r="5" fill="#fff" stroke="' + RD + '" stroke-width="2" opacity="O"/>'
+    var cMin = pol === 1 ? '<circle cx="X" cy="Y" r="5" fill="#fff" stroke="' + RD + '" stroke-width="2" opacity="O"/>' : '<circle cx="X" cy="Y" r="4.5" fill="' + BL + '" opacity="O"/>'
+    function put(tpl, x, y, op) { var s = tpl.replace('X', x.toFixed(1)).replace('Y', y.toFixed(1)).replace('O', op.toFixed(2)); if (y < 118) ce += s; else if (y < 146) cb += s; else cc += s }
+    for (k = 0; k < n; k++) {
+      var u = fr(k / n + t * sp), x = 166 + (k % 4) * 22 + Math.sin(k * 2.1) * 3, y = 64 + u * 164, op = 1
+      if (pol === 2) { /* PNP: holes from emitter (top) to collector, same direction of conventional current */ }
+      if (k === 0 && ratio > 0) { if (y > 118 && y < 146) op = 0.35 }
+      put(cMaj, x, y, op)
+    }
+    var nb = J.ib > 1e-6 ? clamp(Math.round(J.ib / 0.0005), 1, 3) : 0
+    for (k = 0; k < nb; k++) { var uu = fr(k / nb + t * 0.35), bp = along([[122, 62], [122, 128], [176, 131]], uu); put(cMin, bp[0], bp[1], uu > 0.85 ? (1 - uu) / 0.15 : 1) }
+    // load line + operating point
+    var ll = '<line x1="372" y1="282" x2="612" y2="382" stroke="' + CU + '" stroke-width="3.5"/>', ks = 5
+    for (k = 1; k <= 3; k++) { var yy = 382 - Math.min(k / 3, 1.2) * 100; ll += '<path d="M372 382 Q' + lx(0.3, J).toFixed(0) + ' ' + yy.toFixed(1) + ' ' + lx(0.8, J).toFixed(0) + ' ' + yy.toFixed(1) + ' H612" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>' }
+    ll += '<circle cx="' + lx(J.vce, J).toFixed(1) + '" cy="' + ly(J.ic, J).toFixed(1) + '" r="7" fill="' + RD + '" stroke="#fff" stroke-width="2"/>'
+    return { ce: ce, cb: cb, cc: cc, ll: ll, tIc: 'Ic = ' + U(J.ic, 'A'), tIb: 'Ib = ' + U(J.ib, 'A'), tV: 'Vce = ' + U(J.vce, 'V'), top: U(J.icsat, 'A'), right: U(J.vcc, 'V'), reg: J.reg }
+  }
+  var BJ0 = { Vcc: 12, Rc: 470, Ib: 0.1, beta: 100, pol: 1 }, BY1 = bdyn2(BJ0, 0)
+  PARTS.add({
+    id: 'bjt', group: GRP, name: 'Bipolar junction transistor (NPN and PNP)',
+    tag: 'A small current into the base lets a much bigger current flow from collector to emitter. Used as a switch or an amplifier.',
+    keywords: 'bjt transistor npn pnp emitter base collector beta hfe saturation cutoff active load line amplifier switch darlington',
+    svg: '<svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg">' + MK +
+      T(14, 28, 'Transistor die, cross-section (NPN shown)', { b: 1, s: 13, id: 'btitle' }) +
+      G('base', '-34,0', '<rect id="rB" x="96" y="66" width="200" height="80" fill="' + PF + '" stroke="#b45353"/><rect x="104" y="54" width="36" height="12" fill="' + CU + '" stroke="#7c4a1d"/><line x1="122" y1="54" x2="122" y2="40" stroke="#6b7280" stroke-width="4"/>' + T(122, 34, 'Base (B)', { a: 'middle', b: 1 }) + T(104, 140, 'Base, thin and lightly doped', { s: 12, f: '#7f1d1d', id: 'lbB' }) + '<g id="cb">' + BY1.cb + '</g>') +
+      G('emitter', '0,-30', '<rect id="rE" x="150" y="66" width="100" height="50" fill="' + NF2 + '" stroke="#3b66b4"/><rect x="160" y="54" width="80" height="12" fill="' + CU + '" stroke="#7c4a1d"/><line x1="200" y1="54" x2="200" y2="40" stroke="#6b7280" stroke-width="4"/>' + T(200, 34, 'Emitter (E)', { a: 'middle', b: 1 }) + T(200, 82, 'Emitter, heavily doped', { a: 'middle', s: 12, f: '#1e3a8a', id: 'lbE' }) + '<g id="ce">' + BY1.ce + '</g>') +
+      G('collector', '0,30', '<rect id="rC" x="84" y="146" width="224" height="80" fill="' + NF + '" stroke="#4f78c4"/><rect x="120" y="226" width="150" height="12" fill="' + CU + '" stroke="#7c4a1d"/><line x1="195" y1="238" x2="195" y2="250" stroke="#6b7280" stroke-width="4"/>' + T(262, 252, 'Collector (C)', { a: 'end', b: 1 }) + T(196, 222, 'Collector, wide and lightly doped', { a: 'middle', s: 12, f: '#1e3a8a', id: 'lbC' }) + '<g id="cc">' + BY1.cc + '</g>') +
+      T(318, 100, 'E-B junction:', { s: 12 }) + T(318, 114, 'forward biased', { s: 12 }) + T(318, 190, 'C-B junction:', { s: 12 }) + T(318, 204, 'reverse biased', { s: 12 }) +
+      G('package', '0,10', '<line x1="44" y1="346" x2="44" y2="396" stroke="#9aa4b2" stroke-width="4"/><line x1="68" y1="346" x2="68" y2="396" stroke="#9aa4b2" stroke-width="4"/><line x1="92" y1="346" x2="92" y2="396" stroke="#9aa4b2" stroke-width="4"/><path d="M26 346 V328 Q26 300 68 300 Q110 300 110 328 V346 Z" fill="' + DK + '" stroke="#0f172a"/><rect x="56" y="322" width="24" height="16" fill="#475569" stroke="#cbd5e1" stroke-dasharray="3 2"/>' + T(14, 292, 'TO-92 case, front', { b: 1 }) + T(44, 412, 'E', { a: 'middle', b: 1 }) + T(68, 412, 'B', { a: 'middle', b: 1 }) + T(92, 412, 'C', { a: 'middle', b: 1 }) + T(10, 372, '?', { f: '#94a3b8' })) +
+      G('symbol', '0,0', npnSym(190, 352, 1, true) + npnSym(290, 352, 1, false) + T(150, 300, 'NPN', { b: 1, s: 13 }) + T(264, 300, 'PNP', { b: 1, s: 13 }) + T(222, 316, 'C', { b: 1 }) + T(222, 400, 'E', { b: 1 }) + T(322, 316, 'E', { b: 1 }) + T(322, 400, 'C', { b: 1 }) + T(146, 346, 'B', { b: 1 }) + T(246, 346, 'B', { b: 1 }) + T(132, 413, 'NPN arrow points out, PNP arrow points in', { s: 12 })) +
+      G('circuit', '0,0', T(344, 28, 'Common-emitter switch / amplifier', { b: 1, s: 13 }) + '<polyline points="360,56 540,56 540,64" fill="none" stroke="' + DK + '" stroke-width="2.5"/><polyline points="360,56 360,130" fill="none" stroke="' + DK + '" stroke-width="2.5"/><line x1="348" y1="130" x2="372" y2="130" stroke="' + DK + '" stroke-width="3"/><line x1="354" y1="140" x2="366" y2="140" stroke="' + DK + '" stroke-width="3"/><polyline points="360,140 360,226 540,226 540,200" fill="none" stroke="' + DK + '" stroke-width="2.5"/><rect x="532" y="64" width="16" height="46" fill="#fff" stroke="' + DK + '" stroke-width="2.5"/><line x1="540" y1="110" x2="540" y2="120" stroke="' + DK + '" stroke-width="2.5"/>' + npnSym(516, 160, 1, true) + '<polyline points="400,160 436,160" fill="none" stroke="' + DK + '" stroke-width="2.5"/><rect x="436" y="152" width="40" height="16" fill="#fff" stroke="' + DK + '" stroke-width="2.5"/><line x1="476" y1="160" x2="482" y2="160" stroke="' + DK + '" stroke-width="2.5"/><circle cx="400" cy="160" r="4" fill="' + DK + '"/>' + T(366, 112, 'Vcc', { b: 1 }) + T(556, 92, 'Rc', { b: 1 }) + T(454, 148, 'Rb', { a: 'middle', b: 1 }) + T(380, 182, 'base drive in', {}) + T(404, 146, BY1.tIb, { id: 'tIb', b: 1, f: '#7f1d1d' }) + T(556, 80, BY1.tIc, { id: 'tIc', b: 1, f: '#1e3a8a' }) + T(556, 166, BY1.tV, { id: 'tV', b: 1 }) + T(344, 244, 'PNP: same circuit, supply reversed', { s: 12 })) +
+      G('loadline', '0,0', '<rect x="335" y="250" width="295" height="164" rx="6" fill="#fff" stroke="#cbd5e1"/><rect x="372" y="374" width="240" height="8" fill="#e2e8f0"/><rect x="372" y="282" width="12" height="100" fill="#fde68a" fill-opacity=".6"/><line x1="372" y1="382" x2="618" y2="382" stroke="#64748b" stroke-width="1.5"/><line x1="372" y1="270" x2="372" y2="382" stroke="#64748b" stroke-width="1.5"/>' + T(342, 266, 'Load line (Ic against Vce)', { b: 1 }) + T(478, 306, 'ACTIVE: Ic = β × Ib', { a: 'middle', f: '#334155' }) + T(540, 372, 'cutoff', { a: 'middle', f: '#64748b' }) + T(380, 396, 'saturation: left edge', { f: '#92400e' }) + T(612, 410, 'Vce, 0 to Vcc', { a: 'end' }) + '<g id="ll">' + BY1.ll + '</g>' + T(346, 286, BY1.top, { id: 'lltop' }) + T(612, 396, BY1.right, { id: 'llright', a: 'end' }) + T(346, 300, 'Ic max', {})) +
+      '</svg>',
+    parts: [
+      { id: 'emitter', name: 'Emitter', what: 'The heavily doped outer layer (N-type in an NPN, P-type in a PNP) with a metal contact on top.', does: 'Its job is to supply the carriers: electrons in an NPN, holes in a PNP. The emitter-base junction is forward biased, so carriers pour from the emitter into the base.', look: 'In the symbol the emitter is the lead with the arrow. The arrow shows the direction of conventional current.', calc: 'Ie = Ib + Ic' },
+      { id: 'base', name: 'Base', what: 'A very thin, lightly doped layer of the opposite type, sandwiched between emitter and collector, with its own contact.', does: 'It is the control input. It is so thin that almost all the carriers coming in from the emitter drift straight through to the collector before they can recombine. Only a small fraction (about 1 in 100) recombines, and that is the base current you must supply.', look: 'Needs about 0.7 V above the emitter in an NPN (below it in a PNP) before it turns on, like a diode.', calc: 'Ib = Ic ÷ β' },
+      { id: 'collector', name: 'Collector', what: 'The wide, lightly doped layer that collects the carriers and carries the main current.', does: 'The collector-base junction is reverse biased, so a strong field there sweeps the carriers that crossed the base into the collector. That is why the collector current is nearly independent of the collector voltage in active mode, and controlled by the base current.', look: 'On a power transistor the collector is usually the metal case or tab. It is hot and often not isolated: do not touch the heat sink when powered.' },
+      { id: 'package', name: 'Package (TO-92 shown)', what: 'The molded case with three leads.', does: 'Small-signal transistors in TO-92 handle about 100 to 800 mA and a fraction of a watt. Power transistors in TO-220 and TO-3 packages have a metal tab or case for a heat sink.', look: 'Pinouts are not the same on every part. Read the datasheet or test with a meter before soldering.' },
+      { id: 'symbol', name: 'Symbols: NPN and PNP', what: 'A circle (often omitted), a base lead, a collector and an emitter with an arrow.', does: 'NPN turns on when the base is positive relative to the emitter and passes current from collector to emitter. PNP is the mirror image: it turns on when the base is pulled below the emitter and passes current from emitter to collector.', look: 'Arrow out (away from the base) is NPN, arrow in is PNP. NPN is the most common choice for switching a load to ground.' },
+      { id: 'circuit', name: 'Switch and amplifier circuit', what: 'A supply Vcc, a collector resistor Rc as the load, the transistor, and a resistor Rb feeding the base.', does: 'Base current Ib controls the collector current Ic. As Ib rises, Ic rises until the drop across Rc takes nearly all of Vcc and the transistor cannot pass more: that is saturation, and it is how a transistor acts as an on-off switch. Between cutoff and saturation, it is an amplifier.', look: 'For a switch, supply about one tenth of the collector current as base current to be sure it saturates.', calc: 'Ic = β × Ib (active),  Ic(sat) = (Vcc − 0.2) ÷ Rc' },
+      { id: 'loadline', name: 'Load line and operating point', what: 'A graph of collector current against collector-emitter voltage, with a diagonal line from the circuit.', does: 'The circuit forces Vce = Vcc − Ic × Rc, which is the straight orange line. The transistor decides where on that line it sits: at the top left it is saturated (fully on), at the bottom right it is cut off (off), and in between it is active. The dashed lines are curves for steps of base current.', look: 'For switching you want the point at either end of the line. For amplifying, you bias the point near the middle.', calc: 'Vce = Vcc − Ic × Rc' }
+    ],
+    controls: [
+      { id: 'Vcc', label: 'Supply voltage Vcc', min: 3, max: 48, step: 0.5, val: 12, unit: 'V' },
+      { id: 'Rc', label: 'Collector resistor (the load)', min: 10, max: 2000, step: 10, val: 470, unit: 'Ω' },
+      { id: 'Ib', label: 'Base current Ib', min: 0, max: 2, step: 0.01, val: 0.1, unit: 'mA' },
+      { id: 'beta', label: 'Current gain β (hFE)', type: 'select', val: 100, opts: [[20, '20 (power transistor)'], [50, '50'], [100, '100 (typical small signal)'], [200, '200'], [400, '400']] },
+      { id: 'pol', label: 'Type', type: 'select', val: 1, opts: [[1, 'NPN'], [2, 'PNP']] }
+    ],
+    calc: function (v) {
+      var J = jsolve(v), notes = [], reg = ['Cutoff (off)', 'Active (amplifier)', 'Saturated (fully on)'][J.reg], cls = ['', 'warn', 'good'][J.reg], gain = J.ib > 1e-9 ? J.ic / J.ib : 0
+      if (J.reg === 0) notes.push('Cutoff: no base current, so essentially no collector current. The load sees the full supply across the transistor, like an open switch.')
+      if (J.reg === 1) notes.push('Active: Ic = β × Ib. The transistor is dropping part of the supply and dissipating power, so this is the amplifier region and a poor place to sit as a switch.')
+      if (J.reg === 2) notes.push('Saturated: more base current is available than the load can use. Vce falls to about 0.2 V and the transistor is a closed switch with a small drop. Forced gain (Ic ÷ Ib) is now below β.')
+      if (J.p > 0.5) notes.push('The transistor dissipates over about half a watt, which is the limit of a small plastic TO-92 case. A power transistor on a heat sink is needed.')
+      if (v.pol === 2) notes.push('PNP: the numbers are the same, but all voltage and current directions reverse. The emitter goes to the positive supply and the base is pulled below it.')
+      return { rows: [['Operating region', reg, '', cls], ['Base current Ib', J.ib, 'A'], ['Collector current Ic', J.ic, 'A'], ['Collector-emitter voltage', J.vce, 'V'], ['Gain actually used (Ic ÷ Ib)', gain.toFixed(0)], ['Saturation current (Vcc − 0.2) ÷ Rc', J.icsat, 'A'], ['Base current to saturate (β)', J.icsat / v.beta, 'A'], ['Base current for hard switch (1:10)', J.icsat / 10, 'A'], ['Power in transistor', J.p, 'W', J.p > 0.5 ? 'warn' : '']], notes: notes }
+    },
+    draw: function (svg, v, res, t) {
+      var d = bdyn2(v, t), pol = v.pol
+      H(svg, 'ce', d.ce); H(svg, 'cb', d.cb); H(svg, 'cc', d.cc); H(svg, 'll', d.ll)
+      A(svg, 'rE', 'fill', pol === 1 ? NF2 : '#e8a3a3'); A(svg, 'rB', 'fill', pol === 1 ? PF : NF); A(svg, 'rC', 'fill', pol === 1 ? NF : PF)
+      var s = { lbE: pol === 1 ? 'Emitter N+, heavily doped' : 'Emitter P+, heavily doped', lbB: pol === 1 ? 'Base P, thin and lightly doped' : 'Base N, thin and lightly doped', lbC: pol === 1 ? 'Collector N, wide and lightly doped' : 'Collector P, wide and lightly doped', btitle: pol === 1 ? 'NPN transistor die, cross-section' : 'PNP transistor die, cross-section', tIc: d.tIc, tIb: d.tIb, tV: d.tV, lltop: d.top, llright: d.right }
+      Object.keys(s).forEach(function (k) { var e = E(svg, k); if (e) e.textContent = s[k] })
+    },
+    formulas: [
+      { name: 'Current gain (beta, hFE)', eq: 'β = Ic ÷ Ib   (Ic = β × Ib in the active region)', vars: 'Ic collector current, Ib base current', why: 'The small base current controls a bigger collector current because the base is so thin that nearly all emitter carriers pass through it into the collector. Beta is typically 20 to 500 and varies with temperature, current and between parts of the same type, so never design a switch that depends on an exact beta.', ex: 'Ib = 0.1 mA with β = 100 gives Ic = 10 mA.' },
+      { name: 'Emitter current', eq: 'Ie = Ic + Ib ≈ Ic', why: 'All three currents add up. Since Ib is tiny, Ie and Ic are almost equal.', ex: 'Ic = 10 mA, Ib = 0.1 mA, so Ie = 10.1 mA.' },
+      { name: 'Load line', eq: 'Vce = Vcc − Ic × Rc;   Ic(sat) = (Vcc − Vce(sat)) ÷ Rc;   Vce(sat) ≈ 0.2 V', why: 'The two ends of the load line are cutoff (Ic = 0, Vce = Vcc) and saturation (Vce about 0.2 V). The transistor can only be somewhere on that line.', ex: '12 V and 470 Ω: Ic(sat) = 11.8 ÷ 470 = 25 mA.' },
+      { name: 'Base resistor for a switch', eq: 'Rb = (Vin − 0.7) ÷ Ib,  with  Ib ≈ Ic(sat) ÷ 10', why: 'To make sure the transistor saturates in spite of beta variation, supply about one tenth of the collector current (forced beta of 10). Too little base current leaves the transistor half on, dissipating a lot of power.', ex: 'Switch 25 mA from a 5 V logic output: Ib = 2.5 mA; Rb = 4.3 ÷ 0.0025 = 1.7 kΩ, so use 1.5 kΩ.' },
+      { name: 'Power in the transistor', eq: 'P = Vce × Ic + Vbe × Ib', why: 'Highest in the middle of the load line (about Vcc ÷ 2) and lowest at either end, which is why switches run saturated or cut off.', ex: 'Active at 6 V across the transistor and 20 mA: 0.12 W.' },
+      { name: 'Silicon base-emitter drop', eq: 'Vbe ≈ 0.6 to 0.7 V (NPN),  Veb ≈ 0.6 to 0.7 V (PNP)', why: 'The base-emitter junction is a diode. The base voltage never needs to go more than about 0.7 V above the emitter.' }
+    ],
+    variations: [
+      { name: 'NPN switch to ground', text: 'The load connects between the supply and the collector, the emitter goes to ground, and a positive base drive turns it on. It is the most common low-side switch for relays, solenoids and LEDs. Add a flyback diode across an inductive load.', set: { Ib: 1, Rc: 470 } },
+      { name: 'PNP high-side switch', text: 'The emitter goes to the positive supply, the load is between the collector and ground, and pulling the base below the emitter turns it on. Used where the load must stay at ground, but PNP parts are usually slower and less efficient.', set: { pol: 2, Ib: 1 } },
+      { name: 'Cutoff, active, saturation', text: 'Set Ib to zero for cutoff. Raise it slowly to see the active region where Ic = β × Ib. Keep raising it and the red dot hits the top of the load line: the transistor saturates and extra base current does nothing more.', set: { Ib: 0 } },
+      { name: 'Amplifier operating point', text: 'To amplify, bias the transistor in the middle of the load line so that signal swings up and down without clipping. In this setting half the supply drops across the transistor and half across the load.', set: { Ib: 0.25, Vcc: 12, Rc: 470 } },
+      { name: 'Darlington pair', text: 'Two transistors with the first driving the second give a combined gain of β1 × β2, often over 1000. The drop is higher (about 1.2 V base-emitter, 0.9 V or more saturated) and slower. Used for relays and small motors.' },
+      { name: 'Power transistors and IGBT', text: 'Bipolar transistors with large area and a metal tab handle many amps, but the base needs lots of current. In drives the BJT has been replaced by the IGBT, whose gate is voltage-driven. See the MOSFET and IGBT entry.' }
+    ],
+    field: [
+      'Meter test, NPN: in diode-test mode, red on the base and black on emitter, and then on collector, should each read a diode drop, about 0.5 to 0.8 V. Reversed, OL. Between collector and emitter both ways should read OL.',
+      'For a PNP the meter test flips: black on the base and red on the other terminals read the drops.',
+      'A shorted transistor reads a low value between collector and emitter in both directions. An open one reads OL on junctions that should read a drop.',
+      'Heat kills transistors: a part that is too hot to touch, with a discolored board, was dissipating too much. Check that the base is being driven hard enough for the switch to saturate.',
+      'A switch that does not turn fully on (lamp dim, relay chattering, transistor hot) usually has too little base current or a weak drive voltage. Measure Vce: it should be 0.2 V or less when saturated.',
+      'Flyback: a transistor driving a relay coil or contactor coil needs a diode across the coil. Open the circuit and the coil voltage spike can be hundreds of volts, enough to puncture the transistor.',
+      'Many parts have different pinouts in the same case. Check the datasheet. Test with a meter if there is no number.',
+      'Beta changes with temperature and between parts, so do not rely on an exact gain. Design with feedback or with saturation.'
+    ],
+    tour: [
+      { title: 'What a transistor does', focus: ['circuit', 'symbol'], zoom: false, text: 'A transistor is a current-controlled valve. A small current into one terminal controls a much larger current through the other two. Used fully on or fully off, it is an electronic switch. Used partly on, it is an amplifier.' },
+      { title: 'Three layers', focus: ['emitter', 'base', 'collector'], explode: 50, text: 'A bipolar transistor is a sandwich of three layers of doped silicon. In an NPN the layers are N, P, N. The emitter and collector are the outer layers and the thin base is in between. A PNP is the same sandwich in the opposite order.' },
+      { title: 'Emitter to base', focus: ['emitter', 'base'], explode: 30, text: 'The junction between emitter and base is forward biased by a bit over half a volt, so the emitter sends a flood of carriers into the base. In an NPN these are electrons. The base is thin and lightly doped, so very few can find a hole to recombine with.' },
+      { title: 'Why a small current controls a large one', focus: ['base', 'collector'], explode: 30, text: 'Almost all the carriers coast right through the thin base and are swept into the collector by the strong field of the reverse biased collector junction. Only about one in a hundred recombines in the base, and that is the base current. So the collector current is about beta times the base current, where beta is the gain, often one hundred.' },
+      { title: 'Cutoff, active and saturation', focus: ['loadline'], zoom: false, text: 'No base current means no collector current and the transistor is off. That is cutoff. With some base current the collector current follows it, which is the active region. Add enough and the load takes nearly the whole supply, the transistor drops only a fraction of a volt, and extra base current does nothing. That is saturation.' },
+      { title: 'The load line', focus: ['loadline', 'circuit'], zoom: false, text: 'The load resistor and supply fix a straight line of possible operating points. The transistor can only be somewhere on it. A switch lives at the two ends of the line. An amplifier lives in the middle. In Explore, slide the base current and watch the red dot move along the line.' },
+      { title: 'NPN, PNP and the package', focus: ['symbol', 'package'], explode: 30, text: 'In the symbol, the arrow is on the emitter: pointing out is NPN, pointing in is PNP. The part comes in many packages, from the small plastic one to metal tab power cases. Always check the pinout on the datasheet.' },
+      { title: 'How it fails', focus: ['collector', 'base', 'emitter'], explode: 40, text: 'Too much heat, too much voltage or an unprotected inductive load will short or open a junction. Check it with the meter in diode mode: the base to emitter and base to collector should each read a diode drop, and the collector to emitter should read open both ways.' }
+    ],
+    summary: ['A transistor sandwiches a thin base between an emitter and a collector. A small base current controls a large collector current.', 'In the active region Ic = β × Ib. In saturation Vce is about 0.2 V and it is a closed switch; in cutoff it is open.', 'The load line Vce = Vcc − Ic × Rc shows where the transistor can operate.', 'Switch design: base current about one tenth of the collector current.', 'NPN arrow points out, PNP arrow points in. Test the two junctions with the diode test.'],
+    quiz: [
+      { q: 'A transistor has β = 100 and a base current of 0.2 mA, and is in the active region. What is the collector current?', opts: ['2 mA', '20 mA', '0.2 mA', '100 mA'], a: 1, why: 'Ic = β × Ib = 100 × 0.2 mA = 20 mA.' },
+      { q: 'A transistor switching a relay must be saturated. Which is best?', opts: ['Base current equal to the collector current ÷ β', 'Base current about one tenth of the collector current', 'No base current', 'Base current equal to the collector current'], a: 1, why: 'Forcing a gain of about 10 guarantees saturation despite beta variation.' },
+      { q: 'In saturation, the collector-emitter voltage is about…', opts: ['0.2 V', '0.7 V', 'Half of Vcc', 'Equal to Vcc'], a: 0, why: 'A saturated silicon transistor drops about 0.1 to 0.3 V.' },
+      { q: 'The emitter arrow of a PNP transistor symbol points…', opts: ['Away from the base', 'Toward the base', 'Toward the collector', 'It has no arrow'], a: 1, why: 'PNP: arrow points in (toward the base).' },
+      { q: '12 V supply, 470 Ω collector resistor. About what collector current saturates the transistor?', opts: ['25 mA', '2.5 mA', '250 mA', '12 mA'], a: 0, why: '(12 − 0.2) ÷ 470 = 25 mA.' }
+    ],
+    assume: ['Idealized model: Ic = β × Ib in the active region, Vce(sat) = 0.2 V and Vbe = 0.7 V; the Early effect and beta variation with current are ignored.', 'The dashed curves on the load-line chart are schematic (equal steps of base current), not measured data.', 'Carrier animation is a cartoon: one in a hundred recombining is exaggerated so you can see base current.', 'Power limit of 0.5 W for the TO-92 warning is typical for small plastic parts; each device has its own rating.', 'The drawing shows a simplified planar structure; real power transistors are much bigger and interleaved.'],
+    refs: [
+      { t: 'All About Circuits: Active-mode operation of the BJT (beta, base current control)', u: 'https://www.allaboutcircuits.com/textbook/semiconductors/chpt-4/active-mode-operation-bjt/' },
+      { t: 'Fluke: How to test diodes with a digital multimeter (junction checks)', u: 'https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-test-diodes' }
+    ]
+  })
 })()

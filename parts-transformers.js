@@ -6,6 +6,7 @@
   var G = 'Transformers', INK = '#1f2937', CU = '#c97b3a', CUD = '#8a4f1f', IRON = '#8d99a6', IROND = '#5b6672', TAN = '#e6d3b3', DK = '#334155', BL = '#2563eb', RD = '#dc2626', GRN = '#16a34a', AMB = '#f59e0b', SQ3 = Math.sqrt(3)
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)) }
   function num(x, d) { return (isFinite(x) ? x : 0).toFixed(d == null ? 1 : d) }
+  function nz(x, d) { return String(+(isFinite(x) ? x : 0).toFixed(d == null ? 1 : d)) }
   function T(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 12) + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') + ' fill="' + (o.c || INK) + '"' + (o.b ? ' font-weight="700"' : '') + (o.id ? ' id="' + o.id + '"' : '') + (o.h ? ' stroke="' + o.h + '" stroke-width="3" paint-order="stroke"' : '') + '>' + s + '</text>' }
   function Q(svg, id) { return svg.querySelector('#' + id) }
   function A(svg, id, k, val) { var e = Q(svg, id); if (e) e.setAttribute(k, val) }
@@ -338,10 +339,10 @@
     '<g data-p="primary-b" data-ex="-30,18"><path d="M188 206H112M188 252H112" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(188, 194, 80, 70, 8) + '<circle cx="198" cy="204" r="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><rect x="208" y="218" width="50" height="22" rx="5" fill="#5a3314" opacity=".78"/>' + T(233, 234, '240 V', { a: 'middle', c: '#fff', b: 1 }) + '<rect id="hotB" x="188" y="194" width="80" height="70" rx="9" fill="#ef4444" opacity="0"/><g id="dPb"></g></g>' +
     '<g data-p="secondary-a" data-ex="30,-18"><path d="M452 128H528M452 174H528" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(372, 116, 80, 70, 8) + '<circle cx="382" cy="126" r="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><rect x="382" y="140" width="60" height="22" rx="5" fill="#5a3314" opacity=".78"/>' + T(412, 156, '120 V', { a: 'middle', c: '#fff', b: 1, id: 'lbX12' }) + '<g id="dSa"></g></g>' +
     '<g data-p="secondary-b" data-ex="30,18"><path d="M452 206H528M452 252H528" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(372, 194, 80, 70, 3) + '<circle cx="382" cy="204" r="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><rect x="382" y="218" width="60" height="22" rx="5" fill="#5a3314" opacity=".78"/>' + T(412, 234, '24 V', { a: 'middle', c: '#fff', b: 1, id: 'lbX34' }) + '<g id="dSb"></g></g>' +
-    '<g data-p="taps" data-ex="-14,-34">' + [0, 1, 2, 3, 4].map(function (i) { return '<path d="M268 ' + (132 + i * 12) + 'H292" stroke="' + CU + '" stroke-width="3"/><rect id="tap' + i + '" x="292" y="' + (127 + i * 12) + '" width="12" height="10" rx="2" fill="' + (i === 2 ? AMB : '#cbd5e1') + '" stroke="#475569"/>' + T(308, 136 + i * 12, (TAPS[i] > 0 ? '+' : '') + TAPS[i] + '%', { s: 12 }) }).join('') + T(272, 123, 'Primary taps', { b: 1, s: 12 }) + '</g>' +
+    '<g data-p="taps" data-ex="0,16">' + [0, 1, 2, 3, 4].map(function (i) { return '<path d="M268 ' + (132 + i * 12) + 'H292" stroke="' + CU + '" stroke-width="3"/><rect id="tap' + i + '" x="292" y="' + (127 + i * 12) + '" width="12" height="10" rx="2" fill="' + (i === 2 ? AMB : '#cbd5e1') + '" stroke="#475569"/>' + T(308, 136 + i * 12, (TAPS[i] > 0 ? '+' : '') + TAPS[i] + '%', { s: 12 }) }).join('') + T(272, 123, 'Primary taps', { b: 1, s: 12 }) + '</g>' +
     '<g data-p="h-block" data-ex="-14,0">' + pad(60, 117, 52, 22, 'H1', 1) + pad(60, 163, 52, 22, 'H2') + pad(60, 195, 52, 22, 'H3') + pad(60, 241, 52, 22, 'H4') +
     br('brS', 'M60 174H44V206H60', GRN, 1) + br('brA', 'M60 128H44V206H60', AMB, 0) + br('brB', 'M60 174H30V252H60', '#7c3aed', 0) +
-    '<path id="sw1" d="M4 128H60" stroke="#111827" stroke-width="3" fill="none"/><path id="sw2" d="M4 252H60" stroke="#111827" stroke-width="3" fill="none"/>' + T(6, 100, 'Supply 480 V', { b: 1, id: 'lbSup', c: BL }) + T(6, 114, 'wires', { s: 12 }) + T(86, 292, 'Each winding sees', { a: 'middle', s: 12 }) + T(86, 308, '240 V', { a: 'middle', b: 1, s: 14, id: 'lbVw' }) + T(86, 326, 'Jumper H2 to H3', { a: 'middle', s: 12, id: 'lbJmp' }) + '</g>' +
+    '<path id="sw1" d="M4 128H60" stroke="#111827" stroke-width="3" fill="none"/><path id="sw2" d="M4 252H60" stroke="#111827" stroke-width="3" fill="none"/>' + T(36, 108, 'Supply 480 V', { b: 1, id: 'lbSup', c: BL }) + T(86, 292, 'Each winding sees', { a: 'middle', s: 12 }) + T(86, 308, '240 V', { a: 'middle', b: 1, s: 14, id: 'lbVw' }) + T(86, 326, 'Jumper H2 to H3', { a: 'middle', s: 12, id: 'lbJmp' }) + '</g>' +
     '<g data-p="x-block" data-ex="14,0">' + pad(528, 117, 52, 22, 'X1', 1) + pad(528, 163, 52, 22, 'X2') + pad(528, 195, 52, 22, 'X3') + pad(528, 241, 52, 22, 'X4') +
     br('brXa', 'M580 174H596V206H580', GRN, 0) + br('brXo', 'M580 174H612V252H580', '#7c3aed', 0) + T(554, 292, 'X1 to X2', { a: 'middle', s: 12, id: 'lbO1' }) + T(554, 309, 'X3 to X4', { a: 'middle', s: 12, id: 'lbO2' }) + T(554, 326, '', { a: 'middle', s: 12, b: 1, id: 'lbO3' }) + '</g></svg>'
 
@@ -351,7 +352,7 @@
     A(svg, 'sw1', 'd', ser ? 'M4 128H60' : 'M4 150H44'); A(svg, 'sw2', 'd', ser ? 'M4 252H60' : 'M4 214H30')
     A(svg, 'brXa', 'opacity', v.sec === 1 ? 1 : 0); A(svg, 'brXo', 'opacity', v.sec === 2 ? 1 : 0)
     TX(svg, 'lbSup', 'Supply ' + v.vsup + ' V'); TX(svg, 'lbVw', num(m.vw, 0) + ' V'); TX(svg, 'lbJmp', ser ? 'H2 to H3 jumper' : 'H1+H3, H2+H4')
-    TX(svg, 'lbX12', num(m.x12, 0) + ' V'); TX(svg, 'lbX34', num(m.x34, 1) + ' V'); TX(svg, 'lbO1', 'X1 to X2: ' + num(m.x12, 0) + ' V'); TX(svg, 'lbO2', 'X3 to X4: ' + num(m.x34, 1) + ' V')
+    TX(svg, 'lbX12', num(m.x12, 0) + ' V'); TX(svg, 'lbX34', nz(m.x34, 1) + ' V'); TX(svg, 'lbO1', 'X1 to X2: ' + num(m.x12, 0) + ' V'); TX(svg, 'lbO2', 'X3 to X4: ' + nz(m.x34, 1) + ' V')
     TX(svg, 'lbO3', v.sec === 1 ? 'X1 to X4: ' + num(m.aid, 0) + ' V' : v.sec === 2 ? 'X1 to X3: ' + num(m.opp, 0) + ' V' : '')
     TX(svg, 'lbFl', num(m.fl * 100, 0) + ' % of design')
     var bar = Q(svg, 'fluxBar'); if (bar) { bar.setAttribute('width', clamp(m.fl / 1.5 * 92, 2, 92).toFixed(1)); bar.setAttribute('fill', m.fl > 1.2 ? RD : m.fl > 1.06 ? AMB : m.fl < .88 ? '#64748b' : GRN) }
@@ -459,6 +460,139 @@
       { t: 'Control transformers: operation, selection and sizing considerations, EEPower', u: 'https://eepower.com/technical-articles/control-transformers-operation-selection-and-sizing-considerations/' },
       { t: 'Transformer overcurrent protection under 1000 V (NEC 450.3(B) summary), EC&M', u: 'https://www.ecmweb.com/national-electrical-code/article/20900665/nec-guidelines-for-transformer-and-transformer-feeder-protection' },
       { t: 'NFPA 70 (NEC) 2023 Article 450; ANSI/IEEE terminal marking H (high voltage) and X (low voltage)' }
+    ]
+  })
+
+  /* ===================== 4. Autotransformer (variac and motor starter) ===================== */
+  var CX = 170, CY = 200
+  function polar(r, a) { var q = a * Math.PI / 180; return [CX + r * Math.cos(q), CY + r * Math.sin(q)] }
+  function arcD(r, a0, a1) { var p0 = polar(r, a0), p1 = polar(r, a1); return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) }
+  function tickD(r0, r1) { var d = '', a; for (a = 110; a <= 430.01; a += 5) { var p = polar(r0, a), q = polar(r1, a); d += 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'L' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) } return d }
+  function M4(v) {
+    var x = v.tap / 100, up = v.mode === 1, vout = up ? v.vin / x : v.vin * x, iout = v.load, sl = vout * iout, iin = v.vin > 0 ? sl / v.vin : 0
+    var vh = Math.max(v.vin, vout), vl = Math.min(v.vin, vout), frac = vh > 0 ? 1 - vl / vh : 0
+    var iser = up ? iout : iin, icom = Math.abs(up ? iin - iout : iout - iin)
+    return { x: x, up: up, vout: vout, iout: iout, iin: iin, sl: sl, frac: frac, st: sl * frac, sc: sl * (1 - frac), iser: iser, icom: icom, vser: Math.abs(vout - v.vin), vcom: vl }
+  }
+  var bumps = 'M450 70'; for (var bi = 0; bi < 8; bi++) bumps += 'a14 14 0 0 1 0 28'
+  var tf4svg = '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">' +
+    '<g data-p="core"><circle cx="170" cy="200" r="90" fill="none" stroke="' + IRON + '" stroke-width="56"/><circle cx="170" cy="200" r="118" fill="none" stroke="' + IROND + '" stroke-width="1.6"/><circle cx="170" cy="200" r="62" fill="none" stroke="' + IROND + '" stroke-width="1.6"/>' + T(8, 98, 'Iron core', { b: 1 }) + '<path d="M60 102L98 130" stroke="#475569" stroke-width="1.5"/><circle id="hotRing" cx="170" cy="200" r="90" fill="none" stroke="#ef4444" stroke-width="56" opacity="0"/></g>' +
+    '<g data-p="winding" data-ex="-50,10"><path d="' + tickD(59, 121) + '" stroke="' + CUD + '" stroke-width="6.4" stroke-linecap="round" fill="none"/><path d="' + tickD(60, 120) + '" stroke="' + CU + '" stroke-width="4.4" stroke-linecap="round" fill="none"/>' + T(8, 232, 'Winding', { b: 1 }) + '<path d="M52 226L66 214" stroke="#475569" stroke-width="1.5"/><path id="arcIn" d="' + arcD(130, 110, 430) + '" stroke="' + BL + '" stroke-width="5" fill="none" opacity=".85"/><path id="arcOut" d="' + arcD(138, 110, 270) + '" stroke="' + RD + '" stroke-width="5" fill="none" opacity=".85"/></g>' +
+    '<g data-p="brush" data-ex="50,-60"><g id="brushRot" transform="rotate(270 170 200)"><rect x="170" y="194" width="74" height="12" fill="#cbd5e1" stroke="#64748b"/><rect x="236" y="186" width="46" height="28" rx="4" fill="#1f2937" stroke="#0f172a"/><path d="M282 192V208" stroke="#94a3b8" stroke-width="2"/></g></g>' +
+    '<g data-p="knob" data-ex="0,-120"><circle cx="170" cy="200" r="27" fill="#1e293b" stroke="#0f172a" stroke-width="2"/><g id="knobRot" transform="rotate(270 170 200)"><path d="M170 200H193" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/></g>' + T(170, 242, 'Knob', { a: 'middle', c: '#fff', b: 1, h: '#334155' }) + '</g>' +
+    '<g data-p="terms" data-ex="0,18"><path d="M170 200V340" stroke="#111827" stroke-width="2.6" stroke-dasharray="1 0" fill="none"/><path d="M139 285L96 340M201 285L244 340" stroke="' + CU + '" stroke-width="4" fill="none"/>' + pad(66, 340, 60, 24, 'COM') + pad(140, 340, 60, 24, 'TAP') + pad(214, 340, 60, 24, 'END') + T(96, 382, 'common', { a: 'middle', s: 12 }) + T(170, 382, '120 V out', { a: 'middle', b: 1, c: RD, id: 'lbVo' }) + T(244, 382, '240 V in', { a: 'middle', b: 1, c: BL, id: 'lbVi' }) + '</g>' +
+    '<g data-p="schem" data-ex="0,0"><path d="' + bumps + '" stroke="' + CU + '" stroke-width="4" fill="none"/><path d="M428 80V284M434 80V284" stroke="#64748b" stroke-width="3"/>' + T(431, 72, 'core', { a: 'middle', s: 12 }) +
+    '<circle cx="360" cy="182" r="22" fill="#fff" stroke="#334155" stroke-width="2"/><path d="M349 182Q354.5 172 360 182T371 182" stroke="#334155" stroke-width="2" fill="none"/>' + T(360, 224, 'Source', { a: 'middle', s: 12 }) + T(360, 238, '240 V', { a: 'middle', b: 1, c: BL, s: 12, id: 'lbSv' }) +
+    '<path d="M360 160V150M360 204V294H450" stroke="#111827" stroke-width="2.4" fill="none"/><path id="wIn" d="M360 150V70H450" stroke="#111827" stroke-width="2.4" fill="none"/><path id="wOut" d="M450 182H500V150H570" stroke="' + RD + '" stroke-width="2.4" fill="none"/><path d="M570 204V294H450" stroke="#111827" stroke-width="2.4" fill="none"/>' +
+    '<circle id="tapDot" cx="450" cy="182" r="5" fill="' + AMB + '" stroke="#78350f"/><g id="dA"></g><g id="dB"></g><g id="dC"></g><g id="dD"></g>' +
+    T(468, 62, 'Top: full winding', { s: 12 }) + T(468, 302, 'Bottom: common (N)', { s: 12 }) + '</g>' +
+    '<g data-p="load" data-ex="20,0"><circle cx="570" cy="178" r="26" fill="#f1f5f9" stroke="#334155" stroke-width="2.4"/>' + T(570, 185, 'M', { a: 'middle', b: 1, s: 20 }) + T(570, 226, 'Load', { a: 'middle', s: 12 }) + '</g>' +
+    '<g>' + T(340, 330, 'Input current', { s: 12 }) + T(340, 346, 'Series section (top to tap)', { s: 12 }) + T(340, 362, 'Common section (tap to bottom)', { s: 12 }) + T(340, 378, 'Isolation: none', { s: 12, b: 1, c: RD }) + T(600, 330, '', { s: 12, a: 'end', b: 1, id: 'lbA' }) + T(600, 346, '', { s: 12, a: 'end', b: 1, id: 'lbB' }) + T(600, 362, '', { s: 12, a: 'end', b: 1, id: 'lbC' }) + '</g></svg>'
+
+  function drawTf4(svg, v, res, t) {
+    var m = M4(v), s = Math.sin(t * 3.4), a = 110 + m.x * 320, up = m.up
+    A(svg, 'brushRot', 'transform', 'rotate(' + a.toFixed(1) + ' 170 200)'); A(svg, 'knobRot', 'transform', 'rotate(' + a.toFixed(1) + ' 170 200)')
+    A(svg, 'arcIn', 'd', arcD(130, 110, up ? a : 430)); A(svg, 'arcOut', 'd', arcD(138, 110, up ? 430 : a))
+    var yt = 294 - m.x * 224, yin = up ? yt : 70, yout = up ? 70 : yt
+    A(svg, 'wIn', 'd', 'M360 150V' + yin.toFixed(1) + 'H450'); A(svg, 'wOut', 'd', 'M450 ' + yout.toFixed(1) + 'H500V150H570'); A(svg, 'tapDot', 'cy', yt.toFixed(1))
+    var sc = Math.max(1, m.iout, m.iin), n = function (i) { return i < .2 ? 0 : clamp(Math.round(1 + 6 * i / sc), 1, 8) }, am = .035
+    HTML(svg, 'dA', dots([[360, 150], [360, yin], [450, yin]], n(m.iin), am * s, 3, '#fde047'))
+    HTML(svg, 'dB', dots([[450, 70], [450, yt]], n(m.iser), am * s, 3, '#fde047'))
+    HTML(svg, 'dC', dots([[450, 294], [450, yt]], n(m.icom), am * s, 3, '#fbbf24'))
+    HTML(svg, 'dD', dots([[450, yout], [500, yout], [500, 150], [570, 150]], n(m.iout), am * s, 3, '#fde047'))
+    TX(svg, 'lbVo', nz(up ? v.vin : m.vout, 0) + ' V ' + (up ? 'in' : 'out')); TX(svg, 'lbVi', nz(up ? m.vout : v.vin, 0) + ' V ' + (up ? 'out' : 'in')); TX(svg, 'lbSv', nz(v.vin, 0) + ' V')
+    TX(svg, 'lbA', nz(m.iin, 1) + ' A'); TX(svg, 'lbB', nz(m.iser, 1) + ' A'); TX(svg, 'lbC', nz(m.icom, 1) + ' A')
+    A(svg, 'hotRing', 'opacity', clamp(m.iser / 120, 0, .35).toFixed(2))
+  }
+
+  PARTS.add({
+    id: 'autotransformer', group: G, name: 'Autotransformer (variac and motor starter)',
+    tag: 'One winding with a tap: part of the winding is shared by input and output, so it is smaller and more efficient than a two-winding unit, but it gives no isolation.',
+    keywords: 'autotransformer variac variable transformer tap motor starter reduced voltage autotransformer starting 50 65 80 percent no isolation common winding series winding',
+    svg: tf4svg,
+    parts: [
+      { id: 'core', name: 'Toroidal core', what: 'A ring of laminated steel or tape-wound silicon steel. A ring has no air gap, so the flux stays inside it.', does: 'Carries the alternating flux that makes every turn of the single winding generate the same volts per turn.', look: 'Variacs are wound on toroids. Fixed autotransformers and motor starters use stacked laminations like other power transformers.', calc: 'Volts per turn = V ÷ N, same for the whole winding' },
+      { id: 'winding', name: 'Single winding', what: 'One continuous coil of enamel-insulated copper wire wrapped around the ring, with the insulation scraped off the outer surface to expose a bare track.', does: 'Is both primary and secondary. Voltage along the winding is proportional to the number of turns, so any tap gives a proportional voltage.', look: 'The bare copper track is where the brush rides. On a fixed unit, the tap is a lead soldered to one turn.', calc: 'V(tap) = V(whole winding) × turns up to the tap ÷ total turns' },
+      { id: 'brush', name: 'Carbon brush (wiper)', what: 'A carbon block on a spring arm that slides along the bare winding.', does: 'Makes the movable tap. Carbon is used because it conducts, slides smoothly, and is not harmed by arcing as the brush moves from one turn to the next.', look: 'A worn or dirty brush causes flicker and arcing at the track. It is a maintenance item.' },
+      { id: 'knob', name: 'Control knob and shaft', what: 'The hand wheel that turns the brush arm around the ring.', does: 'Sets the tap position, so it sets the output voltage by turning one knob. The scale is printed in percent of input voltage or in volts.', look: 'Many variacs can boost to about 117 percent of the input, but at a lower current rating. Read the nameplate for the current limit at the top of the scale.' },
+      { id: 'terms', name: 'Terminals: COM, TAP, END', what: 'Three connections: the common end of the winding, the brush tap, and the far end.', does: 'Step-down use: the source goes across COM and END, and the load across COM and TAP. Step-up use: the source goes across COM and TAP and the load across COM and END.', look: 'There is a direct electrical connection between input and output. No terminals are isolated.', calc: 'Vout = Vin × x (step-down)' },
+      { id: 'schem', name: 'Schematic and currents', what: 'The same circuit drawn as a symbol: one winding, a tap, and the load.', does: 'The series section carries the input current, the common section carries only the difference between the output and input currents. That is why the common section can use thinner wire.', look: 'The core lines sit on the left of the coil in this symbol. When you see one coil and a tap, it is an autotransformer.', calc: 'Icommon = Iout − Iin (step-down)' },
+      { id: 'load', name: 'Load (motor)', what: 'What the output drives: a motor, a lamp, a test load.', does: 'A motor starter uses fixed taps, typically 50, 65 or 80 percent, to start a large motor at reduced voltage and then bypasses the autotransformer for the run condition.', look: 'Reduced-voltage starting cuts line current and mechanical shock but also torque: at 65 percent voltage, torque is about 42 percent.', calc: 'Torque ∝ V²' }
+    ],
+    controls: [
+      { id: 'vin', label: 'Input voltage', min: 0, max: 600, step: 10, val: 240, unit: 'V' },
+      { id: 'mode', label: 'Connection', type: 'select', val: 0, opts: [[0, 'Step-down (source across full winding)'], [1, 'Step-up (source across the tap)']] },
+      { id: 'tap', label: 'Tap position along the winding', min: 30, max: 100, step: 1, val: 50, unit: '%' },
+      { id: 'load', label: 'Load current at the output', min: 0, max: 100, step: 1, val: 20, unit: 'A' }
+    ],
+    calc: function (v) {
+      var m = M4(v), rows = [], notes = []
+      rows.push(['Tap fraction x', num(m.x, 2)])
+      rows.push(['Output voltage', m.vout, 'V'])
+      rows.push(['Ratio Vin : Vout', num(v.vin, 0) + ' : ' + num(m.vout, 0)])
+      rows.push(['Output current (set by load)', m.iout, 'A'])
+      rows.push(['Input current', m.iin, 'A'])
+      rows.push(['Load VA', m.sl / 1000, 'kVA'])
+      rows.push(['Magnetically transformed VA', m.st / 1000, 'kVA'])
+      rows.push(['Conducted straight through', m.sc / 1000, 'kVA'])
+      rows.push(['Series section: volts × amps', num(m.vser, 0) + ' V × ' + num(m.iser, 1) + ' A'])
+      rows.push(['Common section: volts × amps', num(m.vcom, 0) + ' V × ' + num(m.icom, 1) + ' A'])
+      rows.push(['Size versus two-winding unit', m.st > 0 ? num(m.st / Math.max(m.sl, 1) * 100, 0) + ' % of the VA' : 'about 0 % (ratio near 1:1)', '', m.frac < .6 ? 'good' : ''])
+      rows.push(['Isolation between input and output', 'None', '', 'bad'])
+      if (!m.up) rows.push(['As a motor starter tap: voltage, torque, line current', num(m.x * 100, 0) + ' %, ' + num(m.x * m.x * 100, 0) + ' %, ' + num(m.x * m.x * 100, 0) + ' % of full-voltage start'])
+      notes.push('When the ratio is close to 1:1 almost all of the power passes straight through the shared winding, so the transformer carries very little magnetically. The efficiency is higher and the size smaller than an isolating transformer.')
+      notes.push('There is no isolation. The output is connected to the input conductively, so a ground fault or a high voltage on the source side is present on the output. An open common winding can put full input voltage on the load.')
+      if (m.vout > v.vin * 1.001) notes.push('Step-up: the output is higher than the input. The brush is on the input side.')
+      return { rows: rows, notes: notes }
+    },
+    draw: drawTf4,
+    formulas: [
+      { name: 'Ratio of a tapped winding', eq: 'Vout ÷ Vin = N(tap section) ÷ N(whole winding)', why: 'Every turn on the core makes the same voltage, so voltage is proportional to the turns you span.', ex: 'Tap at 50 percent of the turns on 480 V in gives 240 V out.' },
+      { name: 'Current relationships (step-down)', eq: 'Iin = Iout × Vout ÷ Vin    I(common) = Iout − Iin', why: 'Power in equals power out (ideal). The shared section carries only the difference.', ex: '480 V in, 240 V out, 40 A load: Iin = 20 A, common section = 20 A.' },
+      { name: 'Transformed power', eq: 'S(transformed) = S(load) × (1 − Vlow ÷ Vhigh)', why: 'Only this part of the power goes through the magnetic circuit; the rest is conducted. The smaller this fraction, the smaller and cheaper the core and winding.', ex: '240 V from 480 V: half the power is transformed. 460 V from 480 V: only 4 percent.' },
+      { name: 'Size advantage', eq: 'Autotransformer kVA ÷ Equivalent two-winding kVA = 1 − Vlow ÷ Vhigh', why: 'This is why autotransformers are used where the ratio is small (480 to 440 V, 230 to 208 V) and why they are not worth it for large ratios where you also want isolation.', ex: '208 V from 240 V: 13 percent.' },
+      { name: 'Reduced-voltage motor starting', eq: 'Motor current = x × LRC    Line current = x² × LRC    Starting torque = x² × full-voltage torque', vars: 'x is the tap fraction, LRC is locked-rotor current', why: 'The motor sees less voltage so draws proportionally less current. The line carries the autotransformer ratio on top, so line current falls as the square. Torque falls as the square too.', ex: '65 percent tap: motor current 65 percent, line current 42 percent, torque 42 percent of full voltage.' },
+      { name: 'Voltage and current in each section', eq: 'Series section: V = |Vin − Vout|, I = the current of the higher-voltage side    Common section: V = lower voltage, I = |Iout − Iin|', why: 'Use this to size the winding wire. The common section carries a small current when the ratio is near 1:1, so the wire there can be thin.', ex: '480 V in, 240 V out, 40 A: series section 240 V at 20 A, common section 240 V at 20 A.' }
+    ],
+    variations: [
+      { name: 'Variac (variable autotransformer)', text: 'A toroidal winding with a carbon brush on a knob. Output can be set continuously from zero to the input voltage (and often to about 117 percent of input). Used for testing, lamp dimming, bench supplies and heater control.', set: { vin: 120, tap: 100, load: 5, mode: 0 } },
+      { name: 'Motor-starting autotransformer (reduced voltage)', text: 'A fixed set of taps at 50, 65 and 80 percent. The motor starts on the chosen tap, then contactors take the transformer out and put the motor across the line. Line current at start is lower than other reduced-voltage methods for the same torque.', set: { vin: 480, tap: 65, load: 40, mode: 0 } },
+      { name: 'Step-up use', text: 'Connect the source across the tap and take the output across the whole winding. Same math, but the output is higher than the input.', set: { mode: 1, tap: 65, vin: 208, load: 20 } },
+      { name: 'Boost and buck of a few percent', text: 'Small ratios, such as 208 to 240 V, give a huge saving in size, which is why a small buck-boost transformer connected as an autotransformer can correct line voltage for much larger loads than its own nameplate.', set: { vin: 208, tap: 87, load: 30 } },
+      { name: 'Three-phase autotransformers', text: 'Wye-connected autotransformers are used in power transmission to tie two high-voltage systems together. A delta-connected set is possible but less common. A zig-zag autotransformer is used as a grounding transformer.' },
+      { name: 'Why not use one everywhere?', text: 'Because it does not isolate. If the neutral or the common winding opens, the load can see the full source voltage. Code and safety standards restrict where non-isolating transformers can be used; for example, an autotransformer cannot establish a separately derived system.' }
+    ],
+    field: [
+      'Never power a variac-fed device that needs isolation from the line. An autotransformer connects the output hot to the input line directly, so touching it is as dangerous as touching the line.',
+      'A variac with the wiper at zero is not de-energized: the whole winding is still across the line.',
+      'Check the neutral first: the common terminal should be the grounded conductor on the source. Reversing hot and neutral on a plug-in variac can put the output “common” at line potential.',
+      'Starter autotransformers carry heavy current for only a few seconds. They are rated for intermittent duty, so repeated starts overheat them.',
+      'Burnt smell and a darkened brush track are signs of overloaded or worn variacs. Brush contact area limits current: do not run a variac above its rated current at any setting.',
+      'Because of the shared winding, grounding rules for autotransformers differ from isolation transformers. Check the NEC and the equipment instructions before using one to create a new grounded conductor.',
+      'Fault current on an autotransformer is typically high, because the impedance is low. Check the available fault current at the output before choosing breakers.'
+    ],
+    tour: [
+      { title: 'What an autotransformer is', focus: ['core', 'winding'], zoom: false, explode: 0, text: 'An ordinary transformer has two separate coils. An autotransformer has just one coil, and the output is taken from a tap partway along it. Because the input and output share part of the same winding, there is a direct electrical connection between them.' },
+      { title: 'The core and the winding', focus: ['core', 'winding'], explode: 80, text: 'This is a variable autotransformer, often called by a brand name, the variac. A ring-shaped iron core is wrapped with one long coil of copper wire. The outside surface of the coil is cleaned so a moving contact can touch the bare copper of each turn.' },
+      { title: 'The brush and the knob', focus: ['brush', 'knob'], explode: 50, text: 'A carbon brush rides on the bare copper. Turning the knob swings the brush around the ring. The farther it goes, the more turns it spans and the higher the output voltage. Output can be set smoothly from zero up to the full input voltage.' },
+      { title: 'Which terminals are which', focus: ['terms'], explode: 40, text: 'Connect the source across the common and the far end of the winding. Take the output between common and the tap. Common is shared by input and output. In the schematic, the red line is the output tap and the blue arc is the part of the winding that makes the input.' },
+      { title: 'Shared winding, shared current', focus: ['schem', 'load'], explode: 0, text: 'In the schematic, the top section carries the input current. The bottom section, shared with the output, carries only the difference between the output and input currents. That is why less copper is needed. Slide the tap position in Explore and watch the current labels change.' },
+      { title: 'Why it is more efficient', focus: ['schem'], explode: 0, text: 'In a two-winding transformer, all the power goes through the magnetic field. Here only part of it does. The rest goes straight through the copper. When the ratio is close to one, almost nothing is transformed magnetically, so the core, copper and losses are all small.' },
+      { title: 'The price: no isolation', focus: ['terms', 'schem'], explode: 0, text: 'The output is connected to the input. If the source has a hot-to-ground voltage, so does the output. If the shared section of winding opens, the load can see the full source voltage. Never use an autotransformer where isolation or a separately derived system is needed.' },
+      { title: 'Motor starting', focus: ['load', 'schem'], explode: 0, text: 'Large motors use autotransformers for reduced-voltage starts. With a sixty-five percent tap, the motor current is sixty-five percent and the line current is about forty-two percent of a full-voltage start, but so is the torque. After the motor comes up to speed, contactors take the autotransformer out of the circuit.' }
+    ],
+    summary: ['One winding with a tap: V out ÷ V in = turns spanned ÷ total turns.', 'Only the fraction 1 − Vlow ÷ Vhigh of the power is transformed magnetically; the rest conducts, so size and losses fall.', 'There is no isolation between input and output.', 'A variac is a toroidal autotransformer with a sliding brush.', 'Reduced-voltage starter: motor current = x, line current and torque = x², where x is the tap fraction.'],
+    quiz: [
+      { q: 'An autotransformer is fed 480 V and the tap is at 50 percent of the turns. What is the output?', opts: ['120 V', '240 V', '480 V', '960 V'], a: 1, why: '480 × 0.5 = 240 V.' },
+      { q: 'In the same arrangement, the load draws 40 A at 240 V. What is the input current?', opts: ['20 A', '40 A', '80 A', '10 A'], a: 0, why: '240 × 40 = 9600 VA; 9600 ÷ 480 = 20 A.' },
+      { q: 'Which statement about autotransformers is true?', opts: ['They isolate the output', 'They are smaller than two-winding units for small ratios', 'They only step up', 'They do not need a core'], a: 1, why: 'They share a winding, so they need less copper and iron, most of all when the ratio is close to 1.' },
+      { q: 'A motor starter autotransformer is on the 65 percent tap. Approximately what fraction of full-voltage starting torque does the motor produce?', opts: ['65 %', '42 %', '81 %', '100 %'], a: 1, why: 'Torque goes with voltage squared: 0.65² = 0.42.' },
+      { q: 'What is a major disadvantage of an autotransformer?', opts: ['Poor efficiency', 'No electrical isolation', 'Only works on DC', 'Needs a neutral'], a: 1, why: 'Input and output share part of the same winding, so they are electrically connected.' }
+    ],
+    assume: ['Ideal autotransformer: no losses, no leakage reactance, unity power factor loads, in-phase currents.', 'The toroidal variac is used for the picture. A fixed autotransformer works the same way with a lead instead of a brush.', 'Starter figures ignore magnetizing current and motor power factor changes during acceleration.', 'Tap fraction is the fraction of the winding turns spanned by the lower-voltage side.'],
+    refs: [
+            { t: 'NEMA ICS and manufacturer application notes on reduced-voltage autotransformer starters (50, 65, 80 percent taps)' },
+      { t: 'NFPA 70 (NEC) 2023 Section 450.4 (autotransformers, 1000 V and less) and 430 Part VII (motor controllers)' }
     ]
   })
 })()
