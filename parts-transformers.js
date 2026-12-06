@@ -33,7 +33,7 @@
 
   /* ===================== 1. Single-phase two-winding transformer ===================== */
   function M1(v) {
-    var f = 60, a = v.np / v.ns, vsoc = v.vp / a, kva = v.kva, k = v.load / 100, pf = clamp(v.pf, .5, 1), sn = Math.sqrt(1 - pf * pf)
+    var f = 60, a = v.np / v.ns, vsoc = v.vp / a, kva = v.kva, k = v.load / 100, pf = clamp(v.pf / 100, .5, 1), sn = Math.sqrt(1 - pf * pf)
     var R = 1.5, X = 2.5
     var reg = k * (R * pf + X * sn) + Math.pow(k * (X * pf - R * sn), 2) / 200
     var vs = vsoc * (1 - reg / 100), sload = kva * 1000 * k
@@ -45,19 +45,20 @@
     var pcu = R / 100 * kva * 1000 * k * k, pout = sload * pf, pin = pout + pcu + ph + pe
     return { a: a, vsoc: vsoc, vs: vs, reg: reg, is: is, ip: Math.sqrt(ipl * ipl + iexc * iexc), ipl: ipl, iexc: iexc, phi: phi, B: B, r: r, ph: ph, pe: pe, pcu: pcu, pout: pout, pin: pin, eff: pin > 0 ? pout / pin * 100 : 0, k: k, ifp: v.vp > 0 ? kva * 1000 / v.vp : 0, ifs: vsoc > 0 ? kva * 1000 / vsoc : 0, kva: kva }
   }
+  var D1 = M1({ np: 400, ns: 100, vp: 480, kva: 10, load: 60, pf: 90 })
   var tf1svg = '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">' +
-    '<g data-p="limbs">' + ironRect(170, 114, 56, 136, true) + ironRect(414, 114, 56, 136, true) + T(198, 270, 'Limb', { a: 'middle', c: '#fff', b: 1, h: IROND }) + '</g>' +
-    '<g data-p="yoke-top" data-ex="0,-45">' + ironRect(170, 70, 300, 44, false) + T(320, 98, 'Yoke', { a: 'middle', c: '#fff', b: 1, s: 14, h: IROND }) + '</g>' +
-    '<g data-p="yoke-bot" data-ex="0,45">' + ironRect(170, 250, 300, 44, false) + T(320, 278, 'Yoke', { a: 'middle', c: '#fff', b: 1, s: 14, h: IROND }) + '</g>' +
+    '<g data-p="limbs">' + ironRect(170, 114, 56, 136, true) + ironRect(414, 114, 56, 136, true) + T(198, 240, 'Limb', { a: 'middle', c: '#fff', b: 1, h: IROND }) + '</g>' +
+    '<g data-p="yoke-top" data-ex="0,-45">' + ironRect(170, 70, 300, 44, false) + T(320, 108, 'Yoke', { a: 'middle', c: '#fff', b: 1, s: 14, h: IROND }) + '</g>' +
+    '<g data-p="yoke-bot" data-ex="0,45">' + ironRect(170, 250, 300, 44, false) + T(320, 287, 'Yoke', { a: 'middle', c: '#fff', b: 1, s: 14, h: IROND }) + '</g>' +
     '<g data-p="lam">' + T(320, 132, 'Laminations', { a: 'middle', b: 1 }) +
     '<rect x="260" y="146" width="56" height="70" fill="#9aa5b1" stroke="' + IROND + '"/><ellipse class="eddy" cx="288" cy="181" rx="21" ry="26" fill="none" stroke="' + RD + '" stroke-width="2.4" stroke-dasharray="7 5"/>' + T(288, 232, 'Solid', { a: 'middle' }) +
     [0, 1, 2, 3, 4, 5].map(function (i) { return '<rect x="326" y="' + (146 + i * 11.6) + '" width="56" height="9" fill="#9aa5b1" stroke="' + IROND + '" stroke-width=".8"/><ellipse class="eddy" cx="354" cy="' + (150.5 + i * 11.6) + '" rx="22" ry="2.6" fill="none" stroke="' + RD + '" stroke-width="1.5" stroke-dasharray="4 3"/>' }).join('') + T(354, 232, 'Laminated', { a: 'middle' }) + '</g>' +
-    '<g data-p="primary" data-ex="-50,0"><path d="M150 150H100M150 240H100" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(150, 120, 96, 124, 12).replace('<path d="', '<path id="pLines" d="') + '<rect id="hotP" x="150" y="120" width="96" height="124" rx="9" fill="#ef4444" opacity="0"/>' + '<circle cx="162" cy="130" r="5.5" fill="#111827" stroke="#fff" stroke-width="1.5"/>' + T(198, 178, 'Np', { a: 'middle', c: '#fff', b: 1, s: 16, h: CUD }) + T(198, 197, '400 turns', { a: 'middle', c: '#fff', b: 1, id: 'lbNp', h: CUD }) + '<g id="curP"></g></g>' +
-    '<g data-p="secondary" data-ex="50,0"><path d="M490 150H540M490 240H540" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(394, 120, 96, 124, 6).replace('<path d="', '<path id="sLines" d="') + '<rect id="hotS" x="394" y="120" width="96" height="124" rx="9" fill="#ef4444" opacity="0"/>' + '<circle cx="406" cy="130" r="5.5" fill="#111827" stroke="#fff" stroke-width="1.5"/>' + T(442, 178, 'Ns', { a: 'middle', c: '#fff', b: 1, s: 16, h: CUD }) + T(442, 197, '100 turns', { a: 'middle', c: '#fff', b: 1, id: 'lbNs', h: CUD }) + '<g id="curS"></g></g>' +
-    '<g data-p="h-term" data-ex="-25,0">' + pad(40, 136, 60, 28, 'H1', 1) + pad(40, 226, 60, 28, 'H2') + T(70, 192, '480 V', { a: 'middle', b: 1, s: 14, id: 'lbVp', c: BL }) + T(70, 210, '5 A', { a: 'middle', id: 'lbIp' }) + T(70, 120, 'HIGH side', { a: 'middle', s: 12 }) + '</g>' +
-    '<g data-p="x-term" data-ex="25,0">' + pad(540, 136, 60, 28, 'X1', 1) + pad(540, 226, 60, 28, 'X2') + T(570, 192, '120 V', { a: 'middle', b: 1, s: 14, id: 'lbVs', c: RD }) + T(570, 210, '20 A', { a: 'middle', id: 'lbIs' }) + T(570, 120, 'LOW side', { a: 'middle', s: 12 }) + '</g>' +
-    '<g data-p="flux"><rect x="198" y="92" width="244" height="180" rx="22" fill="none" stroke="' + BL + '" stroke-width="9" opacity=".16"/><rect x="198" y="92" width="244" height="180" rx="22" fill="none" stroke="' + BL + '" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/><g id="fxd"></g>' + T(320, 62, 'Magnetic flux Φ (alternating)', { a: 'middle', c: '#1d4ed8', b: 1 }) + '</g>' +
-    '<g><rect x="150" y="342" width="340" height="52" rx="6" fill="#fff" stroke="#cbd5e1"/><path d="M150 368H490" stroke="#e2e8f0"/><path id="wVp" d="" stroke="' + BL + '" stroke-width="2" fill="none"/><path id="wVs" d="" stroke="' + RD + '" stroke-width="2" fill="none"/><path id="wFl" d="" stroke="#64748b" stroke-width="2" stroke-dasharray="5 3" fill="none"/>' +
+    '<g data-p="primary" data-ex="-50,0"><path d="M150 150H100M150 240H100" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(150, 120, 96, 124, 12).replace('<path d="', '<path id="pLines" d="') + '<rect id="hotP" x="150" y="120" width="96" height="124" rx="9" fill="#ef4444" opacity="0"/>' + '<circle cx="162" cy="130" r="5.5" fill="#111827" stroke="#fff" stroke-width="1.5"/>' + '<rect x="158" y="160" width="80" height="42" rx="6" fill="#5a3314" opacity=".78"/>' + T(198, 178, 'Np', { a: 'middle', c: '#fff', b: 1, s: 16 }) + T(198, 196, '400 turns', { a: 'middle', c: '#fff', b: 1, id: 'lbNp' }) + '<g id="curP"></g></g>' +
+    '<g data-p="secondary" data-ex="50,0"><path d="M490 150H540M490 240H540" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(394, 120, 96, 124, 6).replace('<path d="', '<path id="sLines" d="') + '<rect id="hotS" x="394" y="120" width="96" height="124" rx="9" fill="#ef4444" opacity="0"/>' + '<circle cx="406" cy="130" r="5.5" fill="#111827" stroke="#fff" stroke-width="1.5"/>' + '<rect x="402" y="160" width="80" height="42" rx="6" fill="#5a3314" opacity=".78"/>' + T(442, 178, 'Ns', { a: 'middle', c: '#fff', b: 1, s: 16 }) + T(442, 196, '100 turns', { a: 'middle', c: '#fff', b: 1, id: 'lbNs' }) + '<g id="curS"></g></g>' +
+    '<g data-p="h-term" data-ex="-25,0">' + pad(40, 136, 60, 28, 'H1', 1) + pad(40, 226, 60, 28, 'H2') + T(70, 192, '480 V', { a: 'middle', b: 1, s: 14, id: 'lbVp', c: BL }) + T(70, 210, num(D1.ip, 1) + ' A', { a: 'middle', id: 'lbIp' }) + T(70, 120, 'HIGH side', { a: 'middle', s: 12 }) + '</g>' +
+    '<g data-p="x-term" data-ex="25,0">' + pad(540, 136, 60, 28, 'X1', 1) + pad(540, 226, 60, 28, 'X2') + T(570, 192, num(D1.vs, 1) + ' V', { a: 'middle', b: 1, s: 14, id: 'lbVs', c: RD }) + T(570, 210, num(D1.is, 1) + ' A', { a: 'middle', id: 'lbIs' }) + T(570, 120, 'LOW side', { a: 'middle', s: 12 }) + '</g>' +
+    '<g data-p="flux"><rect x="198" y="92" width="244" height="180" rx="22" fill="none" stroke="' + BL + '" stroke-width="9" opacity=".16"/><rect x="198" y="92" width="244" height="180" rx="22" fill="none" stroke="' + BL + '" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/><g id="fxd"></g>' + T(158, 92, 'Flux Φ', { a: 'end', c: '#1d4ed8', b: 1, s: 14 }) + T(158, 108, 'alternating', { a: 'end', c: '#1d4ed8' }) + '</g>' +
+    '<g><rect x="150" y="342" width="340" height="52" rx="6" fill="#fff" stroke="#cbd5e1"/><path d="M150 368H490" stroke="#e2e8f0"/><path id="wVp" d="' + wave(156, 484, 368, 14, 3, 0, Math.sin) + '" stroke="' + BL + '" stroke-width="2" fill="none"/><path id="wVs" d="' + wave(156, 484, 368, 14 * D1.vs / 480, 3, 0, Math.sin) + '" stroke="' + RD + '" stroke-width="2" fill="none"/><path id="wFl" d="' + wave(156, 484, 368, 14, 3, 0, function (x) { return -Math.cos(x) }) + '" stroke="#64748b" stroke-width="2" stroke-dasharray="5 3" fill="none"/>' +
     T(20, 360, 'Vp (primary volts)', { c: BL, b: 1 }) + T(20, 376, 'Vs (secondary volts)', { c: RD, b: 1 }) + T(20, 392, 'Flux (lags 90°)', { c: '#475569', b: 1 }) + T(500, 362, 'Vp ÷ Vs = Np ÷ Ns', { b: 1 }) + T(500, 380, '= Is ÷ Ip', { b: 1 }) + '</g></svg>'
 
   function drawTf1(svg, v, res, t) {
@@ -101,7 +102,7 @@
       { id: 'vp', label: 'Primary voltage', min: 0, max: 600, step: 10, val: 480, unit: 'V' },
       { id: 'kva', label: 'Nameplate rating', type: 'select', val: 10, opts: [[1, '1 kVA'], [3, '3 kVA'], [5, '5 kVA'], [10, '10 kVA'], [15, '15 kVA'], [25, '25 kVA'], [50, '50 kVA'], [75, '75 kVA'], [100, '100 kVA']] },
       { id: 'load', label: 'Load (percent of rating)', min: 0, max: 125, step: 1, val: 60, unit: '%' },
-      { id: 'pf', label: 'Load power factor (lagging)', min: 0.5, max: 1, step: 0.01, val: 0.9 }
+      { id: 'pf', label: 'Load power factor (lagging)', min: 50, max: 100, step: 1, val: 90, unit: '%' }
     ],
     calc: function (v) {
       var m = M1(v), rows = [], notes = []
