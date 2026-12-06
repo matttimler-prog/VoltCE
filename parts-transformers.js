@@ -198,12 +198,12 @@
   var tf2svg = '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">' +
     '<g data-p="core">' + ironRect(90, 110, 40, 140, true) + ironRect(290, 110, 40, 140, true) + ironRect(90, 70, 240, 40, false) + ironRect(90, 250, 240, 40, false) + T(210, 96, 'Core', { a: 'middle', c: '#fff', b: 1, s: 14, h: IROND }) +
     '<rect x="110" y="90" width="200" height="180" rx="20" fill="none" stroke="' + BL + '" stroke-width="2" stroke-dasharray="3 5" opacity=".6"/><g id="fxd2"></g></g>' +
-    '<g data-p="primary" data-ex="-28,0"><path d="M74 140H60M74 220H60" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(74, 118, 72, 124, 12) + '<circle cx="85" cy="128" r="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><rect x="78" y="162" width="64" height="40" rx="6" fill="#5a3314" opacity=".78"/>' + T(110, 178, 'Primary', { a: 'middle', c: '#fff', b: 1 }) + T(110, 194, '7200 V', { a: 'middle', c: '#fff', b: 1, id: 'lbPv' }) + '<g id="dPri"></g>' + pad(26, 132, 34, 22, 'H1') + pad(26, 208, 34, 22, 'H2') + '</g>' +
+    '<g data-p="primary" data-ex="-28,0"><path d="M74 140H60M74 220H60" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(74, 118, 72, 124, 12) + '<circle cx="85" cy="128" r="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><rect x="78" y="162" width="64" height="40" rx="6" fill="#5a3314" opacity=".78"/>' + T(110, 178, 'Primary', { a: 'middle', c: '#fff', b: 1 }) + T(110, 194, '7.2 kV', { a: 'middle', c: '#fff', b: 1, id: 'lbPv' }) + '<g id="dPri"></g>' + pad(26, 132, 34, 22, 'H1') + pad(26, 208, 34, 22, 'H2') + '</g>' +
     '<g data-p="sec-upper" data-ex="22,-32"><path d="M346 128H370M346 181H370" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(274, 118, 72, 60, 6) + '<rect x="278" y="136" width="64" height="24" rx="5" fill="#5a3314" opacity=".78"/>' + T(310, 153, '120 V', { a: 'middle', c: '#fff', b: 1 }) + '<g id="dSu"></g></g>' +
     '<g data-p="sec-lower" data-ex="22,32"><path d="M346 235H370" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(274, 184, 72, 58, 6) + '<rect x="278" y="202" width="64" height="24" rx="5" fill="#5a3314" opacity=".78"/>' + T(310, 219, '120 V', { a: 'middle', c: '#fff', b: 1 }) + '<g id="dSl"></g></g>' +
     '<g data-p="x-term" data-ex="18,0">' + pad(370, 116, 52, 24, 'X1') + pad(370, 169, 52, 24, 'X2') + pad(370, 223, 52, 24, 'X3') + '</g>' +
-    '<g data-p="lines"><path d="M422 128H600" stroke="#111827" stroke-width="5" fill="none"/><path d="M422 235H600" stroke="' + RD + '" stroke-width="5" fill="none"/>' + T(428, 117, '60 A', { id: 'lbL1', b: 1 }) + T(428, 226, '30 A', { id: 'lbL2', b: 1 }) + '<g id="dL1"></g><g id="dL2"></g></g>' +
-    '<g data-p="neutral" data-ex="0,16"><path d="M422 181H560" stroke="#94a3b8" stroke-width="8" fill="none"/><path d="M422 181H560" stroke="#f8fafc" stroke-width="5" fill="none"/><path d="M440 181V198M430 198H450M434 203H446M438 208H442" stroke="#334155" stroke-width="2.4" fill="none"/>' + T(428, 172, 'N 20 A', { id: 'lbN', b: 1 }) + '<g id="dN"></g></g>' +
+    '<g data-p="lines"><path d="M422 128H600" stroke="#111827" stroke-width="5" fill="none"/><path d="M422 235H600" stroke="' + RD + '" stroke-width="5" fill="none"/>' + T(446, 117, '60 A', { id: 'lbL1', b: 1 }) + T(446, 226, '30 A', { id: 'lbL2', b: 1 }) + '<g id="dL1"></g><g id="dL2"></g></g>' +
+    '<g data-p="neutral" data-ex="0,16"><path d="M422 181H560" stroke="#94a3b8" stroke-width="8" fill="none"/><path d="M422 181H560" stroke="#f8fafc" stroke-width="5" fill="none"/><path d="M505 181V198M495 198H515M499 203H511M503 208H507" stroke="#334155" stroke-width="2.4" fill="none"/>' + T(446, 197, 'N 20 A', { id: 'lbN', b: 1 }) + '<g id="dN"></g></g>' +
     '<g data-p="loads" data-ex="20,0"><path d="M478 128V141M478 167V181" stroke="#111827" stroke-width="3" fill="none"/>' + lamp('lampA', 478, 154) + '<path d="M545 181V194M545 220V235" stroke="#111827" stroke-width="3" fill="none"/>' + lamp('lampB', 545, 207) + '<path d="M605 128V152M605 208V235M595 152H615V208H595Z" stroke="#111827" stroke-width="3" fill="none"/><path d="M598 160L612 168L598 176L612 184L598 192L612 200" stroke="#b45309" stroke-width="2.4" fill="none"/>' + T(494, 158, '120 V', { s: 12 }) + T(530, 211, '120 V', { s: 12, a: 'end' }) + T(592, 192, '240 V', { s: 12, a: 'end' }) + '</g>' +
     '<g data-p="phasor">' + T(520, 312, 'Voltages from the center tap', { a: 'middle', b: 1 }) + '<path d="M520 340H588" stroke="#111827" stroke-width="3"/><path d="M588 340L580 335V345Z" fill="#111827"/><path d="M520 340H452" stroke="' + RD + '" stroke-width="3"/><path d="M452 340L460 335V345Z" fill="' + RD + '"/><circle cx="520" cy="340" r="4" fill="#475569"/>' + T(556, 330, 'L1 120 V', { a: 'middle', s: 12 }) + T(486, 330, 'L2 120 V', { a: 'middle', s: 12 }) + '<path d="M452 356V364H588V356" stroke="#475569" stroke-width="2" fill="none"/>' + T(520, 382, '240 V between L1 and L2', { a: 'middle', s: 12 }) + '</g>' +
     T(210, 345, '7200 V : 240 V = 30 : 1', { a: 'middle', b: 1, id: 'lbRatio' }) + T(210, 364, 'Neutral is the center tap', { a: 'middle' }) + T(210, 382, 'Rated line current 104 A', { a: 'middle', id: 'lbRated' }) + '</svg>'
@@ -221,7 +221,7 @@
     HTML(svg, 'dPri', dots([[110, 128], [110, 150]], nn(m.s / 240), -.08 * s, 3, '#fde047'))
     A(svg, 'lampA', 'fill-opacity', (.25 + .7 * clamp(v.i1 / 80, 0, 1)).toFixed(2)); A(svg, 'lampB', 'fill-opacity', (.25 + .7 * clamp(v.i2 / 80, 0, 1)).toFixed(2))
     TX(svg, 'lbL1', 'L1 ' + num(m.il1, 0) + ' A'); TX(svg, 'lbL2', 'L2 ' + num(m.il2, 0) + ' A'); TX(svg, 'lbN', 'N ' + num(Math.abs(m.inn), 0) + ' A')
-    TX(svg, 'lbPv', (v.vp >= 1000 ? num(v.vp / 1000, v.vp % 1000 ? 2 : 0) + ' kV' : v.vp + ' V')); TX(svg, 'lbRatio', num(v.vp, 0) + ' V : 240 V = ' + num(m.ratio, 1) + ' : 1'); TX(svg, 'lbRated', 'Rated line current ' + num(m.ifl, 0) + ' A')
+    TX(svg, 'lbPv', (v.vp >= 1000 ? String(v.vp / 1000) + ' kV' : v.vp + ' V')); TX(svg, 'lbRatio', num(v.vp, 0) + ' V : 240 V = ' + num(m.ratio, 1) + ' : 1'); TX(svg, 'lbRated', 'Rated line current ' + num(m.ifl, 0) + ' A')
     ;[].forEach.call(svg.querySelectorAll('.hotc'), function (e) { e.setAttribute('opacity', '0') })
   }
 
@@ -317,6 +317,148 @@
       { t: 'Split-phase electric power, general reference on center-tapped single-phase 120/240 V', u: 'https://en.wikipedia.org/wiki/Split-phase_electric_power' },
       { t: 'IEEE Std C57.12.20 and C57.12.00, overhead-type distribution transformers (single-phase 120/240 V connections and H/X terminal marking)' },
       { t: 'NFPA 70 (NEC) 2023, Article 250 grounding and bonding of the grounded conductor; Article 450 transformers; 110.15 high-leg marking' }
+    ]
+  })
+
+  /* ===================== 3. Multi-winding control (dual-voltage) transformer ===================== */
+  var TAPS = [-5, -2.5, 0, 2.5, 5]
+  function M3(v) {
+    var vw = v.vsup / (v.conn === 2 ? 2 : 1), rw = vw / 240, fl = rw / (1 + v.tap / 100)
+    var x12 = 120 * fl, x34 = 24 * fl, out = v.sec === 1 ? 144 * fl : v.sec === 2 ? 96 * fl : x12, nom = v.sec === 1 ? 144 : v.sec === 2 ? 96 : 120
+    var il = out > 1 ? v.va / out : 0, ir = 500 / nom, i0 = 0.03 * (500 / v.vsup) * fl * fl * (1 + Math.pow(Math.max(0, fl - 1) * 6, 2))
+    var ip = Math.sqrt(Math.pow(v.vsup > 0 ? v.va / v.vsup : 0, 2) + i0 * i0)
+    return { vw: vw, rw: rw, fl: fl, x12: x12, x34: x34, aid: 144 * fl, opp: 96 * fl, out: out, il: il, ir: ir, ip: ip, i0: i0 }
+  }
+  var D3 = M3({ vsup: 480, conn: 2, sec: 0, tap: 0, va: 250 })
+  function br(id, d, col, show) { return '<path id="' + id + '" d="' + d + '" stroke="' + col + '" stroke-width="4.5" fill="none" stroke-linejoin="round" opacity="' + (show ? 1 : 0) + '"/>' }
+  var tf3svg = '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">' +
+    '<g data-p="core">' + ironRect(210, 110, 36, 160, true) + ironRect(394, 110, 36, 160, true) + ironRect(210, 70, 220, 40, false) + ironRect(210, 270, 220, 40, false) + T(320, 96, 'Core', { a: 'middle', c: '#fff', b: 1, s: 14, h: IROND }) +
+    T(320, 216, 'Core flux', { a: 'middle', b: 1 }) + '<rect x="274" y="224" width="92" height="14" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><rect id="fluxBar" x="274" y="224" width="61" height="14" rx="4" fill="' + GRN + '"/><path d="M335 220V242" stroke="#0f172a" stroke-width="1.6"/>' + T(320, 256, '100 % of design', { a: 'middle', id: 'lbFl', s: 12 }) + '</g>' +
+    '<g data-p="primary-a" data-ex="-30,-18"><path d="M188 128H112M188 174H112" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(188, 116, 80, 70, 8) + '<circle cx="198" cy="126" r="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><rect x="208" y="140" width="50" height="22" rx="5" fill="#5a3314" opacity=".78"/>' + T(233, 156, '240 V', { a: 'middle', c: '#fff', b: 1 }) + '<rect id="hotA" x="188" y="116" width="80" height="70" rx="9" fill="#ef4444" opacity="0"/><g id="dPa"></g></g>' +
+    '<g data-p="primary-b" data-ex="-30,18"><path d="M188 206H112M188 252H112" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(188, 194, 80, 70, 8) + '<circle cx="198" cy="204" r="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><rect x="208" y="218" width="50" height="22" rx="5" fill="#5a3314" opacity=".78"/>' + T(233, 234, '240 V', { a: 'middle', c: '#fff', b: 1 }) + '<rect id="hotB" x="188" y="194" width="80" height="70" rx="9" fill="#ef4444" opacity="0"/><g id="dPb"></g></g>' +
+    '<g data-p="secondary-a" data-ex="30,-18"><path d="M452 128H528M452 174H528" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(372, 116, 80, 70, 8) + '<circle cx="382" cy="126" r="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><rect x="382" y="140" width="60" height="22" rx="5" fill="#5a3314" opacity=".78"/>' + T(412, 156, '120 V', { a: 'middle', c: '#fff', b: 1, id: 'lbX12' }) + '<g id="dSa"></g></g>' +
+    '<g data-p="secondary-b" data-ex="30,18"><path d="M452 206H528M452 252H528" stroke="' + CU + '" stroke-width="5" fill="none"/>' + coilBody(372, 194, 80, 70, 3) + '<circle cx="382" cy="204" r="5" fill="#111827" stroke="#fff" stroke-width="1.5"/><rect x="382" y="218" width="60" height="22" rx="5" fill="#5a3314" opacity=".78"/>' + T(412, 234, '24 V', { a: 'middle', c: '#fff', b: 1, id: 'lbX34' }) + '<g id="dSb"></g></g>' +
+    '<g data-p="taps" data-ex="-14,-34">' + [0, 1, 2, 3, 4].map(function (i) { return '<path d="M268 ' + (132 + i * 12) + 'H292" stroke="' + CU + '" stroke-width="3"/><rect id="tap' + i + '" x="292" y="' + (127 + i * 12) + '" width="12" height="10" rx="2" fill="' + (i === 2 ? AMB : '#cbd5e1') + '" stroke="#475569"/>' + T(308, 136 + i * 12, (TAPS[i] > 0 ? '+' : '') + TAPS[i] + '%', { s: 12 }) }).join('') + T(272, 123, 'Primary taps', { b: 1, s: 12 }) + '</g>' +
+    '<g data-p="h-block" data-ex="-14,0">' + pad(60, 117, 52, 22, 'H1', 1) + pad(60, 163, 52, 22, 'H2') + pad(60, 195, 52, 22, 'H3') + pad(60, 241, 52, 22, 'H4') +
+    br('brS', 'M60 174H44V206H60', GRN, 1) + br('brA', 'M60 128H44V206H60', AMB, 0) + br('brB', 'M60 174H30V252H60', '#7c3aed', 0) +
+    '<path id="sw1" d="M4 128H60" stroke="#111827" stroke-width="3" fill="none"/><path id="sw2" d="M4 252H60" stroke="#111827" stroke-width="3" fill="none"/>' + T(6, 100, 'Supply 480 V', { b: 1, id: 'lbSup', c: BL }) + T(6, 114, 'wires', { s: 12 }) + T(86, 292, 'Each winding sees', { a: 'middle', s: 12 }) + T(86, 308, '240 V', { a: 'middle', b: 1, s: 14, id: 'lbVw' }) + T(86, 326, 'Jumper H2 to H3', { a: 'middle', s: 12, id: 'lbJmp' }) + '</g>' +
+    '<g data-p="x-block" data-ex="14,0">' + pad(528, 117, 52, 22, 'X1', 1) + pad(528, 163, 52, 22, 'X2') + pad(528, 195, 52, 22, 'X3') + pad(528, 241, 52, 22, 'X4') +
+    br('brXa', 'M580 174H596V206H580', GRN, 0) + br('brXo', 'M580 174H612V252H580', '#7c3aed', 0) + T(554, 292, 'X1 to X2', { a: 'middle', s: 12, id: 'lbO1' }) + T(554, 309, 'X3 to X4', { a: 'middle', s: 12, id: 'lbO2' }) + T(554, 326, '', { a: 'middle', s: 12, b: 1, id: 'lbO3' }) + '</g></svg>'
+
+  function drawTf3(svg, v, res, t) {
+    var m = M3(v), s = Math.sin(t * 3.4), ser = v.conn === 2
+    A(svg, 'brS', 'opacity', ser ? 1 : 0); A(svg, 'brA', 'opacity', ser ? 0 : 1); A(svg, 'brB', 'opacity', ser ? 0 : 1)
+    A(svg, 'sw1', 'd', ser ? 'M4 128H60' : 'M4 150H44'); A(svg, 'sw2', 'd', ser ? 'M4 252H60' : 'M4 214H30')
+    A(svg, 'brXa', 'opacity', v.sec === 1 ? 1 : 0); A(svg, 'brXo', 'opacity', v.sec === 2 ? 1 : 0)
+    TX(svg, 'lbSup', 'Supply ' + v.vsup + ' V'); TX(svg, 'lbVw', num(m.vw, 0) + ' V'); TX(svg, 'lbJmp', ser ? 'H2 to H3 jumper' : 'H1+H3, H2+H4')
+    TX(svg, 'lbX12', num(m.x12, 0) + ' V'); TX(svg, 'lbX34', num(m.x34, 1) + ' V'); TX(svg, 'lbO1', 'X1 to X2: ' + num(m.x12, 0) + ' V'); TX(svg, 'lbO2', 'X3 to X4: ' + num(m.x34, 1) + ' V')
+    TX(svg, 'lbO3', v.sec === 1 ? 'X1 to X4: ' + num(m.aid, 0) + ' V' : v.sec === 2 ? 'X1 to X3: ' + num(m.opp, 0) + ' V' : '')
+    TX(svg, 'lbFl', num(m.fl * 100, 0) + ' % of design')
+    var bar = Q(svg, 'fluxBar'); if (bar) { bar.setAttribute('width', clamp(m.fl / 1.5 * 92, 2, 92).toFixed(1)); bar.setAttribute('fill', m.fl > 1.2 ? RD : m.fl > 1.06 ? AMB : m.fl < .88 ? '#64748b' : GRN) }
+    TAPS.forEach(function (tv, i) { A(svg, 'tap' + i, 'fill', tv === v.tap ? AMB : '#cbd5e1') })
+    var hot = m.fl > 1.05 ? clamp(.15 + (m.fl - 1.05) * 1.5, 0, .75) : 0
+    ;[].forEach.call(svg.querySelectorAll('.hotc'), function (e) { e.setAttribute('opacity', hot.toFixed(2)) }); A(svg, 'hotA', 'opacity', (hot * .8).toFixed(2)); A(svg, 'hotB', 'opacity', (hot * .8).toFixed(2))
+    var np = clamp(Math.round(1.5 + 5 * m.ip / 2.2), 2, 8), ns = m.il > .02 ? clamp(Math.round(1.5 + 5 * m.il / m.ir), 2, 8) : 0
+    HTML(svg, 'dPa', dots([[198, 150], [198, 170]], np, -.08 * s, 3, '#fde047')); HTML(svg, 'dPb', dots([[198, 226], [198, 246]], np, -.08 * s, 3, '#fde047'))
+    HTML(svg, 'dSa', v.sec === 0 ? dots([[382, 180], [382, 122]], ns, .08 * s, 3, '#fde047') : dots([[382, 180], [382, 122]], ns, .08 * s, 3, '#fde047')); HTML(svg, 'dSb', v.sec === 0 ? '' : dots([[382, 258], [382, 200]], ns, .08 * s, 3, '#fde047'))
+  }
+
+  PARTS.add({
+    id: 'transformer-control', group: G, name: 'Control (dual-voltage, multi-winding) transformer',
+    tag: 'Two primary windings you jumper in parallel for 240 V or in series for 480 V, plus separate low-voltage secondaries for control power.',
+    keywords: 'control transformer dual voltage 240x480 H1 H2 H3 H4 X1 X2 X3 X4 series parallel taps 120 24 jumper multi winding buck boost',
+    svg: tf3svg,
+    parts: [
+      { id: 'core', name: 'Core', what: 'A small laminated EI or shell core that all four windings share.', does: 'Carries the common flux. Flux depends only on the voltage across each primary winding divided by its turns. The gauge shows flux as a percent of design.', look: 'A control transformer is potted or open frame with a metal mounting plate. A dual-voltage unit has the core sized for 240 V on each primary winding.', calc: 'Flux ∝ V per winding ÷ turns' },
+      { id: 'primary-a', name: 'Primary winding A (H1 to H2)', what: 'The first of two identical primary windings, each rated 240 V.', does: 'Takes its share of the supply. In parallel, both windings see the full supply; in series they split it evenly. Either way each winding must see only 240 V.', look: 'Identical turns and wire. The dot shows the start of the winding.', calc: 'V(winding) = supply ÷ 2 (series), supply (parallel)' },
+      { id: 'primary-b', name: 'Primary winding B (H3 to H4)', what: 'The second identical 240 V primary winding.', does: 'Parallel (H1 to H3 and H2 to H4) gives a 240 V primary. Series (H2 to H3) gives a 480 V primary. The two windings are wound the same way, so the ends must be tied in the right order or their flux cancels.', look: 'Wrong order in parallel shorts the pair through each other and trips the fuse at once.' },
+      { id: 'secondary-a', name: 'Secondary winding (X1 to X2)', what: 'The main control-power winding, here 120 V.', does: 'Feeds contactor coils, pilot lights and relays at 120 V. The output tracks the supply and the tap setting.', look: 'On many control transformers X2 is fused or grounded. Follow the nameplate and the control schematic.' },
+      { id: 'secondary-b', name: 'Secondary winding (X3 to X4)', what: 'A second, independent winding, here 24 V.', does: 'Supplies a separate low-voltage circuit. If the manufacturer permits, it can also be put in series with the 120 V winding, either aiding (adds) or opposing (subtracts), to make another voltage.', look: 'Always follow the manufacturer wiring diagram: series connections require the insulation to suit the combined voltage.' },
+      { id: 'taps', name: 'Primary taps', what: 'Extra leads brought out of the primary at ±2.5 and ±5 percent of the turns.', does: 'Let you trim the secondary when the supply is higher or lower than nominal. Use the plus tap when the supply runs high (more primary turns), the minus tap when it runs low.', look: 'Dry-type power transformers in the field commonly have a tap bar or links you set with the unit de-energized.', calc: 'Vs = Vs(rated) ÷ (1 + tap%)' },
+      { id: 'h-block', name: 'H terminal block and jumpers', what: 'The four primary terminals H1 to H4 and the links that join them.', does: 'The jumper pattern selects the supply voltage. Parallel: H1 to H3 and H2 to H4, supply on those pairs. Series: H2 to H3, supply on H1 and H4.', look: 'Check the nameplate diagram. Mis-wiring the jumper for the supply voltage is a very common field error.', calc: '240 V parallel, 480 V series' },
+      { id: 'x-block', name: 'X terminal block', what: 'The four secondary terminals X1 to X4 and any links.', does: 'Outputs for the 120 V and 24 V windings. A link between windings creates a series output: X2 to X3 aiding, X2 to X4 opposing.', look: 'The output voltages shown on the diagram are only as steady as the supply: low supply voltage makes low control voltage.' }
+    ],
+    controls: [
+      { id: 'vsup', label: 'Supply voltage', type: 'select', val: 480, opts: [[240, '240 V supply'], [480, '480 V supply']] },
+      { id: 'conn', label: 'Primary connection', type: 'select', val: 2, opts: [[1, 'Parallel (H1+H3, H2+H4)'], [2, 'Series (H2 to H3)']] },
+      { id: 'sec', label: 'Secondary connection', type: 'select', val: 0, opts: [[0, 'Separate: 120 V and 24 V'], [1, 'Series aiding (X2 to X3)'], [2, 'Series opposing (X2 to X4)']] },
+      { id: 'tap', label: 'Primary tap', type: 'select', val: 0, opts: [[-5, '−5 %'], [-2.5, '−2.5 %'], [0, 'Nominal'], [2.5, '+2.5 %'], [5, '+5 %']] },
+      { id: 'va', label: 'Load on the selected output', min: 0, max: 750, step: 10, val: 250, unit: 'VA' }
+    ],
+    calc: function (v) {
+      var m = M3(v), rows = [], notes = [], ser = v.conn === 2
+      var cls = Math.abs(m.rw - 1) > .15 ? 'bad' : Math.abs(m.rw - 1) > .05 ? 'warn' : 'good'
+      rows.push(['Primary jumpers needed for this supply', v.vsup === 480 ? 'Series: H2 to H3, supply on H1 and H4' : 'Parallel: H1+H3 and H2+H4'])
+      rows.push(['Primary wired as', ser ? 'Series (480 V)' : 'Parallel (240 V)', '', v.vsup === (ser ? 480 : 240) ? 'good' : 'bad'])
+      rows.push(['Voltage across each primary winding', m.vw, 'V', cls])
+      rows.push(['Core flux versus design', num(m.fl * 100, 0) + ' %', '', m.fl > 1.15 ? 'bad' : m.fl > 1.05 ? 'warn' : m.fl < .88 ? 'warn' : 'good'])
+      rows.push(['X1 to X2', m.x12, 'V'])
+      rows.push(['X3 to X4', m.x34, 'V'])
+      if (v.sec === 1) rows.push(['X1 to X4 (series aiding)', m.aid, 'V'])
+      if (v.sec === 2) rows.push(['X1 to X3 (series opposing)', m.opp, 'V'])
+      rows.push(['Load current on selected output', m.il, 'A', m.il > m.ir ? 'bad' : m.il > .9 * m.ir ? 'warn' : 'good'])
+      rows.push(['Rating of that output (500 VA)', m.ir, 'A'])
+      rows.push(['Primary current (load plus magnetizing)', m.ip, 'A'])
+      if (m.rw > 1.15) notes.push('Each primary winding is seeing about ' + num(m.vw, 0) + ' V instead of 240 V. The flux is far above design, the core saturates, the magnetizing current is large, and the unit will overheat and open its fuse or fail. This is exactly what happens when a 240 V parallel connection is put on 480 V.')
+      else if (m.rw < .88) notes.push('Each primary winding sees well below its rating, so the secondary is low. At 50 percent, contactor coils and relays may chatter or drop out. This is the result of wiring a 480 V series unit onto 240 V.')
+      else notes.push('The jumpers match the supply. Each primary winding sees about 240 V and the secondary voltages are near nameplate.')
+      if (m.il > m.ir) notes.push('The output is loaded above its VA rating. Control transformers also need to cover the inrush of coils: sealed-in VA is much less than the pull-in VA.')
+      if (v.sec !== 0) notes.push('Series connection of two secondary windings is only allowed if the nameplate or manufacturer says so; it removes the separation between the two circuits.')
+      return { rows: rows, notes: notes }
+    },
+    draw: drawTf3,
+    formulas: [
+      { name: 'Dual-voltage primary', eq: 'Series: Vsupply = V1 + V2 = 2 × 240 = 480 V    Parallel: Vsupply = V1 = V2 = 240 V', why: 'Two identical windings each need 240 V. In series they share the supply, in parallel they each see all of it. Current is half at 480 V and double at 240 V for the same load.', ex: '500 VA: 2.08 A at 240 V, 1.04 A at 480 V.' },
+      { name: 'Flux and volts per turn', eq: 'Φ ∝ V(winding) ÷ N(winding)', why: 'A winding on the wrong connection sees too much or too little voltage, so flux is too high (overheat, saturation) or too low (low output).', ex: '480 V across a 240 V winding doubles the flux.' },
+      { name: 'Secondary voltage with taps', eq: 'Vs = Vs(rated) × (V actual ÷ V rated) ÷ (1 + tap%)', vars: 'tap% positive means more primary turns', why: 'A +5 percent tap uses 5 percent more turns so a supply that is 5 percent high still gives rated output.', ex: '504 V on the 480 V connection with the +5% tap: 120 × (504 ÷ 480) ÷ 1.05 = 120 V.' },
+      { name: 'Series aiding and opposing', eq: 'Aiding: V = V1 + V2    Opposing: V = V1 − V2', why: 'Windings in series add if you connect the dotted end of one to the undotted end of the other, subtract if you connect like ends. This is the idea behind buck-boost wiring.', ex: '120 V and 24 V windings: 144 V aiding or 96 V opposing.' },
+      { name: 'Current and VA rating', eq: 'I = VA ÷ V     VA(primary) ≈ VA(secondary)', why: 'The transformer is rated in VA. The same VA gives different currents on each side.', ex: '500 VA at 120 V is 4.17 A on the secondary; at 480 V primary it is 1.04 A.' },
+      { name: 'Voltage regulation, inrush and VA choice', eq: 'Size by VA of the sealed-in load, then check inrush voltage dip', why: 'Contactor and starter coils draw several times their holding VA when they pull in. A control transformer that is too small makes the coil pull in at low voltage and chatter.', ex: 'Check the manufacturer’s inrush VA table for coils.' }
+    ],
+    variations: [
+      { name: '480 V series connection', text: 'Supply on H1 and H4, jumper H2 to H3. Each winding gets 240 V. Default state.', set: { vsup: 480, conn: 2 } },
+      { name: '240 V parallel connection', text: 'Tie H1 to H3 and H2 to H4, supply across the two pairs. Each winding gets the full 240 V.', set: { vsup: 240, conn: 1 } },
+      { name: 'Wired for the wrong voltage: 480 V on parallel', text: 'The most damaging mistake. Each winding sees 480 V, twice its rating, and the flux doubles. Try it and read the status rows.', set: { vsup: 480, conn: 1 } },
+      { name: 'Wired for the wrong voltage: 240 V on series', text: 'Safe for the transformer but each winding gets only 120 V, so the secondary is half of nominal and control devices do not work.', set: { vsup: 240, conn: 2 } },
+      { name: 'Taps for a high supply', text: 'Use the plus tap on a supply that is higher than nominal. De-energize first. Change the tap in Explore and watch the output change.', set: { tap: 5 } },
+      { name: 'Series aiding secondary', text: 'Link X2 to X3 and take the output across X1 and X4: 144 V from windings of 120 V and 24 V. Only where the manufacturer allows it.', set: { sec: 1 } },
+      { name: 'Series opposing (buck)', text: 'Link X2 to X4 and take the output across X1 and X3: 96 V from the same windings. The same trick, used with a small low-voltage winding, is how buck-boost transformers trim line voltage.', set: { sec: 2 } },
+      { name: 'Single-secondary control transformers', text: 'Many units have one 120 V secondary with optional taps. The same primary jumper rules apply. The terminal block is marked X1 and X2, and X2 is the fused or grounded leg by convention.' }
+    ],
+    field: [
+      'Read the wiring diagram on the nameplate or the cover. It shows the jumpers for each primary voltage; the jumper positions are not always obvious from the drawing.',
+      'Before energizing, measure the supply voltage and confirm the connection you made matches it. 480 V on a 240 V parallel connection is a very common way to burn up a control transformer.',
+      'If the secondary reads low and the supply is normal, check the primary jumper for series versus parallel and the tap position.',
+      'Control transformers are VA-rated. Add up the sealed-in VA of all coils and the pilot lights, then check the inrush of the largest contactor.',
+      'Fuse both the primary and the secondary as the nameplate calls for. Control transformers are commonly protected by NEC 450.3(B) rules for primary and secondary protection or by the rules in Article 430 for control circuits; check which applies to your installation.',
+      'On a secondary where X2 is to be the grounded conductor, make sure it is bonded in only one place. A second bond creates ground loops and nuisance trips.',
+      'A unit that hums loudly and runs hot with nothing connected is saturated or has a shorted turn. Remove the load and measure no-load current.',
+      'Mark the connection you used on the transformer or the schematic after you jumper it, so the next tech knows.'
+    ],
+    tour: [
+      { title: 'Why control transformers have four and four terminals', focus: ['core', 'h-block', 'x-block'], zoom: false, explode: 0, text: 'A control transformer reduces line voltage to a safe, steady voltage for relays, contactor coils and pilot lights. Many are made dual-voltage so one part number fits both 240 and 480 volt panels. To do that the primary is built as two identical windings and the secondary as one or two windings, each brought out to its own terminals.' },
+      { title: 'Two identical primary windings', focus: ['primary-a', 'primary-b'], explode: 70, text: 'Each primary winding is rated 240 volts. The terminals are H1 and H2 for the first winding and H3 and H4 for the second. Each winding must see no more than 240 volts, however you connect them.' },
+      { title: 'Series for 480 volts', focus: ['h-block', 'primary-a', 'primary-b'], explode: 30, text: 'For 480 volts, jumper H2 to H3 and bring the supply to H1 and H4. The two windings are in series and each takes half of the supply, 240 volts apiece. Flux in the core stays at its design value.' },
+      { title: 'Parallel for 240 volts', focus: ['h-block'], explode: 0, text: 'Use the Explore tab to switch to 240 volts and parallel. Tie H1 to H3 and H2 to H4, and put the supply across the pairs. Now each winding gets the full 240 volts. The windings are in parallel so the primary current is twice as high for the same load.' },
+      { title: 'Taps', focus: ['taps', 'primary-a'], explode: 40, text: 'Taps let you adjust for a supply that is a few percent off. Using more primary turns, the plus tap, lowers the secondary voltage slightly. This is the dry-type way of correcting supply voltage, and it is done with the transformer de-energized.' },
+      { title: 'The secondary windings', focus: ['secondary-a', 'secondary-b', 'x-block'], explode: 60, text: 'The X1 to X2 winding is one hundred twenty volts and X3 to X4 is twenty-four volts. They are separate windings, so each makes its own circuit. Where the manufacturer allows it, the windings can be put in series, adding or subtracting their voltages.' },
+      { title: 'What happens if the wiring is wrong', focus: ['core', 'h-block'], explode: 0, text: 'Wire the primary in parallel and apply 480 volts and each winding gets twice its rated voltage. The flux doubles, the core saturates, the current jumps and the unit overheats. Wire it in series on 240 volts and the output is half, so coils and relays do not pick up.' },
+      { title: 'Spotting and sizing it in the field', focus: ['h-block', 'x-block', 'core'], zoom: false, explode: 0, text: 'Check the nameplate for the primary and secondary voltages and the VA rating. Add up the coil and pilot light loads, and allow for inrush. Confirm the jumper pattern matches the supply before you energize anything.' }
+    ],
+    summary: ['Two 240 V primary windings: series (H2 to H3) for 480 V, parallel (H1 to H3 and H2 to H4) for 240 V.', 'Each winding must see no more than 240 V or the core saturates.', 'Taps trim the output; the plus tap is for a supply that runs high.', 'Secondary windings are independent; they can be put in series aiding or opposing only if permitted.', 'Control transformers are rated in VA; allow for coil inrush.'],
+    quiz: [
+      { q: 'For a 480 V supply on a 240x480 control transformer, how are H1 to H4 connected?', opts: ['H1 to H3 and H2 to H4', 'H2 to H3, supply on H1 and H4', 'H1 to H4, supply on H2 and H3', 'No jumpers'], a: 1, why: 'Series: the windings share the supply and each sees 240 V.' },
+      { q: 'A 240x480 transformer is wired for 240 V (parallel) and connected to 480 V. What do the primary windings see?', opts: ['120 V', '240 V', '480 V each, twice rated', '960 V'], a: 2, why: 'Both windings are in parallel across 480 V, so each sees twice its rating.' },
+      { q: 'The same unit is wired in series and connected to 240 V. What happens to the secondary?', opts: ['Doubles', 'Stays the same', 'Falls to half', 'Goes to zero'], a: 2, why: 'Each winding gets only 120 V, half of rating, so the secondary is half.' },
+      { q: 'A 500 VA control transformer, 120 V secondary. Rated secondary current?', opts: ['2.08 A', '4.17 A', '6.25 A', '0.5 A'], a: 1, why: '500 ÷ 120 = 4.17 A.' },
+      { q: '120 V and 24 V windings connected in series aiding give:', opts: ['96 V', '120 V', '144 V', '24 V'], a: 2, why: 'Aiding adds: 120 + 24 = 144 V.' }
+    ],
+    assume: ['Two identical 240 V primaries, a 120 V winding and an independent 24 V winding; real control transformers vary, so always follow the nameplate diagram.', 'The multi-winding secondary connections are shown as a teaching example; some manufacturers do not permit series connection.', 'Loaded regulation is not modeled; secondary voltages track the supply and tap setting. 500 VA rating is assumed for current checks.', 'Magnetizing current model is illustrative.'],
+    refs: [
+      { t: 'Exploring transformers with dual voltage ratings, EEPower', u: 'https://eepower.com/technical-articles/exploring-transformers-with-dual-voltage-ratings/' },
+      { t: 'Control transformers: operation, selection and sizing considerations, EEPower', u: 'https://eepower.com/technical-articles/control-transformers-operation-selection-and-sizing-considerations/' },
+      { t: 'Transformer overcurrent protection under 1000 V (NEC 450.3(B) summary), EC&M', u: 'https://www.ecmweb.com/national-electrical-code/article/20900665/nec-guidelines-for-transformer-and-transformer-feeder-protection' },
+      { t: 'NFPA 70 (NEC) 2023 Article 450; ANSI/IEEE terminal marking H (high voltage) and X (low voltage)' }
     ]
   })
 })()
