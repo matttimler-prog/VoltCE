@@ -10,6 +10,7 @@
   function T(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 12) + '" fill="' + (o.f || INK) + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') + (o.b ? ' font-weight="700"' : '') + '>' + s + '</text>' }
   function winding(x, y, w, h, n, col) { var s = ''; for (var i = 0; i < n; i++) { var yy = y + (i + 0.5) * h / n; s += '<path d="M' + x + ' ' + yy.toFixed(1) + ' H' + (x + w) + '" stroke="' + (col || CU) + '" stroke-width="' + Math.max(2, h / n - 2).toFixed(1) + '" stroke-linecap="round"/>' }; return s }
   function zig(x1, y1, x2, y2, n, amp) { var p = [], i; for (i = 0; i <= n; i++) { var k = i / n, x = x1 + (x2 - x1) * k + (i === 0 || i === n ? 0 : (i % 2 ? amp : -amp)), y = y1 + (y2 - y1) * k; p.push(x.toFixed(1) + ',' + y.toFixed(1)) } return p.join(' ') }
+  function zigH(x1, y1, x2, y2, n, amp) { var p = [], i; for (i = 0; i <= n; i++) { var k = i / n, x = x1 + (x2 - x1) * k, y = y1 + (y2 - y1) * k + (i === 0 || i === n ? 0 : (i % 2 ? amp : -amp)); p.push(x.toFixed(1) + ',' + y.toFixed(1)) } return p.join(' ') }
   function dots(svg, id, pts, t, on, col, spd) { /* current dots along a polyline path of [x,y] points */
     var el = q(svg, id); if (!el) return; if (!on) { el.innerHTML = ''; return }
     var L = [], tot = 0, i; for (i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(d); tot += d }
@@ -476,7 +477,7 @@
       '<g data-p="contacts" data-ex="24,-24"><rect x="344" y="152" width="8" height="8" fill="' + CU + '"/><rect x="344" y="180" width="8" height="8" fill="' + CU + '"/><rect x="392" y="152" width="8" height="8" fill="' + CU + '"/><rect x="392" y="180" width="8" height="8" fill="' + CU + '"/><g id="gf-c1" transform="rotate(0 348 156)"><rect x="348" y="154" width="48" height="4" fill="' + CU + '" stroke="' + CUD + '"/></g><g id="gf-c2" transform="rotate(0 348 184)"><rect x="348" y="182" width="48" height="4" fill="' + CU + '" stroke="' + CUD + '"/></g><rect x="368" y="140" width="6" height="60" fill="#475569" opacity=".35"/>' + T(318, 132, 'Contacts (hot + neutral)', { s: 11, b: 1 }) + '</g>' +
       '<g data-p="trip" data-ex="14,20"><rect x="380" y="256" width="60" height="30" rx="3" fill="' + CU + '" stroke="' + CUD + '"/>' + winding(382, 258, 56, 26, 6, CUD) + '<g id="gf-pl"><rect x="403" y="214" width="14" height="42" fill="' + FED + '" stroke="#475569"/><circle cx="410" cy="212" r="5" fill="' + AMB + '"/></g>' + T(448, 276, 'Trip solenoid', { s: 11, b: 1 }) + T(448, 289, '+ latch', { s: 11 }) + '</g>' +
       '<g data-p="reset" data-ex="-10,30"><rect x="310" y="248" width="38" height="26" rx="4" fill="#2563eb" stroke="#1e40af"/>' + T(329, 265, 'RESET', { a: 'middle', s: 10, f: '#fff', b: 1 }) + '<path d="M329 248 V230 H410" stroke="#475569" stroke-width="3" fill="none"/>' + T(300, 292, 'Reset button', { s: 11, b: 1 }) + '</g>' +
-      '<g data-p="test" data-ex="0,10"><path d="M470 160 V350 H110 V188" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 4" fill="none"/><g id="gf-td"></g><rect x="150" y="340" width="40" height="20" rx="4" fill="#f59e0b" stroke="#b45309"/>' + T(170, 354, 'TEST', { a: 'middle', s: 10, b: 1 }) + '<polyline points="' + zig(330, 350, 410, 350, 10, 6).replace(/(\d+\.?\d*),(\d+\.?\d*)/g, function (m, a, b) { return a + ',' + (+b) }) + '" fill="none" stroke="#7c3aed" stroke-width="2.4"/>' + T(210, 376, 'Test path: a deliberate small leak around the core', { s: 11, b: 1 }) + '</g>' +
+      '<g data-p="test" data-ex="0,10"><path d="M470 160 V350 H110 V188" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 4" fill="none"/><g id="gf-td"></g><rect x="150" y="340" width="40" height="20" rx="4" fill="#f59e0b" stroke="#b45309"/>' + T(170, 354, 'TEST', { a: 'middle', s: 10, b: 1 }) + '<polyline points="' + zigH(330, 350, 410, 350, 10, 6) + '" fill="none" stroke="#7c3aed" stroke-width="2.4"/>' + T(210, 376, 'Test path: a deliberate small leak around the core', { s: 11, b: 1 }) + '</g>' +
       '<g data-p="leak" data-ex="8,0"><path d="M500 156 V250 M500 250 l-8 8 l16 8 l-16 8 l16 8 l-8 8" stroke="' + RD + '" stroke-width="2.4" fill="none" stroke-dasharray="1 0"/><path d="M486 306 H514 M490 311 H510 M495 316 H505" stroke="' + INK + '" stroke-width="2.4"/><g id="gf-d3"></g>' + T(520, 262, 'Leakage to ground', { s: 11, b: 1 }) + T(520, 275, '(fault or person)', { s: 11 }) + '<rect x="530" y="150" width="90" height="40" rx="6" fill="#e0f2fe" stroke="#0284c7"/>' + T(575, 175, 'Load', { a: 'middle', b: 1 }) + '</g>' +
       T(30, 36, 'GFCI: comparing out and back', { b: 1, s: 14 }) + '<text id="gf-st" x="30" y="56" font-size="13" fill="' + BL + '">Normal</text></svg>',
     parts: [
@@ -599,7 +600,7 @@
     s += '<rect x="396" y="130" width="8" height="40" fill="#d1d5db" stroke="#6b7280" stroke-width=".8"/><rect x="400" y="144" width="90" height="8" fill="#d1d5db" stroke="#6b7280" stroke-width=".8"/><rect x="150" y="124" width="6" height="48" fill="#d1d5db"/></g>'
     for (i = 0; i < 2; i++) necks.forEach(function (xn, kk) { s += '<ellipse id="fu-g' + i + kk + '" cx="' + xn + '" cy="' + (i ? 166 : 130) + '" rx="12" ry="9" fill="#ff5a00" opacity="0"/><rect id="fu-x' + i + kk + '" x="' + (xn - 5) + '" y="' + ((i ? 166 : 130) - 6) + '" width="10" height="12" fill="#3b3b3b" opacity="0"/>' })
     s += T(160, 150, 'Element (notched strip)', { s: 10, b: 1 }) + '<g id="fu-d1"></g><g id="fu-d2"></g></g>'
-    s += '<g data-p="td" data-ex="10,38"><g id="fu-tdg"><polyline points="' + zig(414, 168, 474, 168, 12, 7) + '" fill="none" stroke="#475569" stroke-width="2.4"/><rect x="472" y="160" width="14" height="16" fill="#9ca3af" stroke="#4b5563"/><rect x="404" y="148" width="12" height="24" fill="#d1d5db" stroke="#6b7280"/>' + T(414, 188, 'spring + solder link', { s: 9 }) + T(414, 160, 'Time-delay section', { s: 10, b: 1 }) + '</g></g>'
+    s += '<g data-p="td" data-ex="10,38"><g id="fu-tdg"><polyline points="' + zigH(414, 168, 474, 168, 12, 7) + '" fill="none" stroke="#475569" stroke-width="2.4"/><rect x="472" y="160" width="14" height="16" fill="#9ca3af" stroke="#4b5563"/><rect x="404" y="148" width="12" height="24" fill="#d1d5db" stroke="#6b7280"/>' + T(414, 188, 'spring + solder link', { s: 9 }) + T(414, 160, 'Time-delay section', { s: 10, b: 1 }) + '</g></g>'
     s += '<g data-p="clip" data-ex="0,0"><rect x="100" y="238" width="440" height="152" rx="8" fill="#fff" stroke="#cbd5e1"/>' + T(320, 256, 'Current-limiting action: first half cycle of a short circuit', { a: 'middle', s: 11, b: 1 }) + '<path d="M120 374 H520 M120 374 V268" stroke="#64748b" fill="none"/>' + T(120, 387, '0', { a: 'middle', s: 10 }) + T(520, 387, '8.3 ms', { a: 'middle', s: 10 }) +
       '<path id="fu-pk" d="M120 374" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" fill="none"/><path id="fu-ac" d="M120 374" stroke="' + RD + '" stroke-width="3" fill="none"/><text id="fu-ct" x="130" y="286" font-size="11" fill="' + INK + '"></text></g>'
     s += '<text x="30" y="36" font-size="14" font-weight="700" fill="' + INK + '">Cartridge fuse cutaway</text><text id="fu-st" x="632" y="28" text-anchor="end" font-size="12" fill="' + BL + '"></text></svg>'
@@ -739,7 +740,7 @@
       '<g data-p="spring" data-ex="0,36"><polyline id="so-sp" points="170,180 242,180" fill="none" stroke="#475569" stroke-width="2.4"/></g>' +
       '<g data-p="plunger" data-ex="0,-12"><g id="so-pl" transform="translate(0 0)"><rect x="170" y="162" width="140" height="36" fill="#a8b4c2" stroke="#475569"/><polygon points="170,162 182,162 170,172" fill="#7c8a9a"/><path d="M178 170 H300" stroke="#64748b" stroke-width="1" opacity=".5"/>' + T(190, 184, 'Plunger (armature)', { s: 11, b: 1 }) + '</g></g>' +
       '<g data-p="shaft" data-ex="30,0"><g id="so-sh" transform="translate(0 0)"><rect x="310" y="176" width="172" height="8" fill="#cbd5e1" stroke="#64748b"/><rect x="470" y="160" width="60" height="40" rx="4" fill="#bfdbfe" stroke="#2563eb"/>' + T(500, 185, 'Load', { a: 'middle', s: 11, b: 1 }) + T(500, 214, '(valve pin,', { a: 'middle', s: 10 }) + T(500, 226, 'door bolt)', { a: 'middle', s: 10 }) + '</g></g>' +
-      '<g data-p="gap" data-ex="0,0"><text id="so-gt" x="170" y="150" font-size="11" font-weight="700" fill="' + RD + '"></text></g>' +
+      '<g data-p="gap" data-ex="0,0"><text id="so-gt" x="170" y="265" font-size="11" font-weight="700" fill="' + RD + '"></text></g>' +
       '<g data-p="chartF" data-ex="0,0"><rect x="30" y="268" width="296" height="124" rx="6" fill="#fff" stroke="#cbd5e1"/>' + T(180, 283, 'Force versus air gap', { a: 'middle', s: 11, b: 1 }) + '<path d="M60 296 V380 H300" stroke="#64748b" fill="none"/><polyline id="so-fm" points="0,0" fill="none" stroke="' + BL + '" stroke-width="2.5"/><polyline id="so-fr" points="0,0" fill="none" stroke="' + RD + '" stroke-width="2"/><circle id="so-fk" cx="60" cy="380" r="5" fill="' + AMB + '" stroke="#fff" stroke-width="1.5"/>' +
       T(62, 292, 'N', { s: 10 }) + T(60, 390, '0', { a: 'middle', s: 10 }) + T(300, 390, '12 mm gap', { a: 'end', s: 10 }) + T(200, 311, 'Magnet pull', { s: 10, f: BL, b: 1 }) + T(200, 323, 'Spring + load', { s: 10, f: RD, b: 1 }) + '</g>' +
       '<g data-p="chartI" data-ex="0,0"><rect x="340" y="268" width="290" height="124" rx="6" fill="#fff" stroke="#cbd5e1"/>' + T(485, 283, 'Coil current versus air gap', { a: 'middle', s: 11, b: 1 }) + '<path d="M370 296 V380 H600" stroke="#64748b" fill="none"/><polyline id="so-ci" points="0,0" fill="none" stroke="' + GRN + '" stroke-width="2.5"/><circle id="so-ck" cx="370" cy="380" r="5" fill="' + AMB + '" stroke="#fff" stroke-width="1.5"/>' + T(372, 292, 'x holding', { s: 10 }) + T(370, 390, '0', { a: 'middle', s: 10 }) + T(600, 390, '12 mm gap', { a: 'end', s: 10 }) + '<text id="so-ct" x="480" y="323" font-size="10" font-weight="700" fill="' + INK + '"></text></g>' +
@@ -759,7 +760,7 @@
       { id: 'type', label: 'Coil type', type: 'select', val: 0, opts: [[0, 'DC solenoid'], [1, 'AC solenoid']] },
       { id: 'on', label: 'Coil', type: 'select', val: 1, opts: [[0, 'De-energized'], [1, 'Energized']] },
       { id: 'volts', label: 'Applied voltage', min: 70, max: 115, step: 1, val: 100, unit: '% of rated' },
-      { id: 'load', label: 'Load force on the plunger', min: 0, max: 25, step: 0.5, val: 5, unit: 'N' },
+      { id: 'load', label: 'Load force on the plunger', min: 0, max: 25, step: 0.5, val: 1, unit: 'N' },
       { id: 'jam', label: 'Plunger condition', type: 'select', val: 0, opts: [[0, 'Moves freely'], [1, 'Jammed open']] },
       { id: 'jamgap', label: 'Gap if jammed', min: 0, max: 12, step: 0.5, val: 6, unit: 'mm' }
     ],
@@ -780,7 +781,7 @@
       var tg = soFinal(v), df = tg - so.gap, step = (v.on ? 70 : 90) * dt + (dt ? 0 : 99); so.gap += Math.abs(df) < step ? df : Math.sign(df) * step
       var g = clamp(so.gap, 0, 12), xf = 170 + g * 6, shift = g * 6
       set(svg, 'so-pl', 'transform', 'translate(' + shift.toFixed(1) + ' 0)'); set(svg, 'so-sh', 'transform', 'translate(' + shift.toFixed(1) + ' 0)')
-      set(svg, 'so-sp', 'points', g < 0.3 ? '170,180 172,180' : zig(170, 180, xf, 180, Math.max(2, Math.round(g * 1.6)), 7))
+      set(svg, 'so-sp', 'points', g < 0.3 ? '170,180 172,180' : zigH(170, 180, xf, 180, Math.max(2, Math.round(g * 1.6)), 7))
       set(svg, 'so-fl', 'd', 'M' + (xf + 30) + ' 180 H400 V112 H88 V180 H' + xf); set(svg, 'so-fl', 'opacity', v.on ? Math.min(.95, .35 + Math.pow(v.volts / 100, 2) * .5).toFixed(2) : '0'); set(svg, 'so-fl', 'stroke-dashoffset', (-t * 20).toFixed(1))
       var Ir = soI(g, v) * (v.volts / 100), heat = v.on ? Ir * Ir : 0; so.heat += (heat - so.heat) * Math.min(1, dt * 1.5 + (dt ? 0 : 1))
       var hk = clamp((so.heat - 1) / 6, 0, 1), col = 'rgb(' + Math.round(201 + (239 - 201) * hk) + ',' + Math.round(123 + (68 - 123) * hk) + ',' + Math.round(58 + (68 - 58) * hk) + ')'; set(svg, 'so-c1', 'fill', col); set(svg, 'so-c2', 'fill', col)
@@ -806,7 +807,7 @@
       { name: 'Starter solenoid and contactor', text: 'A starter solenoid is a heavy-duty relay: it pulls a plunger that closes big contacts for the starter motor. A contactor is the AC cousin, with a hinged or straight-acting armature.' },
       { name: 'Latching and proportional solenoids', text: 'Latching solenoids use a permanent magnet to hold the plunger without power. Proportional solenoids give a force that follows the current, for hydraulic control.' },
       { name: 'Jammed AC solenoid', text: 'Set coil type to AC, plunger to jammed open at 6 mm and watch the heating. This is the typical way AC solenoids die.', set: { type: 1, jam: 1, on: 1 } },
-      { name: 'Too much load', text: 'Increase the load to 20 newtons on a DC solenoid and see the plunger stall short of the stop.', set: { load: 22, jam: 0 } }
+      { name: 'Too much load', text: 'Increase the load to 7 newtons on a DC solenoid and see the plunger stall short of the stop.', set: { load: 7, jam: 0 } }
     ],
     field: [
       'Measure the coil with the power off and disconnected. DC coils read a steady resistance (a few ohms to a few hundred ohms); open means OL, and a reading far below the nameplate suggests shorted turns.',
@@ -875,7 +876,7 @@
     controls: [
       { id: 'sw1', label: 'Switch 1 position', type: 'select', val: 0, opts: [[0, 'Up: common to traveler 1'], [1, 'Down: common to traveler 2']] },
       { id: 'mid', label: 'Middle switch', type: 'select', val: 0, opts: [[0, 'None (two 3-ways only)'], [1, '4-way, straight'], [2, '4-way, crossed']] },
-      { id: 'sw2', label: 'Switch 2 position', type: 'select', val: 1, opts: [[0, 'Up: common to traveler 1'], [1, 'Down: common to traveler 2']] },
+      { id: 'sw2', label: 'Switch 2 position', type: 'select', val: 0, opts: [[0, 'Up: common to traveler 1'], [1, 'Down: common to traveler 2']] },
       { id: 'lay', label: 'Where the power enters', type: 'select', val: 0, opts: [[0, 'At the first switch box'], [1, 'At the light box (switch loop)']] },
       { id: 'watts', label: 'Lamp load', min: 0, max: 300, step: 5, val: 60, unit: 'W' }
     ],
@@ -958,6 +959,146 @@
     refs: [
       { t: 'NFPA 70 (NEC 2023) 404.2(A) three-way and four-way switches, switching only the ungrounded conductor; 404.2(C) neutral at switch locations' },
       { t: 'Standard electrician training texts on three-way and four-way switch wiring (general reference; layouts shown are the common textbook ones)' }
+    ]
+  })
+
+  /* ================= 8. BATTERY CELL ================= */
+  var BT = [
+    { n: 'Lead-acid', nom: 2.0, cut: 1.75, rah: 100, k: 1.2, i0: 20, neg: 'Lead sponge (Pb)', pos: 'Lead dioxide (PbO2)', el: 'Sulfuric acid + water', ng: '#6b7280', pg: '#7c4a2a' },
+    { n: 'Lithium-ion (NMC)', nom: 3.6, cut: 3.0, rah: 150, k: 1.05, i0: 5, neg: 'Graphite (carbon)', pos: 'Lithium metal oxide', el: 'Lithium salt in solvent', ng: '#374151', pg: '#a8a29e' },
+    { n: 'Lithium iron phosphate', nom: 3.2, cut: 2.5, rah: 100, k: 1.03, i0: 5, neg: 'Graphite (carbon)', pos: 'Iron phosphate (LFP)', el: 'Lithium salt in solvent', ng: '#374151', pg: '#78716c' }
+  ]
+  var BOCV = [null, [[0, 3.0], [5, 3.3], [10, 3.45], [20, 3.55], [40, 3.67], [60, 3.8], [80, 3.98], [100, 4.2]], [[0, 2.8], [5, 3.0], [10, 3.2], [20, 3.25], [50, 3.3], [80, 3.33], [90, 3.35], [100, 3.4]]]
+  function btOcv(c, soc) {
+    if (c === 0) return 1.95 + 0.165 * soc / 100
+    var p = BOCV[c], i; for (i = 1; i < p.length; i++) if (soc <= p[i][0]) return p[i - 1][1] + (p[i][1] - p[i - 1][1]) * (soc - p[i - 1][0]) / (p[i][0] - p[i - 1][0])
+    return p[p.length - 1][1]
+  }
+  function btCalc(v) {
+    var c = BT[v.chem], s = v.soc / 100, ocvC = btOcv(v.chem, v.soc), Rc = c.rah / 1000 / v.Ah * (1 + 1.2 * (1 - s)), Voc = ocvC * v.ser, Rp = Rc * v.ser / v.par
+    var I = v.load, Vt = Voc - I * Rp, ahT = v.Ah * v.par, I0 = ahT / c.i0, run = I < 0.01 ? Infinity : (s * ahT) * Math.pow(Math.max(I0 / I, 0.2), c.k - 1) / I
+    return { c: c, ocvC: ocvC, Rc: Rc, Voc: Voc, Rp: Rp, Vt: Vt, VtC: Vt / v.ser, ahT: ahT, run: run, P: Math.max(0, Vt) * I, Ploss: I * I * Rp, Isc: Voc / Rp, low: Vt / v.ser < c.cut }
+  }
+  function btSvg() {
+    var s = '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">', r, k
+    s += '<g data-p="case" data-ex="0,12"><rect x="40" y="100" width="240" height="224" rx="10" fill="#e2e8f0" stroke="' + DK + '" stroke-width="2.5"/><rect x="128" y="88" width="64" height="12" rx="3" fill="#94a3b8"/>' + T(160, 82, 'vent cap', { a: 'middle', s: 10 }) + T(160, 352, 'Case (one cell)', { a: 'middle', b: 1, s: 12 }) + '</g>'
+    s += '<g data-p="electrolyte" data-ex="0,0"><rect x="48" y="134" width="224" height="182" fill="#bfdbfe" opacity=".75"/><g id="bt-ions"></g><text id="bt-el" x="160" y="306" text-anchor="middle" font-size="11" font-weight="700" fill="' + INK + '">Sulfuric acid + water</text><text id="bt-sg" x="160" y="124" text-anchor="middle" font-size="11" fill="' + INK + '"></text></g>'
+    s += '<g data-p="sep" data-ex="0,-34"><rect x="150" y="124" width="12" height="168" fill="#e6d3b3" stroke="' + TAND + '"/><path d="M152 134 V288 M156 134 V288 M160 134 V288" stroke="#c8b389" stroke-width="1" stroke-dasharray="2 4"/>' + '<text x="157" y="222" transform="rotate(-90 157 222)" text-anchor="middle" font-size="10" font-weight="700" fill="' + INK + '">Separator</text>' + '</g>'
+    s += '<g data-p="neg" data-ex="-34,0"><rect id="bt-ng" x="78" y="126" width="30" height="164" fill="#6b7280" stroke="#111827"/><rect x="86" y="96" width="14" height="32" fill="' + CU + '"/>' + T(93, 214, '−', { a: 'middle', s: 22, b: 1, f: '#fff' }) + '<text id="bt-nl" x="93" y="338" text-anchor="middle" font-size="10" font-weight="700" fill="' + INK + '">Lead sponge (Pb)</text></g>'
+    s += '<g data-p="pos" data-ex="34,0"><rect id="bt-pg" x="204" y="126" width="30" height="164" fill="#7c4a2a" stroke="#111827"/><rect x="212" y="96" width="14" height="32" fill="' + CU + '"/>' + T(219, 214, '+', { a: 'middle', s: 22, b: 1, f: '#fff' }) + '<text id="bt-pl" x="219" y="338" text-anchor="middle" font-size="10" font-weight="700" fill="' + INK + '">Lead dioxide (PbO2)</text></g>'
+    s += '<g data-p="terminals" data-ex="0,-24"><rect x="80" y="70" width="26" height="30" rx="3" fill="' + CU + '" stroke="' + CUD + '"/><rect x="206" y="70" width="26" height="30" rx="3" fill="' + CU + '" stroke="' + CUD + '"/>' + T(93, 64, '−', { a: 'middle', s: 16, b: 1 }) + T(219, 64, '+', { a: 'middle', s: 16, b: 1, f: RD }) + T(240, 86, 'Terminals', { b: 1, s: 11 }) + '</g>'
+    s += '<g data-p="circuit" data-ex="0,0"><rect x="318" y="56" width="312" height="190" rx="8" fill="#fff" stroke="#cbd5e1"/>' + T(474, 74, 'What the load sees', { a: 'middle', b: 1, s: 12 }) +
+      '<path d="M350 100 V118 M350 150 V200 H600 V176 M600 116 V100 H450 M394 100 H350 M358 100 H394" stroke="' + INK + '" stroke-width="2" fill="none"/><path d="M336 118 H364 M342 126 H358 M336 142 H364 M342 150 H358" stroke="' + INK + '" stroke-width="2"/>' + T(326, 140, 'E', { s: 14, b: 1, f: BL }) +
+      '<polyline points="' + zigH(394, 100, 450, 100, 8, 6) + '" fill="none" stroke="' + RD + '" stroke-width="2.2"/><polyline points="' + zig(600, 116, 600, 176, 8, 7).replace(/(\d+\.?\d*),(\d+\.?\d*)/g, '$1,$2') + '" fill="none" stroke="' + INK + '" stroke-width="2.2"/>' + T(422, 90, 'R internal', { a: 'middle', s: 11, b: 1, f: RD }) + T(586, 150, 'Load', { s: 11, b: 1, a: 'end' }) + '<g id="bt-d"></g>' +
+      '<text id="bt-voc" x="330" y="222" font-size="11" fill="' + INK + '"></text><text id="bt-vt" x="330" y="238" font-size="12" font-weight="700" fill="' + INK + '"></text><rect x="476" y="206" width="140" height="14" fill="#e2e8f0" stroke="#94a3b8"/><rect id="bt-bar" x="476" y="206" width="140" height="14" fill="' + GRN + '"/><text id="bt-cur" x="474" y="236" font-size="11" fill="' + INK + '"></text></g>'
+    s += '<g data-p="pack" data-ex="0,12"><rect x="318" y="254" width="312" height="140" rx="8" fill="#fff" stroke="#cbd5e1"/>' + T(474, 270, 'Pack: series adds volts, parallel adds Ah', { a: 'middle', b: 1, s: 11 })
+    for (r = 0; r < 3; r++) for (k = 0; k < 6; k++) { var x = 328 + k * 49, y = 278 + r * 38; s += '<g id="bt-c' + r + k + '"><rect x="' + x + '" y="' + y + '" width="38" height="28" rx="4" fill="#e0e7ff" stroke="' + BL + '"/><rect x="' + (x + 38) + '" y="' + (y + 10) + '" width="4" height="8" fill="' + BL + '"/><text id="bt-t' + r + k + '" x="' + (x + 19) + '" y="' + (y + 18) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + INK + '"></text></g>' }
+    s += '</g><text x="30" y="24" font-size="14" font-weight="700" fill="' + INK + '">Battery cell cutaway</text><text id="bt-st" x="30" y="42" font-size="13" fill="' + BL + '"></text></svg>'
+    return s
+  }
+  PARTS.add({
+    id: 'battery-cell', group: G, name: 'Battery cell (and battery pack)',
+    tag: 'Chemical energy turned into a steady voltage; every real cell also has internal resistance, so the voltage sags under load.',
+    keywords: 'battery cell electrode electrolyte separator EMF internal resistance series parallel amp-hour capacity voltage sag lead-acid lithium-ion LiFePO4 12 V six cells hydrometer state of charge',
+    svg: btSvg(),
+    parts: [
+      { id: 'case', name: 'Case and vent', what: 'A sealed container (plastic or metal) that holds the electrodes, separators and electrolyte, with a vent or safety valve.', does: 'Contains the electrolyte, keeps the cell sealed and releases gas safely if it builds pressure. Lead-acid cells vent hydrogen while charging; lithium cells have a burst disc or valve that opens on overpressure.', look: 'Swollen or bulging cases (especially lithium) mean internal gas and should be taken out of service, as a fire risk. A cracked lead-acid case leaks acid.' },
+      { id: 'neg', name: 'Negative electrode (anode on discharge)', what: 'A plate or foil coated with the material that gives up electrons: lead sponge in lead-acid, graphite in lithium-ion.', does: 'On discharge, this material oxidizes and releases electrons into the external circuit. It is the negative terminal side of the cell.', look: 'Often the negative plate is gray (lead) or black (graphite). Sulfation (hard white or gray crystals) on lead plates in a poorly charged cell raises resistance and cuts capacity.' },
+      { id: 'pos', name: 'Positive electrode (cathode on discharge)', what: 'A plate or foil coated with a material that accepts electrons: lead dioxide in lead-acid, lithium metal oxides or iron phosphate in lithium cells.', does: 'It receives the electrons coming back from the load and is reduced. The chemistry of the two electrodes sets the cell voltage.', look: 'Lead dioxide is dark brown. Shedding of this material falls to the bottom of the case as sediment, which will eventually short out a lead-acid cell.' },
+      { id: 'sep', name: 'Separator', what: 'A thin porous sheet (microporous plastic, glass mat or paper) between the plates.', does: 'Keeps the electrodes from touching, which would short the cell, but lets ions pass through the electrolyte. A failed separator makes an internal short.', look: 'A cell with a shorted separator reads low voltage, gets hot on charging, or self-discharges quickly. This is one reason damaged lithium cells are dangerous.' },
+      { id: 'electrolyte', name: 'Electrolyte', what: 'The ionic conductor: dilute sulfuric acid in lead-acid, a lithium salt in an organic solvent in lithium-ion.', does: 'Carries ions between the electrodes inside the cell, while electrons travel through the outside circuit. In lead-acid the acid takes part in the reaction, so its density falls as the cell discharges.', look: 'A hydrometer reads specific gravity in each flooded lead-acid cell: about 1.265 is full, about 1.12 is flat. Lithium cells have no accessible electrolyte, so use voltage and capacity tests.', calc: 'Specific gravity ≈ 1.12 + 0.145 × state of charge (flooded lead-acid)' },
+      { id: 'terminals', name: 'Terminals (posts)', what: 'The metal posts or tabs that connect the plates to the outside world, marked + and -.', does: 'Carry the current. Their connections and corrosion add resistance, so clean, tight terminals matter, especially on high-current loads.', look: 'White or blue-green corrosion, melted post covers and burnt cable ends mean a high-resistance connection. Measure voltage drop across a terminal under load.' },
+      { id: 'circuit', name: 'EMF, internal resistance and the load', what: 'The model of every cell: an ideal voltage source E (the open-circuit voltage) in series with a small internal resistance, feeding the load.', does: 'Terminal voltage = E minus (current × internal resistance). Draw more current and the terminal voltage sags. A worn cell shows high internal resistance, so it reads fine unloaded but collapses under load.', look: 'Always test batteries under load. An unloaded reading can look normal on a dying battery.', calc: 'V terminal = E - I × R internal' },
+      { id: 'pack', name: 'Pack: series and parallel', what: 'Cells connected end to end add voltage (series); cells connected side by side add capacity and cut resistance (parallel).', does: 'A 12 V lead-acid battery is six 2-volt cells in series inside one case. A 100 Ah pack made of two 50 Ah strings in parallel keeps the voltage and doubles the capacity.', look: 'Never mix old and new, or different chemistries or capacities, in the same series or parallel group. The weakest cell sets the limits.', calc: 'Series: V × N, same Ah. Parallel: same V, Ah × M.' }
+    ],
+    controls: [
+      { id: 'chem', label: 'Chemistry', type: 'select', val: 0, opts: [[0, 'Lead-acid (2 V cells)'], [1, 'Lithium-ion NMC (3.6 V)'], [2, 'LiFePO4 (3.2 V)']] },
+      { id: 'soc', label: 'State of charge', min: 0, max: 100, step: 1, val: 80, unit: '%' },
+      { id: 'load', label: 'Load current', min: 0, max: 400, step: 1, val: 50, unit: 'A' },
+      { id: 'ser', label: 'Cells in series', type: 'select', val: 6, opts: [[1, '1 cell'], [2, '2 cells'], [4, '4 cells'], [6, '6 cells']] },
+      { id: 'par', label: 'Strings in parallel', type: 'select', val: 1, opts: [[1, '1 string'], [2, '2 strings'], [3, '3 strings']] },
+      { id: 'Ah', label: 'Capacity of each cell', min: 5, max: 200, step: 5, val: 100, unit: 'Ah' }
+    ],
+    calc: function (v) {
+      var b = btCalc(v), c = b.c, hrs = b.run, ok = b.Vt > 0 && !b.low
+      var rtxt = hrs === Infinity ? 'no load' : hrs >= 1 ? hrs.toFixed(1) + ' h' : (hrs * 60).toFixed(0) + ' min'
+      var rows = [['Open-circuit voltage E', b.Voc, 'V'], ['Per cell (resting)', b.ocvC, 'V'], ['Internal resistance, whole pack', b.Rp, 'Ω'], ['Terminal voltage under load', Math.max(0, b.Vt), 'V', b.low ? 'bad' : (b.Voc - b.Vt) / b.Voc > .08 ? 'warn' : 'good'],
+        ['Voltage sag', ((b.Voc - Math.max(0, b.Vt)) / b.Voc * 100).toFixed(1) + ' %', '', (b.Voc - b.Vt) / b.Voc > .1 ? 'warn' : ''], ['Power into the load', b.P, 'W'], ['Heat in the battery (I² R)', b.Ploss, 'W', b.Ploss > 150 ? 'warn' : ''],
+        ['Capacity (all strings)', b.ahT, 'Ah'], ['Energy (nominal)', c.nom * v.ser * b.ahT, 'Wh'], ['Runtime at this load (estimate)', rtxt, '', hrs !== Infinity && hrs < 0.2 ? 'warn' : ''], ['Short-circuit current (theory)', b.Isc, 'A', 'warn']]
+      var notes = ['Open-circuit voltage curves are typical values at rest. LiFePO4 is nearly flat from 10% to 90%, so voltage tells little about state of charge.']
+      if (b.low) notes.push('Terminal voltage is below the low-voltage cutoff for this chemistry (' + (c.cut * v.ser).toFixed(1) + ' V). A real load would see a brown-out or the BMS would disconnect.')
+      if (v.chem === 0) notes.push('Lead-acid: do not discharge below about 50% regularly. Deep cycling shortens life. Specific gravity here ≈ ' + (1.12 + 0.145 * v.soc / 100).toFixed(3) + '.')
+      if (v.chem > 0) notes.push('Lithium cells need a battery management system (BMS) to protect against over-charge, over-discharge, over-current and temperature.')
+      notes.push('Runtime uses a Peukert exponent (' + c.k + ') and a reference rate; high currents deliver less than the rated amp-hours.')
+      return { rows: rows, notes: notes }
+    },
+    draw: function (svg, v, res, t) {
+      var b = btCalc(v), c = b.c, i
+      set(svg, 'bt-ng', 'fill', c.ng); set(svg, 'bt-pg', 'fill', c.pg)
+      var nl = q(svg, 'bt-nl'); if (nl) nl.textContent = c.neg; nl = q(svg, 'bt-pl'); if (nl) nl.textContent = c.pos; nl = q(svg, 'bt-el'); if (nl) nl.textContent = c.el
+      var sg = q(svg, 'bt-sg'); if (sg) sg.textContent = v.chem === 0 ? 'SG ' + (1.12 + 0.145 * v.soc / 100).toFixed(3) : ''
+      /* ions crossing the separator */
+      var h = '', n = 10, flow = v.load > 0 ? 1 : 0, sp = 12 + Math.min(70, v.load / 4)
+      for (i = 0; i < n; i++) { var ph = (i / n + (flow ? t * sp / 100 : 0)) % 1, x = 112 + ph * 88, y = 146 + (i * 37) % 150 + Math.sin(t * 2 + i) * (flow ? 1 : 4); var op = (v.soc / 100 * .7 + .3); h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="' + (v.chem === 0 ? '#f97316' : '#06b6d4') + '" opacity="' + op.toFixed(2) + '"/><text x="' + x.toFixed(1) + '" y="' + (y + 3.2).toFixed(1) + '" font-size="8" text-anchor="middle" fill="#fff">+</text>' }
+      var io = q(svg, 'bt-ions'); if (io) io.innerHTML = h
+      /* circuit dots */
+      var d = q(svg, 'bt-d'); if (d) { var path = [[350, 118], [350, 100], [600, 100], [600, 200], [350, 200], [350, 150]], tot = 0, L = [], k; for (k = 1; k < path.length; k++) { var lg = Math.hypot(path[k][0] - path[k - 1][0], path[k][1] - path[k - 1][1]); L.push(lg); tot += lg }
+        var m = v.load > 0 ? Math.max(3, Math.min(16, Math.round(v.load / 25 + 3))) : 0, hh = ''; for (k = 0; k < m; k++) { var s0 = ((k / m) * tot + t * (30 + v.load * .4)) % tot, j = 0; while (j < L.length - 1 && s0 > L[j]) { s0 -= L[j]; j++ } var f = s0 / L[j]; hh += '<circle cx="' + (path[j][0] + (path[j + 1][0] - path[j][0]) * f).toFixed(1) + '" cy="' + (path[j][1] + (path[j + 1][1] - path[j][1]) * f).toFixed(1) + '" r="3.4" fill="' + AMB + '"/>' } d.innerHTML = hh }
+      var a = q(svg, 'bt-voc'); if (a) a.textContent = 'E (open circuit) = ' + b.Voc.toFixed(2) + ' V'; a = q(svg, 'bt-vt'); if (a) { a.textContent = 'At the load = ' + Math.max(0, b.Vt).toFixed(2) + ' V'; a.setAttribute('fill', b.low ? RD : INK) }
+      a = q(svg, 'bt-cur'); if (a) a.textContent = ''
+      var frac = clamp(b.Vt / (BT[v.chem].nom * v.ser * 1.1 + 1e-9), 0, 1); set(svg, 'bt-bar', 'width', (140 * frac).toFixed(1)); set(svg, 'bt-bar', 'fill', b.low ? RD : frac < 0.85 ? AMB : GRN)
+      for (var r = 0; r < 3; r++) for (var kk = 0; kk < 6; kk++) { var g = q(svg, 'bt-c' + r + kk); if (g) g.setAttribute('opacity', (kk < v.ser && r < v.par) ? 1 : 0.18); var tx = q(svg, 'bt-t' + r + kk); if (tx) tx.textContent = (kk < v.ser && r < v.par) ? b.VtC.toFixed(2) : '' }
+      var st = q(svg, 'bt-st'); if (st) { st.textContent = b.low ? 'Under load the pack is below its cutoff voltage' : v.load > 0 ? 'Discharging ' + v.load + ' A: ions cross inside, electrons go around outside' : 'Open circuit: no current'; st.setAttribute('fill', b.low ? RD : BL) }
+    },
+    formulas: [
+      { name: 'Terminal voltage under load', eq: 'V terminal = E - I × R internal', vars: 'E open-circuit voltage, I load current, R internal in ohms', why: 'Internal resistance is in series with the load, so some of the cell voltage is dropped inside the cell as heat. It is why a car battery that reads 12.6 V resting can fall below 10 V while cranking.', ex: '12.6 V battery, 5 milliohms, 200 A: drop = 1.0 V, so 11.6 V at the battery posts.' },
+      { name: 'Series and parallel', eq: 'Series: V = N × V cell, Ah same. Parallel: V same, Ah = M × Ah cell', vars: 'N cells in series, M strings in parallel', why: 'Series adds voltage and internal resistance. Parallel adds capacity and cuts internal resistance. Energy is volts times amp-hours either way.', ex: 'Six 2.1 V lead-acid cells in series: 12.6 V. Two 100 Ah batteries in parallel: 200 Ah at 12.6 V.' },
+      { name: 'Capacity and runtime', eq: 'Runtime ≈ Ah × (state of charge) ÷ I (ideal)', vars: 'Real batteries deliver less at high current (Peukert effect)', why: 'The amp-hour rating is a promise at a specific discharge rate (20 hours for most lead-acid). Pull the current out faster and you get less capacity out. Lithium cells lose much less.', ex: '100 Ah at 80% charge feeding 10 A: about 8 hours in theory.' },
+      { name: 'Power and heat', eq: 'P load = V terminal × I   P lost = I² × R internal', vars: 'P in watts', why: 'The heat inside the battery grows with the square of the current. Heavy loads heat the battery and age it quickly. An internal short or a dead short can force huge currents.', ex: '200 A through 5 milliohms: 200 W of heat inside the battery.' },
+      { name: 'Hydrometer (flooded lead-acid)', eq: 'SG ≈ 1.12 + 0.145 × SOC', vars: 'SG at 25 °C, SOC between 0 and 1', why: 'The acid takes part in the discharge reaction, so its density drops as the cell discharges. A difference of 0.050 or more between the best and worst cell means a weak cell.', ex: '1.265 is full, about 1.19 is half, 1.12 is flat.' }
+    ],
+    variations: [
+      { name: 'A 12 V lead-acid battery is six cells', text: 'Six 2 V cells connected in series inside one case, about 2.1 volts each at rest, 12.6 volts total. A reading of 12.0 V rested is roughly 25% charged; a reading of 10.5 V or less under load is discharged. A dead cell (one of six) leaves about 10.5 V at rest and a battery that cannot crank.', set: { chem: 0, ser: 6, par: 1 } },
+      { name: 'Lead-acid types', text: 'Flooded (open vent, add water), AGM (acid held in glass mat, sealed, low resistance) and gel (acid thickened, sealed). Starting batteries have many thin plates for high current; deep cycle batteries use thicker plates for repeated discharge.' },
+      { name: 'Lithium-ion (NMC) and LiFePO4', text: 'Higher energy per kilogram and little voltage sag. NMC cells are about 3.6 V nominal (3.0 to 4.2 V); LiFePO4 cells about 3.2 V (2.5 to 3.65 V) with a very flat curve. LiFePO4 is more thermally stable. A 12.8 V LiFePO4 battery is four cells in series. All lithium batteries need a BMS.', set: { chem: 2, ser: 4 } },
+      { name: 'Series strings (higher voltage)', text: 'Two 12 V batteries in series make 24 V. Batteries in a series string must be the same age, type and capacity; one weak battery limits the string and can be driven into reverse.', set: { chem: 0, ser: 6 } },
+      { name: 'Parallel strings (more capacity)', text: 'Two or three identical strings in parallel give more amp-hours and lower resistance. Interconnect wires should be equal length so strings share the current evenly. Each string should have its own fuse.', set: { par: 3 } },
+      { name: 'Primary versus rechargeable cells', text: 'Alkaline and lithium primary cells are not rechargeable. Rechargeable chemistries (lead-acid, NiMH, lithium-ion) have different charging voltages; always use the right charger.' },
+      { name: 'Heavy starting load', text: 'Set the load to 300 A on a 6-cell lead-acid battery to see voltage sag, then change the capacity to 40 Ah for a small battery.', set: { load: 300, chem: 0, ser: 6, Ah: 40 } }
+    ],
+    field: [
+      'Always test under load. A resting voltage test can look fine on a weak battery. A load tester, or a measured drop during cranking (about 9.6 V or more at 70 °F is a typical pass for a 12 V starting battery), tells the real state.',
+      'Resting voltage of a 12 V lead-acid battery: about 12.7 V full, 12.4 V about 75%, 12.2 V about 50%, 12.0 V about 25%. Rest the battery for several hours after charging or discharging before you read it.',
+      'On flooded cells, a hydrometer shows each cell. A cell 0.050 or more below the others points to a failed cell. Never hold a flame near a battery. Hydrogen gas is explosive.',
+      'Check the terminals: corrosion, heat discoloration or loose clamps add resistance. Measure the voltage drop from the post to the cable clamp under load; more than about 0.1 to 0.2 V is a connection problem.',
+      'Battery safety: a battery can deliver thousands of amps into a short circuit. Remove rings and watches, use insulated tools, disconnect the negative first and reconnect it last, and wear eye protection. Spilled acid needs baking soda and water.',
+      'Lithium cells: swollen, hot, smelly or dented packs must be taken out of service. Never charge a lithium pack with a lead-acid charger. Check that a BMS is present and the fuse matches the wiring.',
+      'Stationary batteries (UPS, emergency lighting, solar storage) are covered by NEC Article 480 (storage batteries) and, for modern lithium systems, Article 706 (energy storage systems). Check them before work and follow the manufacturer lockout and disconnect procedure.',
+      'Do not mix old and new batteries or different capacities in series or parallel strings; the weakest limits the rest.'
+    ],
+    tour: [
+      { title: 'What a cell is', focus: ['case', 'neg', 'pos', 'electrolyte'], text: 'A battery cell turns stored chemical energy into electricity. Two different materials in a conductive liquid make a voltage, and when you connect a load, electrons flow through the outside circuit while ions carry the charge through the liquid inside.', zoom: false },
+      { title: 'The two electrodes', focus: ['neg', 'pos'], explode: 70, text: 'The negative electrode gives up electrons when the cell discharges. The positive electrode takes them. The two materials, such as lead and lead dioxide, or graphite and a lithium metal oxide, decide the voltage. A lead-acid cell is about two volts, a lithium-ion cell about three and a half.' },
+      { title: 'Electrolyte and separator', focus: ['electrolyte', 'sep'], explode: 70, text: 'The electrolyte lets ions move between the plates. A thin porous separator keeps the plates from touching. If the separator fails, the cell shorts out inside. In lead-acid, the acid density falls as the cell discharges, which is what a hydrometer measures.' },
+      { title: 'Terminals and the case', focus: ['terminals', 'case'], explode: 50, text: 'Posts bring current in and out, and the case holds everything and vents gas. Dirty or loose terminals add resistance, so they get hot and drop voltage right where you do not want it.' },
+      { title: 'EMF and internal resistance', focus: ['circuit'], explode: 0, text: 'Electrically, a cell is an ideal voltage source with a small resistor in series. The voltage with no load is called the EMF. Draw current, and some of the voltage is lost across the internal resistance. The more current, the more sag. Increase the load slider and watch.' },
+      { title: 'Series versus parallel', focus: ['pack'], explode: 30, text: 'Cells in series add their voltages. A 12 volt lead-acid battery is six two-volt cells in a row. Cells in parallel keep the voltage and add capacity in amp-hours. Series strings add resistance, and parallel strings reduce it.' },
+      { title: 'Capacity and chemistry', focus: ['pack', 'circuit'], explode: 0, text: 'Capacity in amp-hours says how long a battery can supply a current. Pull current faster and you get less than the label says. Lead-acid sags and loses capacity under heavy loads, while lithium holds its voltage better, and LiFePO4 stays almost flat until near empty.' },
+      { title: 'How to test and how it fails', focus: ['circuit', 'electrolyte', 'terminals'], explode: 0, text: 'Test under load, not just at rest, because a weak battery often reads fine unloaded. Use a hydrometer on flooded cells, check terminals for voltage drop, and watch for swelling or heat on lithium packs. A battery can deliver enormous current into a short, so treat it with respect.' }
+    ],
+    summary: ['A cell is an EMF in series with an internal resistance. Terminal voltage = E minus I times R.', 'Series cells add voltage; parallel strings add capacity and cut resistance.', 'A 12 V lead-acid battery is six cells of about 2.1 V.', 'Amp-hour capacity depends on the discharge rate. High currents give less.', 'Test under load, and respect the short-circuit current.'],
+    quiz: [
+      { q: 'How many cells are in a 12 V lead-acid battery?', opts: ['3', '4', '6', '12'], a: 2, why: 'Each cell is about 2 V (2.1 V charged), so 6 cells make 12.6 V.' },
+      { q: 'A battery reads 12.6 V resting and 10.0 V while cranking at 200 A. What is the internal resistance, roughly?', opts: ['5 mΩ', '13 mΩ', '50 mΩ', '0.5 Ω'], a: 1, why: '(12.6 - 10.0) ÷ 200 = 0.013 Ω = 13 mΩ, high for a healthy battery.' },
+      { q: 'Two 12 V 100 Ah batteries are wired in parallel. What do you get?', opts: ['24 V 100 Ah', '12 V 200 Ah', '24 V 200 Ah', '12 V 100 Ah'], a: 1, why: 'Parallel keeps voltage and adds amp-hours.' },
+      { q: 'What does a hydrometer measure in a flooded lead-acid cell?', opts: ['Temperature', 'Electrolyte specific gravity', 'Internal resistance', 'Plate size'], a: 1, why: 'The acid gets less dense as the cell discharges, so SG shows state of charge.' },
+      { q: 'Why do you test a battery under load?', opts: ['To measure E exactly', 'Because internal resistance only shows when current flows', 'To charge it', 'It is not needed'], a: 1, why: 'The sag from internal resistance only appears while current flows.' }
+    ],
+    assume: ['Open-circuit voltage curves and internal resistance (about 100 mΩ·Ah for lead-acid and LiFePO4, 150 for NMC, rising at low charge) are typical illustrative values, not any specific product.', 'Peukert exponents 1.2 (lead-acid) and 1.03 to 1.05 (lithium) and reference rates are rough.', 'Temperature, aging and charge/discharge history are ignored.', 'Specific gravity 1.265 full to 1.12 empty is for flooded cells at room temperature.'],
+    refs: [
+      { t: 'EE Power: Lead-acid battery basics (cell voltage, electrolyte and charge state)', u: 'https://eepower.com/technical-articles/lead-acid-battery-basics/' },
+      { t: 'Wevolver: LiFePO4 voltage chart (3.2 V nominal cell, 12.8 V four-cell packs)', u: 'https://www.wevolver.com/article/lifepo4-voltage-chart-soc-voltages-for-32v12v24v48v-systems' },
+      { t: 'NFPA 70 (NEC 2023) Article 480 Storage batteries and Article 706 Energy storage systems' }
     ]
   })
 })()
