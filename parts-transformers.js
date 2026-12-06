@@ -477,11 +477,11 @@
   var bumps = 'M450 70'; for (var bi = 0; bi < 8; bi++) bumps += 'a14 14 0 0 1 0 28'
   var tf4svg = '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">' +
     '<g data-p="core"><circle cx="170" cy="200" r="90" fill="none" stroke="' + IRON + '" stroke-width="56"/><circle cx="170" cy="200" r="118" fill="none" stroke="' + IROND + '" stroke-width="1.6"/><circle cx="170" cy="200" r="62" fill="none" stroke="' + IROND + '" stroke-width="1.6"/>' + T(8, 98, 'Iron core', { b: 1 }) + '<path d="M60 102L98 130" stroke="#475569" stroke-width="1.5"/><circle id="hotRing" cx="170" cy="200" r="90" fill="none" stroke="#ef4444" stroke-width="56" opacity="0"/></g>' +
-    '<g data-p="winding" data-ex="-50,10"><path d="' + tickD(59, 121) + '" stroke="' + CUD + '" stroke-width="6.4" stroke-linecap="round" fill="none"/><path d="' + tickD(60, 120) + '" stroke="' + CU + '" stroke-width="4.4" stroke-linecap="round" fill="none"/>' + T(8, 232, 'Winding', { b: 1 }) + '<path d="M52 226L66 214" stroke="#475569" stroke-width="1.5"/><path id="arcIn" d="' + arcD(130, 110, 430) + '" stroke="' + BL + '" stroke-width="5" fill="none" opacity=".85"/><path id="arcOut" d="' + arcD(138, 110, 270) + '" stroke="' + RD + '" stroke-width="5" fill="none" opacity=".85"/></g>' +
-    '<g data-p="brush" data-ex="50,-60"><g id="brushRot" transform="rotate(270 170 200)"><rect x="170" y="194" width="74" height="12" fill="#cbd5e1" stroke="#64748b"/><rect x="236" y="186" width="46" height="28" rx="4" fill="#1f2937" stroke="#0f172a"/><path d="M282 192V208" stroke="#94a3b8" stroke-width="2"/></g></g>' +
+    '<g data-p="winding" data-ex="-26,-18"><path d="' + tickD(59, 121) + '" stroke="' + CUD + '" stroke-width="6.4" stroke-linecap="round" fill="none"/><path d="' + tickD(60, 120) + '" stroke="' + CU + '" stroke-width="4.4" stroke-linecap="round" fill="none"/>' + T(4, 262, 'Winding', { b: 1 }) + '<path d="M50 256L66 240" stroke="#475569" stroke-width="1.5"/><path id="arcIn" d="' + arcD(130, 110, 430) + '" stroke="' + BL + '" stroke-width="5" fill="none" opacity=".85"/><path id="arcOut" d="' + arcD(138, 110, 270) + '" stroke="' + RD + '" stroke-width="5" fill="none" opacity=".85"/></g>' +
+    '<g data-p="brush" data-ex="46,-52"><g id="brushRot" transform="rotate(270 170 200)"><rect x="170" y="194" width="74" height="12" fill="#cbd5e1" stroke="#64748b"/><rect x="236" y="186" width="46" height="28" rx="4" fill="#1f2937" stroke="#0f172a"/><path d="M282 192V208" stroke="#94a3b8" stroke-width="2"/></g></g>' +
     '<g data-p="knob" data-ex="0,-120"><circle cx="170" cy="200" r="27" fill="#1e293b" stroke="#0f172a" stroke-width="2"/><g id="knobRot" transform="rotate(270 170 200)"><path d="M170 200H193" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/></g>' + T(170, 242, 'Knob', { a: 'middle', c: '#fff', b: 1, h: '#334155' }) + '</g>' +
     '<g data-p="terms" data-ex="0,18"><path d="M170 200V340" stroke="#111827" stroke-width="2.6" stroke-dasharray="1 0" fill="none"/><path d="M139 285L96 340M201 285L244 340" stroke="' + CU + '" stroke-width="4" fill="none"/>' + pad(66, 340, 60, 24, 'COM') + pad(140, 340, 60, 24, 'TAP') + pad(214, 340, 60, 24, 'END') + T(96, 382, 'common', { a: 'middle', s: 12 }) + T(170, 382, '120 V out', { a: 'middle', b: 1, c: RD, id: 'lbVo' }) + T(244, 382, '240 V in', { a: 'middle', b: 1, c: BL, id: 'lbVi' }) + '</g>' +
-    '<g data-p="schem" data-ex="0,0"><path d="' + bumps + '" stroke="' + CU + '" stroke-width="4" fill="none"/><path d="M428 80V284M434 80V284" stroke="#64748b" stroke-width="3"/>' + T(431, 72, 'core', { a: 'middle', s: 12 }) +
+    '<g data-p="schem" data-ex="0,0"><path d="' + bumps + '" stroke="' + CU + '" stroke-width="4" fill="none"/><path d="M428 80V284M434 80V284" stroke="#64748b" stroke-width="3"/>' + T(431, 318, 'iron core', { a: 'middle', s: 12 }) +
     '<circle cx="360" cy="182" r="22" fill="#fff" stroke="#334155" stroke-width="2"/><path d="M349 182Q354.5 172 360 182T371 182" stroke="#334155" stroke-width="2" fill="none"/>' + T(360, 224, 'Source', { a: 'middle', s: 12 }) + T(360, 238, '240 V', { a: 'middle', b: 1, c: BL, s: 12, id: 'lbSv' }) +
     '<path d="M360 160V150M360 204V294H450" stroke="#111827" stroke-width="2.4" fill="none"/><path id="wIn" d="M360 150V70H450" stroke="#111827" stroke-width="2.4" fill="none"/><path id="wOut" d="M450 182H500V150H570" stroke="' + RD + '" stroke-width="2.4" fill="none"/><path d="M570 204V294H450" stroke="#111827" stroke-width="2.4" fill="none"/>' +
     '<circle id="tapDot" cx="450" cy="182" r="5" fill="' + AMB + '" stroke="#78350f"/><g id="dA"></g><g id="dB"></g><g id="dC"></g><g id="dD"></g>' +
@@ -591,8 +591,180 @@
     ],
     assume: ['Ideal autotransformer: no losses, no leakage reactance, unity power factor loads, in-phase currents.', 'The toroidal variac is used for the picture. A fixed autotransformer works the same way with a lead instead of a brush.', 'Starter figures ignore magnetizing current and motor power factor changes during acceleration.', 'Tap fraction is the fraction of the winding turns spanned by the lower-voltage side.'],
     refs: [
-            { t: 'NEMA ICS and manufacturer application notes on reduced-voltage autotransformer starters (50, 65, 80 percent taps)' },
+            { t: 'Reduced-voltage autotransformer starter performance misunderstood, EC&M (tap, motor current and line current figures)', u: 'https://www.ecmweb.com/content/article/20892322/reduced-voltage-autotransformer-starter-performance-misunderstood' },
+      { t: 'NEMA ICS and manufacturer application notes on reduced-voltage autotransformer starters (50, 65, 80 percent taps)' },
       { t: 'NFPA 70 (NEC) 2023 Section 450.4 (autotransformers, 1000 V and less) and 430 Part VII (motor controllers)' }
+    ]
+  })
+
+  /* ===================== 5. Three-phase transformer ===================== */
+  var CONN_NAME = ['Delta-wye', 'Wye-wye', 'Delta-delta', 'Wye-delta', 'Open delta (V-V)', 'Delta, center-tapped (high-leg)']
+  var PRI_SHAPE = ['D', 'Y', 'D', 'Y', 'V', 'D'], SEC_SHAPE = ['Y', 'Y', 'D', 'D', 'V', 'T']
+  var PHC = [RD, '#111827', BL]
+  function M5(v) {
+    var c = v.conn, pw = PRI_SHAPE[c] === 'Y', sw = SEC_SHAPE[c] === 'Y'
+    var vpw = pw ? v.vll / SQ3 : v.vll, vsw = vpw / v.a, vl2 = sw ? SQ3 * vsw : vsw
+    var cap = c === 4 ? v.kva * 0.577 : v.kva, S = cap * v.load / 100, P = S * v.pf / 100
+    var il2 = S * 1000 / (SQ3 * vl2), il1 = S * 1000 / (SQ3 * v.vll), v1 = c === 4
+    var isw = sw || v1 ? il2 : il2 / SQ3, ipw = pw || v1 ? il1 : il1 / SQ3
+    var flS = cap * 1000 / (SQ3 * vl2)
+    return { pw: pw, sw: sw, vpw: vpw, vsw: vsw, vl2: vl2, ln: sw ? vsw : (c === 5 ? vl2 / 2 : 0), hi: c === 5 ? vl2 * SQ3 / 2 : 0, cap: cap, S: S, P: P, il2: il2, il1: il1, isw: isw, ipw: ipw, shift: (c === 0 || c === 3) ? 30 : 0, isc: flS / 0.05, fls: flS, flp: cap * 1000 / (SQ3 * v.vll) }
+  }
+  function wdg(x1, y1, x2, y2, dashed) { return '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" stroke="' + (dashed ? '#94a3b8' : CU) + '" stroke-width="' + (dashed ? 3 : 7) + '"' + (dashed ? ' stroke-dasharray="4 4"' : '') + ' stroke-linecap="round"/>' }
+  function shape(kind, cx, cy, lab) { // kind D delta, Y wye, V open delta, T center-tapped delta; lab = [top, left, right, neutral]
+    var Tp = [cx, cy - 46], L = [cx - 50, cy + 36], R = [cx + 50, cy + 36], h = '', st = '<path d="M' + Tp[0] + ' ' + Tp[1] + 'V' + (cy - 62) + 'M' + L[0] + ' ' + L[1] + 'L' + (L[0] - 12) + ' ' + (L[1] + 14) + 'M' + R[0] + ' ' + R[1] + 'L' + (R[0] + 12) + ' ' + (R[1] + 14) + '" stroke="#111827" stroke-width="2.4" fill="none"/>'
+    if (kind === 'Y') {
+      var Lw = [cx - 44, cy + 30], Rw = [cx + 44, cy + 30], O = [cx, cy + 4]
+      h = wdg(O[0], O[1], Tp[0], Tp[1]) + wdg(O[0], O[1], Lw[0], Lw[1]) + wdg(O[0], O[1], Rw[0], Rw[1]) + '<circle cx="' + O[0] + '" cy="' + O[1] + '" r="4.5" fill="#111827"/>'
+      st = '<path d="M' + Tp[0] + ' ' + Tp[1] + 'V' + (cy - 62) + 'M' + Lw[0] + ' ' + Lw[1] + 'L' + (Lw[0] - 12) + ' ' + (Lw[1] + 14) + 'M' + Rw[0] + ' ' + Rw[1] + 'L' + (Rw[0] + 12) + ' ' + (Rw[1] + 14) + '" stroke="#111827" stroke-width="2.4" fill="none"/>'
+      if (lab[3]) st += '<path d="M' + O[0] + ' ' + O[1] + 'V' + (cy + 52) + '" stroke="#16a34a" stroke-width="2.6"/>' + T(cx, cy + 66, lab[3], { a: 'middle', b: 1, c: '#15803d' })
+      return h + st + T(cx, cy - 66, lab[0], { a: 'middle', b: 1 }) + T(Lw[0] - 14, Lw[1] + 26, lab[1], { a: 'end', b: 1 }) + T(Rw[0] + 14, Rw[1] + 26, lab[2], { a: 'start', b: 1 })
+    }
+    h = wdg(Tp[0], Tp[1], L[0], L[1]) + wdg(Tp[0], Tp[1], R[0], R[1]) + wdg(L[0], L[1], R[0], R[1], kind === 'V')
+    if (kind === 'T') h += '<circle cx="' + cx + '" cy="' + (cy + 36) + '" r="4.5" fill="#111827"/><path d="M' + cx + ' ' + (cy + 36) + 'V' + (cy + 52) + '" stroke="#16a34a" stroke-width="2.6"/>' + T(cx, cy + 66, 'X0', { a: 'middle', b: 1, c: '#15803d' }) + T(cx, cy - 80, 'high leg (orange)', { a: 'middle', s: 12, c: '#c2410c' })
+    return h + st + T(cx, cy - 66, lab[0], { a: 'middle', b: 1 }) + T(L[0] - 14, L[1] + 26, lab[1], { a: 'end', b: 1 }) + T(R[0] + 14, R[1] + 26, lab[2], { a: 'start', b: 1 })
+  }
+  function connP(c) { return shape(PRI_SHAPE[c], 395, 132, ['H1', 'H2', 'H3', '']) }
+  function connS(c) { return shape(SEC_SHAPE[c], 540, 132, ['X1', 'X2', 'X3', SEC_SHAPE[c] === 'Y' ? 'X0' : '']) }
+  function phasors(cx, cy, ang, shift, ghost) {
+    var h = '', i; for (i = 0; i < 3; i++) { var p = ang - i * 2 * Math.PI / 3 - shift * Math.PI / 180, x = cx + 33 * Math.cos(p), y = cy - 33 * Math.sin(p); h += '<path d="M' + cx + ' ' + cy + 'L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" stroke="' + PHC[i] + '" stroke-width="3"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="' + PHC[i] + '"/>' + T((cx + 44 * Math.cos(p)).toFixed(1), (cy - 44 * Math.sin(p) + 4).toFixed(1), 'ABC'.charAt(i), { a: 'middle', b: 1, c: PHC[i] }) }
+    if (ghost) { var g = ang; h = '<path d="M' + cx + ' ' + cy + 'L' + (cx + 33 * Math.cos(g)).toFixed(1) + ' ' + (cy - 33 * Math.sin(g)).toFixed(1) + '" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3"/>' + h }
+    return h
+  }
+  function leg3(x, y, w, h) { return ironRect(x, y, w, h, true) }
+  var D5 = M5({ conn: 0, vll: 480, a: 4, kva: 75, load: 70, pf: 90 })
+  var tf5svg = '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">' +
+    '<g data-p="legs">' + leg3(65, 90, 30, 180) + leg3(165, 90, 30, 180) + leg3(265, 90, 30, 180) + T(80, 282, 'Leg', { a: 'middle', b: 1, c: '#fff', h: IROND }) + '</g>' +
+    '<g data-p="yoke-top" data-ex="0,-30">' + ironRect(65, 60, 230, 30, false) + T(180, 84, 'Yoke', { a: 'middle', b: 1, c: '#fff', h: IROND }) + '<g id="fxT"></g></g>' +
+    '<g data-p="yoke-bot" data-ex="0,30">' + ironRect(65, 270, 230, 30, false) + T(180, 294, 'Yoke', { a: 'middle', b: 1, c: '#fff', h: IROND }) + '<g id="fxB"></g></g>' +
+    '<g data-p="primary" data-ex="0,-12">' + [80, 180, 280].map(function (x, i) { return coilBody(x - 30, 98, 60, 78, 8) + '<rect x="' + (x - 24) + '" y="125" width="48" height="24" rx="5" fill="#5a3314" opacity=".8"/>' + T(x, 142, 'H' + (i + 1) + ' ' + 'ABC'.charAt(i), { a: 'middle', c: '#fff', b: 1 }) }).join('') + '</g>' +
+    '<g data-p="secondary" data-ex="0,12">' + [80, 180, 280].map(function (x, i) { return coilBody(x - 30, 182, 60, 78, 5) + '<rect x="' + (x - 24) + '" y="209" width="48" height="24" rx="5" fill="#5a3314" opacity=".8"/>' + T(x, 226, 'X' + (i + 1) + ' ' + 'abc'.charAt(i), { a: 'middle', c: '#fff', b: 1 }) }).join('') + '</g>' +
+    '<g data-p="conn" data-ex="10,0">' + T(395, 28, 'Primary: delta', { a: 'middle', b: 1, id: 'lbPri' }) + T(540, 28, 'Secondary: wye', { a: 'middle', b: 1, id: 'lbSec' }) + '<g id="connP">' + connP(0) + '</g><g id="connS">' + connS(0) + '</g>' +
+    T(395, 218, 'Line ' + nz(D5.vpw * (D5.pw ? SQ3 : 1), 0) + ' V', { a: 'middle', s: 12, id: 'lbP1' }) + T(395, 233, 'Winding 480 V', { a: 'middle', s: 12, id: 'lbP2' }) + T(540, 218, 'Line ' + nz(D5.vl2, 0) + ' V', { a: 'middle', s: 12, id: 'lbS1' }) + T(540, 233, 'Winding ' + nz(D5.vsw, 0) + ' V', { a: 'middle', s: 12, id: 'lbS2' }) + '</g>' +
+    '<g data-p="phasors">' + T(395, 252, 'Primary phasors', { a: 'middle', b: 1, s: 12 }) + T(540, 252, 'Secondary phasors', { a: 'middle', b: 1, s: 12 }) +
+    '<circle cx="395" cy="294" r="33" fill="#fff" stroke="#cbd5e1"/><circle cx="540" cy="294" r="33" fill="#fff" stroke="#cbd5e1"/><g id="phP">' + phasors(395, 294, 1.2, 0) + '</g><g id="phS">' + phasors(540, 294, 1.2, 30, 1) + '</g>' + T(467, 291, 'lag', { a: 'middle', s: 12, c: '#475569' }) + T(467, 306, '30°', { a: 'middle', s: 12, b: 1, c: '#475569', id: 'lbShift' }) + '</g>' +
+    '<g><rect x="12" y="338" width="310" height="56" rx="6" fill="#fff" stroke="#cbd5e1"/><path d="M12 366H322" stroke="#e2e8f0"/><path id="i3a" d="' + wave(18, 316, 366, 20, 2, 0, Math.sin) + '" stroke="' + PHC[0] + '" stroke-width="2" fill="none"/><path id="i3b" d="' + wave(18, 316, 366, 20, 2, 2.0944, Math.sin) + '" stroke="' + PHC[1] + '" stroke-width="2" fill="none"/><path id="i3c" d="' + wave(18, 316, 366, 20, 2, -2.0944, Math.sin) + '" stroke="' + PHC[2] + '" stroke-width="2" fill="none"/>' + T(18, 333, 'Three phase currents, 120° apart', { s: 12, b: 1 }) + '</g>' +
+    T(340, 362, 'Line voltage = √3 × phase voltage (wye)', { s: 12 }) + T(340, 377, 'Line current = √3 × phase current (delta)', { s: 12 }) + T(340, 392, 'kVA = √3 × V(line) × I(line) ÷ 1000', { s: 12, b: 1 }) +
+    '</svg>'
+
+  function drawTf5(svg, v, res, t) {
+    var m = M5(v), c = v.conn, th = t * 1.7
+    if (svg.__c !== c) { svg.__c = c; HTML(svg, 'connP', connP(c)); HTML(svg, 'connS', connS(c)); TX(svg, 'lbPri', 'Primary: ' + (PRI_SHAPE[c] === 'Y' ? 'wye' : PRI_SHAPE[c] === 'V' ? 'open delta' : 'delta')); TX(svg, 'lbSec', 'Secondary: ' + (SEC_SHAPE[c] === 'Y' ? 'wye' : SEC_SHAPE[c] === 'V' ? 'open delta' : SEC_SHAPE[c] === 'T' ? 'delta, center-tapped' : 'delta')) }
+    HTML(svg, 'phP', phasors(395, 294, th, 0)); HTML(svg, 'phS', phasors(540, 294, th, m.shift, 1)); TX(svg, 'lbShift', m.shift + '°')
+    TX(svg, 'lbP1', 'Line ' + nz(v.vll, 0) + ' V'); TX(svg, 'lbP2', 'Winding ' + nz(m.vpw, 0) + ' V'); TX(svg, 'lbS1', 'Line ' + nz(m.vl2, 0) + ' V'); TX(svg, 'lbS2', 'Winding ' + nz(m.vsw, 0) + ' V')
+    A(svg, 'i3a', 'd', wave(18, 316, 366, 20, 2, -th, Math.sin)); A(svg, 'i3b', 'd', wave(18, 316, 366, 20, 2, -th - 2.0944, Math.sin)); A(svg, 'i3c', 'd', wave(18, 316, 366, 20, 2, -th + 2.0944, Math.sin))
+    var pA = Math.sin(th), pB = Math.sin(th - 2.0944), pC = Math.sin(th + 2.0944), k, hT = '', hB = ''
+    function seg(x0, f, y, sgn) { var o = ''; for (k = 0; k < 6; k++) o += '<circle cx="' + (x0 + 10 + k * 16 + sgn * 6 * f).toFixed(1) + '" cy="' + y + '" r="3.2" fill="#60a5fa" stroke="#1e3a8a" stroke-width=".8" opacity="' + clamp(.3 + .7 * Math.abs(f), .2, 1).toFixed(2) + '"/>'; return o }
+    hT = seg(80, pA, 71, 1) + seg(180, -pC, 71, 1); hB = seg(80, -pA, 285, 1) + seg(180, pC, 285, 1)
+    HTML(svg, 'fxT', hT); HTML(svg, 'fxB', hB)
+    var hot = clamp((v.load - 100) / 40, 0, .5);[].forEach.call(svg.querySelectorAll('.hotc'), function (e) { e.setAttribute('opacity', hot.toFixed(2)) })
+  }
+
+  PARTS.add({
+    id: 'transformer-three-phase', group: G, name: 'Three-phase transformer (delta-wye and other connections)',
+    tag: 'Three windings on each side on a three-leg core; how you connect them, delta or wye, sets the voltages, the currents and the 30 degree phase shift.',
+    keywords: 'three phase transformer delta wye 480 208Y/120 480Y/277 line phase voltage current root 3 phase shift 30 degrees open delta high leg grounding neutral kVA',
+    svg: tf5svg,
+    parts: [
+      { id: 'legs', name: 'Core legs (limbs)', what: 'Three vertical steel limbs, one for each phase. Each carries its own primary and secondary coil.', does: 'In a balanced three-phase load the three fluxes are 120 degrees apart and add to zero at every instant, so no return leg is needed. Each leg’s flux is the return path for the other two.', look: 'Most dry-type three-phase transformers have a three-leg core. Five-leg cores (shell-form) are used when a zero-sequence path is needed.', calc: 'ΦA + ΦB + ΦC = 0' },
+      { id: 'yoke-top', name: 'Yoke (top)', what: 'The horizontal part joining the tops of the three legs.', does: 'Carries each leg’s flux across to the others and closes the magnetic circuit.', look: 'The clamped frame around it is bonded to ground. Mitered corners are visible on larger units.' },
+      { id: 'yoke-bot', name: 'Yoke (bottom)', what: 'The yoke across the bottom of the legs.', does: 'The same function at the bottom.', look: 'Oil-filled units lower it into the tank bottom; dry-types sit on rubber isolation pads to reduce hum.' },
+      { id: 'primary', name: 'Primary (high-voltage) windings', what: 'Three coils, H1 H2 H3, one on each leg. Whether they are connected in delta or wye decides the voltage across each one.', does: 'In delta, the winding voltage equals the line voltage. In wye, each winding sees the line voltage divided by √3.', look: 'The terminal board or bushings are marked H1, H2, H3. A fourth H0 bushing exists on a grounded-wye primary.', calc: 'Vwinding = Vline (delta), Vline ÷ √3 (wye)' },
+      { id: 'secondary', name: 'Secondary (low-voltage) windings', what: 'Three coils X1 X2 X3 on the same legs, with X0 as the neutral when connected in wye.', does: 'The winding voltage is the primary winding voltage divided by the turns ratio. The connection then sets the line voltage: ×√3 in wye, ×1 in delta.', look: 'A wye secondary has a neutral terminal X0, from which 120 V or 277 V single-phase loads are served.', calc: 'Vline = √3 × Vphase (wye)' },
+      { id: 'conn', name: 'Connection diagram', what: 'The same six windings redrawn as a delta triangle or a wye star, with the terminal markings.', does: 'Lines are the terminals; phases are the windings. In a wye the line current equals the phase current but the line voltage is √3 times the phase voltage. In a delta it is the other way around.', look: 'Use the connection selector in Explore to switch between delta-wye, wye-wye, delta-delta, wye-delta, open delta and the center-tapped delta.', calc: 'Delta: IL = √3 × IΦ. Wye: VL = √3 × VΦ' },
+      { id: 'phasors', name: 'Rotating phasors', what: 'The three voltages drawn as arrows that rotate once per cycle, 120 degrees apart.', does: 'Show the sequence A, B, C and the phase displacement between the primary and secondary. In delta-wye, the low side lags the high side by 30 degrees.', look: 'The phase shift matters when you parallel transformers or feed from different sources: a delta-wye and a wye-wye cannot be paralleled.' }
+    ],
+    controls: [
+      { id: 'conn', label: 'Connection (primary to secondary)', type: 'select', val: 0, opts: CONN_NAME.map(function (n, i) { return [i, n] }) },
+      { id: 'vll', label: 'Primary line-to-line voltage', type: 'select', val: 480, opts: [[208, '208 V'], [240, '240 V'], [480, '480 V'], [600, '600 V'], [2400, '2400 V'], [4160, '4160 V'], [12470, '12 470 V']] },
+      { id: 'a', label: 'Winding ratio (primary winding : secondary winding)', min: 0.5, max: 40, step: 0.05, val: 4, unit: ': 1' },
+      { id: 'kva', label: 'Bank rating', type: 'select', val: 75, opts: [[15, '15 kVA'], [30, '30 kVA'], [45, '45 kVA'], [75, '75 kVA'], [112.5, '112.5 kVA'], [150, '150 kVA'], [225, '225 kVA'], [300, '300 kVA'], [500, '500 kVA'], [750, '750 kVA'], [1000, '1000 kVA']] },
+      { id: 'load', label: 'Load (percent of capacity)', min: 0, max: 125, step: 1, val: 70, unit: '%' },
+      { id: 'pf', label: 'Load power factor', min: 50, max: 100, step: 1, val: 90, unit: '%' }
+    ],
+    calc: function (v) {
+      var m = M5(v), c = v.conn, rows = [], notes = []
+      rows.push(['Connection', CONN_NAME[c]])
+      rows.push(['Primary line voltage', v.vll, 'V'])
+      rows.push(['Primary winding voltage', m.vpw, 'V'])
+      rows.push(['Secondary winding voltage', m.vsw, 'V'])
+      rows.push(['Secondary line-to-line voltage', m.vl2, 'V'])
+      rows.push(['Secondary line-to-neutral', c === 5 ? nz(m.ln, 0) + ' V on two phases, ' + nz(m.hi, 0) + ' V on the high leg' : m.sw ? nz(m.ln, 1) + ' V' : 'no neutral'])
+      rows.push(['Capacity of the bank', m.cap, 'kVA'])
+      rows.push(['Load', m.S, 'kVA', v.load > 100 ? 'bad' : v.load > 85 ? 'warn' : 'good'])
+      rows.push(['Real power', m.P, 'kW'])
+      rows.push(['Secondary line current', m.il2, 'A'])
+      rows.push(['Secondary winding (phase) current', m.isw, 'A'])
+      rows.push(['Primary line current', m.il1, 'A'])
+      rows.push(['Primary winding (phase) current', m.ipw, 'A'])
+      rows.push(['Phase shift, secondary versus primary', m.shift ? '30° lag (ANSI delta-wye)' : '0°'])
+      rows.push(['Full-load secondary amps (kVA × 1000 ÷ √3 ÷ V)', m.fls, 'A'])
+      rows.push(['Available fault current, 5 % impedance, infinite source', m.isc, 'A'])
+      if (c === 4) notes.push('Open delta uses only two transformers. Each carries the full line current, so the bank delivers only about 57.7 percent of the capacity of three, not two thirds. It is used as an emergency or growth arrangement.')
+      if (c === 5) notes.push('On a 4-wire delta with a center tap, one phase (the high leg) measures about 208 V to the neutral. Never connect single-phase 120 V loads to it. The high-leg conductor is identified by an orange finish or tag (NEC 110.15).')
+      if (c === 0) notes.push('Delta-wye is the common step-down for 480 V in a building: 480 V delta primary and 208Y/120 V or 480Y/277 V secondary. The wye gives you a neutral.')
+      if (m.shift) notes.push('Delta-wye and wye-delta shift the phase by 30 degrees between primary and secondary. Do not parallel across different groups.')
+      if (!m.sw && c !== 5) notes.push('A delta secondary has no neutral. Without a deliberate ground reference it is ungrounded; delta systems can also be corner-grounded.')
+      if (v.load > 100) notes.push('Load is above the bank capacity.')
+      return { rows: rows, notes: notes }
+    },
+    draw: drawTf5,
+    formulas: [
+      { name: 'Line and phase values: wye', eq: 'VL = √3 × VΦ    IL = IΦ', vars: 'L line, Φ phase (one winding)', why: 'In a wye, the line current flows through the winding, but the line voltage is across two windings 120 degrees apart, so it is √3 times one winding voltage.', ex: '277 V per winding gives 277 × 1.732 = 480 V line to line.' },
+      { name: 'Line and phase values: delta', eq: 'VL = VΦ    IL = √3 × IΦ', why: 'In a delta each winding is across two lines, so the winding voltage equals the line voltage. The line current is the phasor sum of two winding currents, √3 times one.', ex: '480 V delta, line current 100 A: each winding carries 57.7 A.' },
+      { name: 'Three-phase kVA', eq: 'kVA = √3 × VL × IL ÷ 1000    kW = kVA × power factor', why: 'The √3 comes from the 120 degree phasor sum, not from a rating convention. Use line-to-line voltage and line current.', ex: '75 kVA at 208 V: IL = 75 000 ÷ (1.732 × 208) = 208 A.' },
+      { name: 'Full-load amps from kVA', eq: 'FLA = kVA × 1000 ÷ (√3 × VL)', why: 'The starting point for conductor and overcurrent device selection on each side.', ex: '75 kVA, 480 V primary: 90.2 A. 208 V secondary: 208.2 A.' },
+      { name: 'Delta-wye voltages', eq: 'Vsec line = (Vprimary line ÷ a) × √3 for a delta primary and wye secondary', vars: 'a is the winding turns ratio, primary winding to secondary winding', why: 'The ratio of the windings sets the phase voltage, and the wye connection multiplies it by √3.', ex: '480 V delta, a = 4: winding 120 V, secondary line 208 V, line to neutral 120 V.' },
+      { name: 'Ratio of line voltages', eq: 'Delta-wye: VL(sec) ÷ VL(pri) = √3 ÷ a    Wye-wye or delta-delta: 1 ÷ a', why: 'The connection changes the effective ratio. A delta-wye with a = √3 gives equal line voltages (480 to 480).', ex: '480 V delta to 480Y/277 V: a = 480 ÷ 277 = 1.73.' },
+      { name: 'Open delta capacity', eq: 'kVA(V-V) = √3 × kVA(each) = 0.577 × kVA(closed delta of three)', why: 'Two units in open delta give about 86.6 percent of their combined rating, or 57.7 percent of what three would give.', ex: 'Two 25 kVA units: 43.3 kVA, not 50.' },
+      { name: 'Impedance and fault current', eq: 'Isc = FLA ÷ (%Z ÷ 100)', why: 'The nameplate %Z limits fault current at the secondary terminals for an infinitely strong source. Real fault current is less, because of source impedance.', ex: '75 kVA at 208 V: FLA 208 A, 5 percent Z: about 4160 A.' }
+    ],
+    variations: [
+      { name: '480 V delta to 208Y/120 V', text: 'The standard building distribution step-down. 480 V delta primary, a = 4, 120 V per winding, 208 V line to line, 120 V to neutral.', set: { conn: 0, vll: 480, a: 4 } },
+      { name: '480 V delta to 480Y/277 V', text: 'Used for large commercial lighting and mechanical loads. The turns ratio is about the square root of three so the secondary line voltage equals the primary line voltage.', set: { conn: 0, vll: 480, a: 1.73 } },
+      { name: 'Wye-wye', text: 'No phase shift and a neutral on both sides. But if the primary neutral is floating, unbalanced loads shift the neutral voltage and third-harmonic currents have no path. It is rare in building distribution and used with a tertiary delta or a five-leg core where needed.', set: { conn: 1, vll: 12470, a: 25.9 } },
+      { name: 'Delta-delta', text: 'No phase shift, no neutral, and it keeps working in open delta if one winding fails. Common in industrial three-wire systems and ungrounded or corner-grounded 240 V and 480 V supplies.', set: { conn: 2, vll: 480, a: 2 } },
+      { name: 'Wye-delta', text: 'A step-down used on the utility side: grounded wye primary on the distribution line, delta secondary. The delta traps triplen harmonics, and a ground fault on the secondary does not reflect to the primary neutral.', set: { conn: 3, vll: 12470, a: 15 } },
+      { name: 'Open delta (V-V)', text: 'Two transformers connected to make three-phase. It delivers 57.7 percent of what three units of the same size would. Used for emergency or when a small three-phase load is added to a single-phase service.', set: { conn: 4, vll: 480, a: 2 } },
+      { name: 'The 120/240 V high-leg delta', text: 'A 240 V delta with one winding center-tapped for the neutral gives 120 V on two phases, 240 V line to line, but 208 V from the third phase to neutral. Never put 120 V loads on the high leg. Mark it orange. The center-tapped winding carries both the lighting and its share of the three-phase load, so it is usually bigger.', set: { conn: 5, vll: 480, a: 2 } }
+    ],
+    field: [
+      'Read the nameplate for the vector group: Dyn11 or Dyn1 means delta primary, wye secondary with neutral, and the clock position for the phase shift. ANSI standard is that the low voltage lags 30 degrees.',
+      'A delta-wye bank: three bushings or a terminal board on the primary (H1, H2, H3) and four on the secondary (X0, X1, X2, X3). Four secondary leads usually mean a wye and three mean delta; a high-leg delta is the exception, so verify with a meter.',
+      'The high leg: on a 4-wire delta, measure each phase to neutral. Two read 120 V, the third reads about 208 V. The 208 V conductor is orange.',
+      'Never ground a delta system without understanding how: a corner-grounded delta, a high-leg delta, and an ungrounded delta all behave differently on ground faults. NEC 250.30 sets how the separately derived system is bonded.',
+      'Phase rotation and phase shift matter. If you swap two primary leads you reverse the rotation of the secondary. Motors then run backward.',
+      'A K-rated dry-type (K-4, K-13, K-20) is built for harmonic current from non-linear loads. A normal transformer carrying much nonlinear load runs hot at less than rated current.',
+      'Triplen harmonics (3rd, 9th) add in the neutral instead of cancelling. A wye secondary neutral serving computers, LED drivers and drives can carry more than the phase currents.',
+      'Dry-type versus oil-filled: dry-types are ventilated cabinets; oil-filled units have a tank, radiators, a pressure relief valve and sometimes a conservator; indoors they generally need a vault or other protection under NEC Article 450, Part III.',
+      'Buzzing at 120 Hz is normal. A loud buzz at 120 Hz plus harmonics is common with nonlinear loads. A sudden change in sound, a hot spot, or discoloration at a terminal means trouble.'
+    ],
+    tour: [
+      { title: 'What a three-phase transformer is', focus: ['legs', 'primary', 'secondary'], zoom: false, explode: 0, text: 'Three-phase power needs three coils on each side. A three-phase transformer puts all six coils on one core. The core has three legs, one for each phase, joined at top and bottom by yokes.' },
+      { title: 'Core legs and yokes', focus: ['legs', 'yoke-top', 'yoke-bot'], explode: 80, text: 'The three fluxes are one hundred twenty degrees apart, so at every moment they add up to zero. That means a three-leg core needs no extra return leg. Each leg carries the return flux for the other two.' },
+      { title: 'Primary and secondary windings', focus: ['primary', 'secondary'], explode: 80, text: 'Each leg has one high-voltage coil and one low-voltage coil. How these coils are tied together outside is what makes it a delta or a wye.' },
+      { title: 'Wye: line voltage is root three times phase', focus: ['conn'], explode: 0, text: 'In a wye connection one end of each coil goes to a common point, the neutral. A line voltage is measured across two windings, so it is the square root of three, about one point seven three two, times a single winding voltage. One hundred twenty volts per winding gives two hundred eight volts line to line.' },
+      { title: 'Delta: line current is root three times phase', focus: ['conn'], explode: 0, text: 'In a delta the coils form a closed triangle. Each coil is across two lines, so the winding voltage equals the line voltage. The line current is the combination of two winding currents, so it is root three times the winding current.' },
+      { title: 'Delta primary, wye secondary', focus: ['conn', 'phasors'], explode: 0, text: 'Four hundred eighty volt delta in, two hundred eight wye out is the most common building transformer. The wye gives you a neutral for one hundred twenty volt loads. Use the connection selector in Explore to try the other arrangements.' },
+      { title: 'The thirty degree shift', focus: ['phasors'], explode: 0, text: 'The rotating arrows are the three voltages. Primary on the left, secondary on the right. In a delta-wye the secondary lags the primary by thirty degrees. That has no effect on a single bank but it matters when you parallel transformers, because they must match.' },
+      { title: 'High leg, open delta and grounding', focus: ['conn'], explode: 0, text: 'A four-wire delta with a center tap has a high leg that reads two hundred eight volts to neutral. It must be marked orange. An open delta uses only two transformers and gives only fifty-eight percent of the capacity of three. Grounding follows the rules for a separately derived system.' },
+      { title: 'Reading and sizing it in the field', focus: ['conn', 'primary', 'secondary'], zoom: false, explode: 0, text: 'On the nameplate, find the kVA, the voltages, the vector group and the impedance. Full load amps are kilovolt-amps times one thousand, divided by root three times the line voltage. Four wires on the low side usually mean a wye, but a high-leg delta also has four, so measure. Hum is normal; a changing sound or a hot terminal is not.' }
+    ],
+    summary: ['Three-leg core, six windings. Delta: VL = VΦ, IL = √3 × IΦ. Wye: VL = √3 × VΦ, IL = IΦ.', 'kVA = √3 × VL × IL ÷ 1000. FLA = kVA × 1000 ÷ (√3 × VL).', 'Delta-wye changes the line voltage by √3 ÷ a and shifts the phase by 30 degrees (low side lags).', 'A wye secondary gives a neutral. Common: 480 V delta to 208Y/120 V or 480Y/277 V.', 'Open delta gives 57.7 percent; a high-leg delta has a 208 V leg to neutral that must be marked orange.'],
+    quiz: [
+      { q: 'A wye secondary has 277 V from each line to the neutral. What is the line-to-line voltage?', opts: ['277 V', '480 V', '208 V', '554 V'], a: 1, why: '277 × 1.732 = 480 V.' },
+      { q: 'A 75 kVA, 208 V three-phase secondary. What is the full-load line current?', opts: ['208 A', '360 A', '120 A', '75 A'], a: 0, why: '75 000 ÷ (1.732 × 208) = 208 A.' },
+      { q: 'In a delta connection the line current is...', opts: ['equal to the phase current', '√3 times the phase current', '1/√3 of the phase current', 'three times the phase current'], a: 1, why: 'The line current is the phasor sum of two phase currents: √3 times one.' },
+      { q: 'Two 50 kVA transformers in open delta supply what capacity?', opts: ['100 kVA', '86.6 kVA', '50 kVA', '57.7 kVA'], a: 1, why: 'Open delta capacity = √3 × 50 = 86.6 kVA.' },
+      { q: 'On a 120/240 V four-wire delta, the phase-to-neutral voltage of the high leg is about...', opts: ['120 V', '208 V', '240 V', '277 V'], a: 1, why: 'The high leg is √3 ÷ 2 × 240 = 208 V to neutral.' },
+      { q: 'In a standard delta-wye transformer the secondary voltage is displaced from the primary by...', opts: ['0 degrees', '30 degrees, secondary lagging', '90 degrees', '120 degrees'], a: 1, why: 'ANSI practice: the low-voltage side lags the high-voltage side by 30 degrees in delta-wye.' }
+    ],
+    assume: ['Three identical single-phase windings in balanced operation; the 120/240 V center-tapped delta is treated as equal windings for capacity, which understates the lighting winding size.', 'Ideal ratios with no losses or voltage drop. Currents refer through ideal windings.', 'Fault current uses a fixed 5 percent impedance; real %Z is on the nameplate and varies with size.', 'Phase shift follows the ANSI convention that the low-voltage side lags in delta-wye; IEC clock numbers (Dyn1, Dyn11) vary by manufacturer and standard.'],
+    refs: [
+      { t: 'Delta-wye transformer polarity and phase shift, Industrial Monitor Direct', u: 'https://industrialmonitordirect.com/blogs/knowledgebase/delta-wye-transformer-polarity-phase-shift-correction' },
+      { t: 'Loading transformers with non-sinusoidal currents and K-factor, ABB', u: 'https://library.e.abb.com/public/be0cadaf6a6708fcc1257792005162cb/Loading_transformers_with_non_sinusoidal_currents_KFactor.pdf' },
+      { t: 'IEEE Std C57.12.00 and C57.12.01 (ratings, terminal markings, angular displacement)' },
+      { t: 'NFPA 70 (NEC) 2023: 110.15 high-leg marking; 250.30 separately derived systems; Article 450 transformers' }
     ]
   })
 })()
