@@ -444,8 +444,8 @@
     h += gp('end-bells', '', rc(68, 62, 22, 116, C.fe, C.feD, 5) + rc(56, 104, 34, 32, C.feL, C.feD, 4) + rc(272, 62, 22, 116, C.fe, C.feD, 5) + rc(272, 104, 38, 32, C.feL, C.feD, 4) + tx(30, 54, 'End bells', 12))
     var lam = ''; for (var x = 116; x < 248; x += 7) lam += ln(x, 74, x, 94, C.feD, .6) + ln(x, 146, x, 166, C.feD, .6)
     h += gp('stator-core', '', rc(112, 74, 138, 20, 'url(#gMet)', C.feD) + rc(112, 146, 138, 20, 'url(#gMet)', C.feD) + lam + tx(181, 184, 'Stator core', 12, C.ink, 'middle', HALO))
-    h += gp('main-winding', '0,-30', pa('M112 90 C 88 90 88 150 112 150', 'none', C.cuD, 10) + pa('M112 90 C 88 90 88 150 112 150', 'none', C.cu, 7) + pa('M250 90 C 274 90 274 150 250 150', 'none', C.cuD, 10) + pa('M250 90 C 274 90 274 150 250 150', 'none', C.cu, 7) + rc(116, 82, 130, 6, 'url(#gCu)', C.cuD, 0, ' id="mws"') + rc(116, 152, 130, 6, 'url(#gCu)', C.cuD) + tx(8, 214, 'Main winding', 12) + ln(56, 204, 98, 150, C.ink, 1))
-    h += gp('start-winding', '0,22', pa('M112 98 C 98 98 98 142 112 142', 'none', '#0f766e', 5, ' id="swl"') + pa('M250 98 C 264 98 264 142 250 142', 'none', '#0f766e', 5, ' id="swr"') + rc(116, 92, 130, 3, '#14b8a6', '#0f766e') + rc(116, 145, 130, 3, '#14b8a6', '#0f766e') + tx(332, 214, 'Start winding', 12, C.ink, 'end') + ln(270, 205, 262, 146, C.ink, 1))
+    h += gp('main-winding', '0,-30', pa('M112 90 C 88 90 88 150 112 150', 'none', C.cuD, 10) + pa('M112 90 C 88 90 88 150 112 150', 'none', C.cu, 7) + pa('M250 90 C 274 90 274 150 250 150', 'none', C.cuD, 10) + pa('M250 90 C 274 90 274 150 250 150', 'none', C.cu, 7) + rc(116, 82, 130, 6, 'url(#gCu)', C.cuD, 0, ' id="mws"') + rc(116, 152, 130, 6, 'url(#gCu)', C.cuD) + tx(8, 226, 'Main winding', 12) + ln(56, 216, 98, 150, C.ink, 1))
+    h += gp('start-winding', '0,22', pa('M112 98 C 98 98 98 142 112 142', 'none', '#0f766e', 5, ' id="swl"') + pa('M250 98 C 264 98 264 142 250 142', 'none', '#0f766e', 5, ' id="swr"') + rc(116, 92, 130, 3, '#14b8a6', '#0f766e') + rc(116, 145, 130, 3, '#14b8a6', '#0f766e') + tx(332, 222, 'Start winding', 12, C.ink, 'end') + ln(268, 212, 262, 146, C.ink, 1))
     var rb = ''; for (var k = 0; k < 10; k++) rb += ln(116, 120 + 20 * Math.sin(k * 0.628), 246, 120 + 20 * Math.sin(k * 0.628 + 0.2), '#7b8794', 3, ' id="sr' + k + '" opacity=".6"')
     h += gp('rotor', '0,60', rc(30, 113, 270, 14, 'url(#gMet)', C.feD, 2) + rc(114, 97, 134, 46, 'url(#gMet)', C.feD) + rb + rc(110, 95, 8, 50, C.al, C.feD, 2) + rc(244, 95, 8, 50, C.al, C.feD, 2) + tx(181, 123, 'Rotor and shaft', 12, C.ink, 'middle', HALO))
     h += gp('thermal-protector', '0,-30', rc(170, 54, 40, 20, '#475569', C.dk, 3) + rc(176, 48, 28, 7, '#94a3b8', C.dk, 2) + ln(180, 74, 180, 82, C.dk, 2) + tx(190, 44, 'Thermal protector', 12, C.ink, 'middle'))
@@ -458,7 +458,7 @@
     h += gp('run-capacitor', '0,0', '<g id="rcap">' + rc(572, 46, 48, 70, '#cbd5e1', '#64748b', 18) + rc(584, 36, 8, 11, '#94a3b8', '#475569') + rc(600, 36, 8, 11, '#94a3b8', '#475569') + tx(596, 72, 'RUN', 12, C.ink, 'middle', ' font-weight="700"') + tx(596, 90, '25 µF', 12, C.ink, 'middle', ' id="rct"') + tx(596, 106, '370 V', 11, '#475569', 'middle') + '</g>' + tx(596, 134, 'Run cap', 12, C.ink, 'middle'))
     // scope
     h += '<g>' + rc(372, 164, 258, 64, '#fff', '#cbd5e1', 6) + '<path id="scm" d="" fill="none" stroke="#2563eb" stroke-width="2"/><path id="scs" d="" fill="none" stroke="#dc2626" stroke-width="2"/>' + tx(380, 178, 'Main', 12, '#2563eb', '', ' font-weight="700"') + tx(380, 224, 'Start', 12, '#dc2626', '', ' font-weight="700"') + tx(622, 178, '', 12, C.ink, 'end', ' id="scl"') + '</g>'
-    h += '<g>' + rc(10, 236, 620, 178, '#f8fafc', '#cbd5e1', 6) + '<g id="sch">' + spSchem(2) + '</g></g>'
+    h += '<g>' + rc(10, 248, 620, 166, '#f8fafc', '#cbd5e1', 6) + '<g id="sch">' + spSchem(2) + '</g></g>'
     return h + '</svg>'
   }
   function spPt(pts, s) { var acc = 0; for (var i = 0; i + 1 < pts.length; i++) { var a = pts[i], b = pts[i + 1], l = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]); if (s <= acc + l || i + 2 === pts.length) { var u = Math.max(0, Math.min(1, (s - acc) / (l || 1))); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u] } acc += l } return pts[0] }
@@ -808,7 +808,7 @@
   var SYP = [[90, 0, 1], [270, 0, -1], [210, 1, 1], [30, 1, -1], [330, 2, 1], [150, 2, -1]]
   function sySvg() {
     var cx = 557, cy = 112, h = '<svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg">' + DEFS
-    h += gp('shaft-bearings', '0,88', rc(18, 158, 350, 14, 'url(#gMet)', C.feD, 2) + rc(22, 155, 34, 4, C.dk, C.dk, 1) + rc(40, 148, 16, 32, '#e2e8f0', C.dk, 2) + rc(310, 148, 16, 32, '#e2e8f0', C.dk, 2) + ci(48, 152, 3, '#f8fafc', C.dk) + ci(318, 152, 3, '#f8fafc', C.dk) + tx(4, 70, 'Shaft and bearings', 12) + ln(30, 74, 30, 158, C.ink, 1))
+    h += gp('shaft-bearings', '0,88', rc(18, 158, 350, 14, 'url(#gMet)', C.feD, 2) + rc(22, 155, 34, 4, C.dk, C.dk, 1) + rc(40, 148, 16, 32, '#e2e8f0', C.dk, 2) + rc(310, 148, 16, 32, '#e2e8f0', C.dk, 2) + ci(48, 152, 3, '#f8fafc', C.dk) + ci(318, 152, 3, '#f8fafc', C.dk) + tx(4, 62, 'Shaft and bearings', 12) + ln(30, 66, 30, 158, C.ink, 1))
     h += rc(78, 84, 20, 162, C.fe, C.feD, 5) + rc(304, 84, 20, 162, C.fe, C.feD, 5) + rc(70, 148, 28, 34, C.feL, C.feD, 4) + rc(304, 148, 32, 34, C.feL, C.feD, 4) + tx(52, 78, 'End bells', 12) + tx(314, 78, 'End bell', 12)
     var lam = ''; for (var x = 128; x < 282; x += 7) lam += ln(x, 105, x, 129, C.feD, .6) + ln(x, 201, x, 225, C.feD, .6)
     h += gp('stator-core', '', rc(124, 105, 162, 24, 'url(#gMet)', C.feD) + rc(124, 201, 162, 24, 'url(#gMet)', C.feD) + lam + tx(205, 118, 'Stator core', 12, C.ink, 'middle', HALO))
