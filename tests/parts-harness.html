@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>harness</title>
+<style>:root{--ink:#14202C;--blue:#1B5FC0;--blue-dark:#12408A;--blue-light:#E4EDFB;--muted:#56636f}body{font:15px system-ui,sans-serif;margin:16px;background:#f4f6f8}</style>
+<link rel="stylesheet" href="../parts.css"><div id="r"></div>
+<script src="../parts-core.js"></script>
+<script>
+const q=new URLSearchParams(location.search);(q.get('m')||'').split(',').filter(Boolean).forEach(m=>document.write('<script src="../'+m+'"><\/script>'))
+</script>
+<script>PARTS.mount(document.getElementById('r'))</script>

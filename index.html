@@ -406,6 +406,7 @@
         <button class="dd-item" onclick="showPage('ladder')">Ladder Logic</button>
         <button class="dd-item" onclick="showPage('svc')">Service &amp; Panel Builder</button>
         <button class="dd-item" onclick="showPage('n220')">NEC 220 Load Calculation Lab</button>
+        <button class="dd-item" onclick="showPage('parts')">Component Explorer</button>
         <button class="dd-item" onclick="showPage('plchw')">Run ladder on a real PLC</button>
       </div>
     </div>
@@ -1093,6 +1094,12 @@
   <div class="lab-wrap">
     <div class="lab-top"><h1>NEC 220 load calculation lab</h1><p>Work out a service the way the code book does, step by step, with the NEC section beside every line. Houses, offices, stores, schools, hospitals, hotels, warehouses and multi-family buildings. Free, no sign-up.</p></div>
     <div id="n220-root" class="lab-root" style="padding:0 16px 24px"></div>
+  </div>
+</div>
+<div id="page-parts" class="page">
+  <div class="lab-wrap">
+    <div class="lab-top"><h1>Electrical component explorer</h1><p>Take components apart and see how they work: resistors, capacitors, inductors, transformers, motors, transistors, relays and breakers. Click the parts, pull them apart, run the formulas with sliders, and follow a guided walkthrough you can read or listen to. Free, no sign-up.</p></div>
+    <div id="parts-root" class="lab-root" style="padding:0 16px 24px"></div>
   </div>
 </div>
 <div id="page-ladder" class="page">
@@ -3051,6 +3058,7 @@ const LabLoad = (() => {
     lab() { css('lab.css?v=4'); return seq(['lab-pdf.js?v=1', 'sim-core.js?v=1', 'lab-sym.js?v=1', 'lab.js?v=4', 'lab-examples.js?v=2', 'lab-export.js?v=2', 'lab-assist.js?v=1', 'lab-assist-ui.js?v=1']) },
     svc() { css('lab.css?v=4'); css('svc.css?v=4'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=3', 'svc.js?v=5']) },
     n220() { css('lab.css?v=4'); css('nec220.css?v=4'); return seq(['lab-pdf.js?v=1', 'nec220-core.js?v=1', 'nec220-occ-core.js?v=1', 'nec220.js?v=3']) },
+    parts() { css('lab.css?v=4'); css('parts.css?v=1'); return seq(['lab-pdf.js?v=1', 'parts-core.js?v=1', 'parts-passives.js?v=1', 'parts-transformers.js?v=1', 'parts-motors.js?v=1', 'parts-semis.js?v=1', 'parts-switching.js?v=1']) },
     course() { return seq(['course.js?v=2']) },
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
@@ -3080,11 +3088,13 @@ function showPage(id) {
   if (id === 'proc') LabLoad.proc().then(() => { Proc.mount(document.getElementById('proc-root')) }).catch(() => { const r = document.getElementById('proc-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the page. Check your connection and reload.</div>' })
   if (id === 'course') LabLoad.course().then(() => { const r = document.getElementById('course-root'); if (window._courseSlug) Course.mount(r, window._courseSlug); else Course.verify(r, new URLSearchParams(location.search).get('verify') || '') }).catch(() => { const r = document.getElementById('course-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the course player. Check your connection and reload.</div>' })
   if (id === 'svc') LabLoad.svc().then(() => { Svc.mount(document.getElementById('svc-root')); LabLink.apply('svc'); Share.open('svc') }).catch(() => { const r = document.getElementById('svc-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the builder. Check your connection and reload.</div>' })
+  if (id === 'parts') LabLoad.parts().then(() => { PARTS.mount(document.getElementById('parts-root')) }).catch(() => { const r = document.getElementById('parts-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the explorer. Check your connection and reload.</div>' })
   if (id === 'n220') LabLoad.n220().then(() => { N220.mount(document.getElementById('n220-root')); LabLink.apply('n220') }).catch(() => { const r = document.getElementById('n220-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the calculator. Check your connection and reload.</div>' })
   if (id === 'ladder') LabLoad.ladder().then(() => { Ladder.mount(document.getElementById('ladder-root')); LabLink.apply('ladder'); Share.open('ladder') }).catch(() => { const r = document.getElementById('ladder-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the editor. Check your connection and reload.</div>' })
 }
 
 const WHATS_NEW = [
+  ['Dec 6, 2026', 'Electrical component explorer', 'A new free lab that takes resistors, capacitors, inductors, transformers, motors, transistors, relays and breakers apart: labeled exploded illustrations, live formulas, guided walkthroughs you can read or listen to, field tips and quizzes.'],
   ['Nov 18, 2026', 'Test-taking process', 'A free step-by-step method for exam day: learn the major articles, drill the keyword index, then take a mock test in three passes while tracking what you are certain of.'],
   ['Nov 18, 2026', 'Timed interactive CE courses', 'Ten courses on a new timed player with lesson timers, module quizzes, knowledge checks and verifiable certificates. Credit depends on state approval.'],
   ['Nov 13, 2026', 'Service Builder challenges, generator and transfer switch', 'Six guided challenges with a live checklist, plus a Generator + ATS node that checks generator size and its 115% conductor rule. Circuit Lab has a forward/reverse motor starter with interlock.'],
@@ -3108,7 +3118,7 @@ function renderWhatsNew() {
 const UTM_LAND = (() => { try { const p = new URLSearchParams(location.search), o = {}; ['source', 'medium', 'campaign', 'content'].forEach(k => { const v = p.get('utm_' + k); if (v) o[k] = v.slice(0, 60) }); return Object.keys(o).length ? o : null } catch (e) { return null } })()
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const ROUTES = (() => {
-  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', shop: 'apparel', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
+  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', shop: 'apparel', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
   Object.keys(ST_CFG).forEach(id => { r[id] = slugify(ST_CFG[id].name) })
   return r
 })()
@@ -3129,6 +3139,7 @@ function routeMeta(id) {
   else if (id === 'pricing') { t = 'Pricing | VoltCE' }
   else if (id === 'lab') { t = 'Circuit Lab: free electrical circuit simulator | VoltCE'; d = 'Build circuits with motors, transformers, relays, breakers and fuses. Wire them right and they work; wire them wrong and they trip, burn or blow up. Free.' }
   else if (id === 'svc') { t = 'Service and panel builder: sizing, voltage drop, fault current | VoltCE'; d = 'Free electrical service and panel builder. Design a one-line from utility to panels and transformers, size breakers and wire, and see voltage drop and fault current explained.' }
+  else if (id === 'parts') { t = 'Electrical component explorer: transformers, motors, resistors, capacitors and more | VoltCE'; d = 'Free interactive lab that takes electrical components apart: labeled exploded illustrations, live formulas, guided walkthroughs and field tips.' }
   else if (id === 'n220') { t = 'NEC 220 load calculation lab | VoltCE'; d = 'Free NEC 220 load calculation lab for houses, offices, stores, schools, hospitals, hotels, warehouses and multi-family buildings, with the code section beside every step.' }
   else if (id === 'plchw') { t = 'Run ladder logic on a real PLC with OpenPLC | VoltCE'; d = 'Export your ladder program as an OpenPLC project and run it on a Raspberry Pi: install, upload, wire the inputs and outputs, and common problems.' }
   else if (id === 'shop') { t = 'VoltCE apparel: electrician shirts and gear | VoltCE'; d = 'Original electrician apparel designs: funny electrical shirts, VoltCE designs and formula designs like Ohm\'s law.' }
