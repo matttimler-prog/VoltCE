@@ -624,8 +624,8 @@
     if (kind === 'T') h += '<circle cx="' + cx + '" cy="' + (cy + 36) + '" r="4.5" fill="#111827"/><path d="M' + cx + ' ' + (cy + 36) + 'V' + (cy + 52) + '" stroke="#16a34a" stroke-width="2.6"/>' + T(cx, cy + 66, 'X0', { a: 'middle', b: 1, c: '#15803d' }) + T(cx, cy - 80, 'high leg (orange)', { a: 'middle', s: 12, c: '#c2410c' })
     return h + st + T(cx, cy - 66, lab[0], { a: 'middle', b: 1 }) + T(L[0] - 14, L[1] + 26, lab[1], { a: 'end', b: 1 }) + T(R[0] + 14, R[1] + 26, lab[2], { a: 'start', b: 1 })
   }
-  function connP(c) { return shape(PRI_SHAPE[c], 395, 132, ['H1', 'H2', 'H3', '']) }
-  function connS(c) { return shape(SEC_SHAPE[c], 540, 132, ['X1', 'X2', 'X3', SEC_SHAPE[c] === 'Y' ? 'X0' : '']) }
+  function connP(c) { return shape(PRI_SHAPE[c], 385, 132, ['H1', 'H2', 'H3', '']) }
+  function connS(c) { return shape(SEC_SHAPE[c], 545, 132, ['X1', 'X2', 'X3', SEC_SHAPE[c] === 'Y' ? 'X0' : '']) }
   function phasors(cx, cy, ang, shift, ghost) {
     var h = '', i; for (i = 0; i < 3; i++) { var p = ang - i * 2 * Math.PI / 3 - shift * Math.PI / 180, x = cx + 33 * Math.cos(p), y = cy - 33 * Math.sin(p); h += '<path d="M' + cx + ' ' + cy + 'L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" stroke="' + PHC[i] + '" stroke-width="3"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="' + PHC[i] + '"/>' + T((cx + 44 * Math.cos(p)).toFixed(1), (cy - 44 * Math.sin(p) + 4).toFixed(1), 'ABC'.charAt(i), { a: 'middle', b: 1, c: PHC[i] }) }
     if (ghost) { var g = ang; h = '<path d="M' + cx + ' ' + cy + 'L' + (cx + 33 * Math.cos(g)).toFixed(1) + ' ' + (cy - 33 * Math.sin(g)).toFixed(1) + '" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3"/>' + h }
@@ -639,10 +639,10 @@
     '<g data-p="yoke-bot" data-ex="0,30">' + ironRect(65, 270, 230, 30, false) + T(180, 294, 'Yoke', { a: 'middle', b: 1, c: '#fff', h: IROND }) + '<g id="fxB"></g></g>' +
     '<g data-p="primary" data-ex="0,-12">' + [80, 180, 280].map(function (x, i) { return coilBody(x - 30, 98, 60, 78, 8) + '<rect x="' + (x - 24) + '" y="125" width="48" height="24" rx="5" fill="#5a3314" opacity=".8"/>' + T(x, 142, 'H' + (i + 1) + ' ' + 'ABC'.charAt(i), { a: 'middle', c: '#fff', b: 1 }) }).join('') + '</g>' +
     '<g data-p="secondary" data-ex="0,12">' + [80, 180, 280].map(function (x, i) { return coilBody(x - 30, 182, 60, 78, 5) + '<rect x="' + (x - 24) + '" y="209" width="48" height="24" rx="5" fill="#5a3314" opacity=".8"/>' + T(x, 226, 'X' + (i + 1) + ' ' + 'abc'.charAt(i), { a: 'middle', c: '#fff', b: 1 }) }).join('') + '</g>' +
-    '<g data-p="conn" data-ex="10,0">' + T(395, 28, 'Primary: delta', { a: 'middle', b: 1, id: 'lbPri' }) + T(540, 28, 'Secondary: wye', { a: 'middle', b: 1, id: 'lbSec' }) + '<g id="connP">' + connP(0) + '</g><g id="connS">' + connS(0) + '</g>' +
-    T(395, 218, 'Line ' + nz(D5.vpw * (D5.pw ? SQ3 : 1), 0) + ' V', { a: 'middle', s: 12, id: 'lbP1' }) + T(395, 233, 'Winding 480 V', { a: 'middle', s: 12, id: 'lbP2' }) + T(540, 218, 'Line ' + nz(D5.vl2, 0) + ' V', { a: 'middle', s: 12, id: 'lbS1' }) + T(540, 233, 'Winding ' + nz(D5.vsw, 0) + ' V', { a: 'middle', s: 12, id: 'lbS2' }) + '</g>' +
-    '<g data-p="phasors">' + T(395, 252, 'Primary phasors', { a: 'middle', b: 1, s: 12 }) + T(540, 252, 'Secondary phasors', { a: 'middle', b: 1, s: 12 }) +
-    '<circle cx="395" cy="294" r="33" fill="#fff" stroke="#cbd5e1"/><circle cx="540" cy="294" r="33" fill="#fff" stroke="#cbd5e1"/><g id="phP">' + phasors(395, 294, 1.2, 0) + '</g><g id="phS">' + phasors(540, 294, 1.2, 30, 1) + '</g>' + T(467, 291, 'lag', { a: 'middle', s: 12, c: '#475569' }) + T(467, 306, '30°', { a: 'middle', s: 12, b: 1, c: '#475569', id: 'lbShift' }) + '</g>' +
+    '<g data-p="conn" data-ex="10,0">' + T(385, 28, 'Primary: delta', { a: 'middle', b: 1, id: 'lbPri' }) + T(545, 28, 'Secondary: wye', { a: 'middle', b: 1, id: 'lbSec' }) + '<g id="connP">' + connP(0) + '</g><g id="connS">' + connS(0) + '</g>' +
+    T(385, 218, 'Line ' + nz(D5.vpw * (D5.pw ? SQ3 : 1), 0) + ' V', { a: 'middle', s: 12, id: 'lbP1' }) + T(385, 233, 'Winding 480 V', { a: 'middle', s: 12, id: 'lbP2' }) + T(545, 218, 'Line ' + nz(D5.vl2, 0) + ' V', { a: 'middle', s: 12, id: 'lbS1' }) + T(545, 233, 'Winding ' + nz(D5.vsw, 0) + ' V', { a: 'middle', s: 12, id: 'lbS2' }) + '</g>' +
+    '<g data-p="phasors">' + T(385, 252, 'Primary phasors', { a: 'middle', b: 1, s: 12 }) + T(545, 252, 'Secondary phasors', { a: 'middle', b: 1, s: 12 }) +
+    '<circle cx="385" cy="294" r="33" fill="#fff" stroke="#cbd5e1"/><circle cx="545" cy="294" r="33" fill="#fff" stroke="#cbd5e1"/><g id="phP">' + phasors(385, 294, 1.2, 0) + '</g><g id="phS">' + phasors(545, 294, 1.2, 30, 1) + '</g>' + T(465, 291, 'lag', { a: 'middle', s: 12, c: '#475569' }) + T(465, 306, '30°', { a: 'middle', s: 12, b: 1, c: '#475569', id: 'lbShift' }) + '</g>' +
     '<g><rect x="12" y="338" width="310" height="56" rx="6" fill="#fff" stroke="#cbd5e1"/><path d="M12 366H322" stroke="#e2e8f0"/><path id="i3a" d="' + wave(18, 316, 366, 20, 2, 0, Math.sin) + '" stroke="' + PHC[0] + '" stroke-width="2" fill="none"/><path id="i3b" d="' + wave(18, 316, 366, 20, 2, 2.0944, Math.sin) + '" stroke="' + PHC[1] + '" stroke-width="2" fill="none"/><path id="i3c" d="' + wave(18, 316, 366, 20, 2, -2.0944, Math.sin) + '" stroke="' + PHC[2] + '" stroke-width="2" fill="none"/>' + T(18, 333, 'Three phase currents, 120° apart', { s: 12, b: 1 }) + '</g>' +
     T(340, 362, 'Line voltage = √3 × phase voltage (wye)', { s: 12 }) + T(340, 377, 'Line current = √3 × phase current (delta)', { s: 12 }) + T(340, 392, 'kVA = √3 × V(line) × I(line) ÷ 1000', { s: 12, b: 1 }) +
     '</svg>'
@@ -650,7 +650,7 @@
   function drawTf5(svg, v, res, t) {
     var m = M5(v), c = v.conn, th = t * 1.7
     if (svg.__c !== c) { svg.__c = c; HTML(svg, 'connP', connP(c)); HTML(svg, 'connS', connS(c)); TX(svg, 'lbPri', 'Primary: ' + (PRI_SHAPE[c] === 'Y' ? 'wye' : PRI_SHAPE[c] === 'V' ? 'open delta' : 'delta')); TX(svg, 'lbSec', 'Secondary: ' + (SEC_SHAPE[c] === 'Y' ? 'wye' : SEC_SHAPE[c] === 'V' ? 'open delta' : SEC_SHAPE[c] === 'T' ? 'delta, center-tapped' : 'delta')) }
-    HTML(svg, 'phP', phasors(395, 294, th, 0)); HTML(svg, 'phS', phasors(540, 294, th, m.shift, 1)); TX(svg, 'lbShift', m.shift + '°')
+    HTML(svg, 'phP', phasors(385, 294, th, 0)); HTML(svg, 'phS', phasors(545, 294, th, m.shift, 1)); TX(svg, 'lbShift', m.shift + '°')
     TX(svg, 'lbP1', 'Line ' + nz(v.vll, 0) + ' V'); TX(svg, 'lbP2', 'Winding ' + nz(m.vpw, 0) + ' V'); TX(svg, 'lbS1', 'Line ' + nz(m.vl2, 0) + ' V'); TX(svg, 'lbS2', 'Winding ' + nz(m.vsw, 0) + ' V')
     A(svg, 'i3a', 'd', wave(18, 316, 366, 20, 2, -th, Math.sin)); A(svg, 'i3b', 'd', wave(18, 316, 366, 20, 2, -th - 2.0944, Math.sin)); A(svg, 'i3c', 'd', wave(18, 316, 366, 20, 2, -th + 2.0944, Math.sin))
     var pA = Math.sin(th), pB = Math.sin(th - 2.0944), pC = Math.sin(th + 2.0944), k, hT = '', hB = ''
