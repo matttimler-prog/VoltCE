@@ -767,4 +767,155 @@
       { t: 'NFPA 70 (NEC) 2023: 110.15 high-leg marking; 250.30 separately derived systems; Article 450 transformers' }
     ]
   })
+
+  /* ===================== 6. Instrument transformers: current transformer (CT) and potential transformer (PT) ===================== */
+  function M6(v) {
+    var ratio = v.ctr / 5, sec = v.sec, isec = sec === 2 ? 0 : v.ip / ratio, bur = sec === 1 ? 0.01 : v.burden
+    var vs = isec * bur, va = isec * isec * bur
+    var ptv = v.ptr * 120 * v.vpt / 100, pts = ptv / v.ptr
+    var flux = sec === 2 ? (v.ip > 0 ? 3 + v.ip / v.ctr * 6 : 0) : clamp(vs / 100, 0, 1.2) * .6 + .02
+    return { ratio: ratio, isec: isec, vs: vs, va: va, bur: bur, ptv: ptv, pts: pts, flux: flux, red: isec * ratio, c100: 100 * v.burden }
+  }
+  function ticks6(r0, r1) { var d = '', a; for (a = 120; a <= 420.01; a += 6) { var q = a * Math.PI / 180, c = Math.cos(q), s = Math.sin(q); d += 'M' + (150 + r0 * c).toFixed(1) + ' ' + (150 + r0 * s).toFixed(1) + 'L' + (150 + r1 * c).toFixed(1) + ' ' + (150 + r1 * s).toFixed(1) } return d }
+  function ringAt(cx, cy, r, a0, a1) { var q0 = a0 * Math.PI / 180, q1 = a1 * Math.PI / 180; return 'M' + (cx + r * Math.cos(q0)).toFixed(1) + ' ' + (cy + r * Math.sin(q0)).toFixed(1) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(q1)).toFixed(1) + ' ' + (cy + r * Math.sin(q1)).toFixed(1) }
+  var D6 = M6({ ctr: 400, ip: 300, burden: 0.2, sec: 0, ptr: 4, vpt: 100 })
+  var tf6svg = '<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">' +
+    T(150, 28, 'Current transformer (CT), end view', { a: 'middle', b: 1, s: 13 }) +
+    '<g data-p="ct-core"><circle cx="150" cy="150" r="70" fill="none" stroke="' + IRON + '" stroke-width="44"/><circle cx="150" cy="150" r="92" fill="none" stroke="' + IROND + '" stroke-width="1.6"/><circle cx="150" cy="150" r="48" fill="#f1f5f9" stroke="' + IROND + '" stroke-width="1.6"/><circle cx="150" cy="150" r="58" fill="none" stroke="#6b7785" opacity=".5"/><circle cx="150" cy="150" r="70" fill="none" stroke="#6b7785" opacity=".5"/><circle cx="150" cy="150" r="82" fill="none" stroke="#6b7785" opacity=".5"/><circle id="hotCT" cx="150" cy="150" r="70" fill="none" stroke="#ef4444" stroke-width="44" opacity="0"/>' + T(12, 62, 'Iron ring', { b: 1, s: 12 }) + '<path d="M44 66L84 92" stroke="#475569" stroke-width="1.5"/><g id="fxCT"></g></g>' +
+    '<g data-p="ct-wind" data-ex="-50,36"><path d="' + ticks6(47, 93) + '" stroke="' + CUD + '" stroke-width="5.4" stroke-linecap="round" fill="none"/><path d="' + ticks6(48, 92) + '" stroke="' + CU + '" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M118 238L120 290M182 238L180 290" stroke="' + CU + '" stroke-width="4" fill="none"/>' + T(12, 244, 'Secondary', { b: 1, s: 12 }) + T(12, 258, 'winding', { b: 1, s: 12 }) + '<path d="M56 240L96 224" stroke="#475569" stroke-width="1.5"/></g>' +
+    '<g data-p="cable" data-ex="0,-105"><circle cx="150" cy="150" r="30" fill="#1f2937" stroke="#0f172a" stroke-width="2"/><circle cx="150" cy="150" r="20" fill="' + CU + '" stroke="' + CUD + '" stroke-width="2"/><g id="curSym"><circle cx="150" cy="150" r="3.5" fill="#fff"/></g>' + T(150, 117, 'Primary', { a: 'middle', b: 1, s: 12, c: '#fff', h: '#334155' }) + T(150, 194, '1 turn', { a: 'middle', b: 1, s: 12, c: '#fff', h: '#334155' }) + '</g>' +
+    '<g data-p="short" data-ex="0,12"><path id="sbar" d="M120 284H180" stroke="' + RD + '" stroke-width="5" stroke-linecap="round" opacity="0"/>' + pad(98, 290, 44, 24, 'S1', 1) + pad(158, 290, 44, 24, 'S2') + T(150, 334, 'Shorting block', { a: 'middle', s: 12, b: 1 }) +
+    '<g id="spark" opacity="0"><path d="M142 296L148 288L152 298L158 290" stroke="#f59e0b" stroke-width="2.4" fill="none"/><path d="M132 300L140 294L146 304L150 296L158 306L166 296" stroke="#ef4444" stroke-width="2" fill="none"/></g></g>' +
+    '<g data-p="burden" data-ex="0,20"><path d="M120 314V358H265V340M180 314V330H240" stroke="#111827" stroke-width="2.4" fill="none"/><rect x="240" y="300" width="90" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="2"/>' + T(285, 318, 'Meter', { a: 'middle', s: 12 }) + T(285, 334, '3.75 A', { a: 'middle', b: 1, s: 14, id: 'lbMeter' }) + T(285, 292, 'Burden 0.2 Ω', { a: 'middle', s: 12, id: 'lbBur' }) + '<g id="dSec"></g></g>' +
+    T(150, 380, 'Never open this circuit while the primary carries current', { a: 'middle', b: 1, s: 12, c: RD, id: 'lbWarn' }) +
+    T(500, 36, 'Potential transformer (PT)', { a: 'middle', b: 1, s: 13 }) +
+    '<g data-p="pt-core">' + ironRect(440, 75, 26, 140, true) + ironRect(534, 75, 26, 140, true) + ironRect(440, 75, 120, 26, false) + ironRect(440, 189, 120, 26, false) + T(500, 94, 'Core', { a: 'middle', b: 1, c: '#fff', s: 12, h: IROND }) + '<g id="fxPT"></g></g>' +
+    '<g data-p="pt-pri" data-ex="-26,0"><path d="M428 112H394M428 178H394" stroke="' + CU + '" stroke-width="4" fill="none"/>' + coilBody(428, 103, 50, 84, 9) + '<rect x="394" y="105" width="24" height="14" rx="2" fill="#fef3c7" stroke="#92400e" stroke-width="1.6"/><rect x="394" y="171" width="24" height="14" rx="2" fill="#fef3c7" stroke="#92400e" stroke-width="1.6"/>' + T(404, 100, 'fuse', { a: 'middle', s: 12 }) + T(380, 116, 'L1', { a: 'end', b: 1 }) + T(380, 182, 'L2', { a: 'end', b: 1 }) + '<rect x="432" y="130" width="42" height="30" rx="5" fill="#5a3314" opacity=".78"/>' + T(453, 145, 'Np', { a: 'middle', b: 1, c: '#fff' }) + T(453, 158, 'many', { a: 'middle', c: '#fff', s: 12 }) + '<g id="dPT"></g></g>' +
+    '<g data-p="pt-sec" data-ex="14,0"><path d="M572 112H608V178M572 178H580V246H608V222" stroke="#111827" stroke-width="2.4" fill="none"/>' + coilBody(522, 103, 50, 84, 3) + '<rect x="526" y="130" width="42" height="30" rx="5" fill="#5a3314" opacity=".78"/>' + T(547, 145, 'Ns', { a: 'middle', b: 1, c: '#fff' }) + T(547, 158, 'few', { a: 'middle', c: '#fff', s: 12 }) + '</g>' +
+    '<g data-p="pt-meter" data-ex="8,0"><circle cx="608" cy="200" r="22" fill="#f8fafc" stroke="#334155" stroke-width="2.4"/>' + T(608, 207, 'V', { a: 'middle', b: 1, s: 20 }) + T(572, 268, '120 V', { a: 'middle', b: 1, s: 14, id: 'lbPTv', c: RD }) + T(572, 284, 'ratio 4 : 1', { a: 'middle', s: 12, id: 'lbPTr' }) + '</g>' +
+    '<g data-p="clamp" data-ex="0,-10"><path id="jaw" d="' + ringAt(410, 322, 24, -40, 250) + '" stroke="' + IRON + '" stroke-width="9" fill="none" stroke-linecap="butt"/><path d="' + ringAt(410, 322, 28.5, -40, 250) + '" stroke="' + IROND + '" stroke-width="1.5" fill="none"/><path d="' + ringAt(410, 322, 19.5, -40, 250) + '" stroke="' + IROND + '" stroke-width="1.5" fill="none"/><circle cx="410" cy="322" r="7" fill="' + CU + '" stroke="' + CUD + '"/><rect x="380" y="347" width="60" height="42" rx="7" fill="#334155" stroke="#0f172a"/><rect x="388" y="354" width="44" height="14" rx="2" fill="#bbf7d0"/>' + T(410, 365, '37.5', { a: 'middle', b: 1, s: 12, id: 'lbClamp' }) + T(450, 322, 'Clamp meter = split-core CT.', { b: 1, s: 12 }) + T(450, 338, 'The wire is the one-turn primary;', { s: 12 }) + T(450, 354, 'the jaw winding feeds the meter.', { s: 12 }) + T(450, 370, 'It cannot read DC (no change, no flux).', { s: 12 }) + '</g></svg>'
+
+  function drawTf6(svg, v, res, t) {
+    var m = M6(v), s = Math.sin(t * 3.4), sec = v.sec, open = sec === 2
+    HTML(svg, 'curSym', s >= 0 ? '<circle cx="150" cy="150" r="3.6" fill="#fff"/>' : '<path d="M144 144L156 156M156 144L144 156" stroke="#fff" stroke-width="2.6"/>')
+    var fx = '', k, fr = clamp(m.flux, 0, 3.2)
+    for (k = 0; k < 14; k++) { var ang = k / 14 * 2 * Math.PI + .5 * s * Math.min(1, .3 + fr * .2), x = 150 + 70 * Math.cos(ang), y = 150 + 70 * Math.sin(ang); fx += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (1.4 + 1.6 * fr).toFixed(1) + '" fill="' + (open ? '#f97316' : '#60a5fa') + '" stroke="#1e3a8a" stroke-width=".6" opacity="' + clamp(.3 + .7 * Math.abs(s), .2, 1).toFixed(2) + '"/>' }
+    HTML(svg, 'fxCT', fx)
+    A(svg, 'hotCT', 'opacity', open && v.ip > 0 ? clamp(.25 + .3 * Math.abs(s), 0, .6).toFixed(2) : '0')
+    A(svg, 'sbar', 'opacity', sec === 1 ? 1 : 0); A(svg, 'spark', 'opacity', open && v.ip > 0 ? (Math.random() > .35 ? 1 : .2) : 0)
+    var loop = [[182, 238], [180, 290], [180, 330], [240, 330], [265, 330], [265, 358], [120, 358], [120, 290], [118, 238]], n = clamp(Math.round(m.isec / 5 * 6), m.isec > 0.05 ? 1 : 0, 9)
+    HTML(svg, 'dSec', n && !open ? dots(sec === 1 ? [[182, 238], [180, 290], [120, 290], [118, 238]] : loop, n, .05 * s, 3, '#fde047') : '')
+    TX(svg, 'lbMeter', open ? '0 A' : sec === 1 ? 'bypassed' : nz(m.isec, 2) + ' A'); TX(svg, 'lbBur', 'Burden ' + nz(v.burden, 2) + ' Ω')
+    TX(svg, 'lbWarn', open ? 'OPEN: thousands of volts, core overheats' : sec === 1 ? 'Shorted: safe to change the meter' : 'Never open this circuit while the primary carries current')
+    TX(svg, 'lbPTv', nz(m.pts, 1) + ' V'); TX(svg, 'lbPTr', 'ratio ' + nz(v.ptr, 2) + ' : 1'); TX(svg, 'lbClamp', nz(m.isec * m.ratio / 10, 1))
+    var fp = '', pts = [[453, 92], [547, 92], [547, 198], [453, 198], [453, 92]]
+    for (k = 0; k < 10; k++) { var pp = pt(pts, k / 10 + .03 * s * clamp(v.vpt / 100, 0, 1.2)); fp += '<circle cx="' + pp[0].toFixed(1) + '" cy="' + pp[1].toFixed(1) + '" r="2.8" fill="#60a5fa" stroke="#1e3a8a" stroke-width=".7" opacity="' + clamp(.3 + .7 * Math.abs(s), .2, 1).toFixed(2) + '"/>' }
+    HTML(svg, 'fxPT', fp)
+    ;[].forEach.call(svg.querySelectorAll('.hotc'), function (e) { e.setAttribute('opacity', '0') })
+  }
+
+  PARTS.add({
+    id: 'instrument-transformers', group: G, name: 'Instrument transformers (CT and PT)',
+    tag: 'A current transformer scales big currents down to a safe 5 amps for meters and relays; a potential transformer scales high voltage down to 120 volts. A CT secondary must never be left open.',
+    keywords: 'current transformer CT potential transformer PT VT burden ratio 400:5 shorting block metering relay clamp meter split core open circuit secondary accuracy class C100 B-0.5',
+    svg: tf6svg,
+    parts: [
+      { id: 'cable', name: 'Primary conductor (one turn)', what: 'The cable or bus bar that carries the line current. It passes once through the middle of the CT window, so it is the primary winding with a single turn.', does: 'Its current creates the magnetic field that drives the CT. Passing the conductor through the window more than once multiplies the effect: two passes halve the ratio, three passes divide it by three.', look: 'The CT does not break the circuit. It is clamped or slipped over a conductor, and the primary is insulated from the secondary.', calc: 'Effective ratio = (CT ratio) ÷ (turns through the window)' },
+      { id: 'ct-core', name: 'CT core (ring)', what: 'A ring of laminated steel or tape-wound silicon steel around the conductor. Its flux is the key to the next part.', does: 'In normal use the secondary winding almost cancels the primary current’s magnetizing effect, leaving only a tiny flux that drives the burden. Open the secondary and nothing cancels the primary, so the core goes into deep saturation.', look: 'Cores for protection are bigger so they do not saturate at fault currents. Metering cores are smaller and accurate at normal current.', calc: 'Primary amp-turns ≈ secondary amp-turns' },
+      { id: 'ct-wind', name: 'Secondary winding', what: 'Many turns of fine wire wrapped around the core. A 400:5 CT has about 80 turns for each primary turn.', does: 'Makes a current proportional to the primary current, 5 amps at full rated primary current, flowing through the burden. The secondary voltage is whatever it takes to push that current through the burden.', look: 'S1 and S2 are the secondary terminals. P1 faces the source on the primary side (polarity matters for power and directional relays).', calc: 'Is = Ip × 5 ÷ ratio' },
+      { id: 'short', name: 'Shorting terminal block', what: 'A terminal block (or test switch) that can short the secondary leads together at the CT before the meter is disconnected.', does: 'A shorted CT secondary is safe: it just carries the secondary current with almost no voltage. This is how a meter is changed out on an energized circuit.', look: 'Gray or red-handled blocks in switchgear marked with a shorting bar. The shorting bar must be closed before you open the meter links.', calc: 'Short first, then open the meter leads' },
+      { id: 'burden', name: 'Burden (meter, relay and wiring)', what: 'Everything connected to the CT secondary: the meter or relay coil plus the lead wires, in ohms or volt-amps.', does: 'The CT’s accuracy and saturation limit depend on burden. Burden voltage = Is × burden. A burden above what the CT is rated for makes the CT saturate and read low.', look: 'A long run of thin wire adds burden. Using 1 A secondary CTs reduces the wire’s burden by 25 to 1 for the same length.', calc: 'VA = Is² × burden (Ω)' },
+      { id: 'pt-core', name: 'PT core', what: 'A small laminated core, like any single-phase transformer.', does: 'Provides the flux path. Because a PT is a constant-voltage device, its flux is set by the line voltage and stays near constant.', look: 'PTs are voltage transformers (VTs) in IEC language. The cases are often cast resin or oil-filled for high voltage.' },
+      { id: 'pt-pri', name: 'PT primary winding and fuses', what: 'The high-voltage winding connected across two lines or from line to neutral, with small current-limiting fuses.', does: 'Takes a tiny current (milliamps) from the system. The fuses protect the system if the PT fails; they are not for the PT’s own load.', look: 'In switchgear the PTs are on drawout trays with their own fuses. De-energize and ground the primary before changing a fuse.' },
+      { id: 'pt-sec', name: 'PT secondary winding', what: 'The 120 V (or 115 V) low-voltage winding.', does: 'Produces a scaled copy of the system voltage for meters, relays and controls. A PT secondary is never shorted. A shorted PT draws a very large current and overheats.', look: 'A PT is the opposite of a CT: short-circuit a PT secondary at your peril; leave it connected to a high-impedance meter.', calc: 'Vs = Vp ÷ ratio' },
+      { id: 'pt-meter', name: 'Voltmeter or relay input', what: 'The device on the secondary of the PT.', does: 'A high-impedance load that draws very little current. The reading is scaled up by the PT ratio for the displayed system voltage.', look: 'Typical PT ratios: 4:1 (480 to 120 V), 20:1 (2400 to 120 V), 35:1 (4160 to 120 V), 60:1 (7200 to 120 V), 120:1 (14.4 kV to 120 V).', calc: 'Vsystem = Vmeter × PT ratio' },
+      { id: 'clamp', name: 'Clamp meter (split-core CT)', what: 'A clamp-on ammeter has a jaw that opens so it can be placed around a wire. The jaw is a CT core and the jaw winding feeds the meter.', does: 'The wire you clamp is the one-turn primary. The meter converts the secondary current to a number and scales it back to the primary reading. It only works on AC for this type.', look: 'Clamp one conductor at a time. Clamping a whole cable, with the hot and neutral together, reads about zero because their fields cancel. Hall-effect clamps read DC too.', calc: 'Reading = Isecondary × turns ratio' }
+    ],
+    controls: [
+      { id: 'ctr', label: 'CT ratio (primary : 5 A)', type: 'select', val: 400, opts: [[50, '50:5'], [100, '100:5'], [150, '150:5'], [200, '200:5'], [300, '300:5'], [400, '400:5'], [600, '600:5'], [800, '800:5'], [1000, '1000:5'], [1200, '1200:5'], [2000, '2000:5']] },
+      { id: 'ip', label: 'Primary current', min: 0, max: 1200, step: 10, val: 300, unit: 'A' },
+      { id: 'burden', label: 'Burden connected to the CT', min: 0.05, max: 3, step: 0.05, val: 0.2, unit: 'Ω' },
+      { id: 'sec', label: 'CT secondary condition', type: 'select', val: 0, opts: [[0, 'Connected to the meter (normal)'], [1, 'Shorted at the block'], [2, 'OPEN (dangerous)']] },
+      { id: 'ptr', label: 'PT ratio', type: 'select', val: 4, opts: [[4, '4:1 (480 to 120 V)'], [20, '20:1 (2400 to 120 V)'], [34.67, '34.67:1 (4160 to 120 V)'], [60, '60:1 (7200 to 120 V)'], [120, '120:1 (14 400 to 120 V)']] },
+      { id: 'vpt', label: 'System voltage (percent of rated)', min: 0, max: 120, step: 1, val: 100, unit: '%' }
+    ],
+    calc: function (v) {
+      var m = M6(v), rows = [], notes = [], open = v.sec === 2
+      rows.push(['CT ratio', v.ctr + ':5  (' + num(m.ratio, 0) + ' to 1)'])
+      rows.push(['Primary current', v.ip, 'A'])
+      rows.push(['Secondary current', m.isec, 'A', m.isec > 5.05 ? 'warn' : 'good'])
+      rows.push(['Meter reading scaled back to primary', m.red, 'A'])
+      rows.push(['Burden connected', v.sec === 1 ? 'shorted (about 0 Ω)' : num(v.burden, 2) + ' Ω'])
+      rows.push(['Burden volt-amps (Is² × R)', v.sec === 2 ? 0 : m.va, 'VA', m.va > 25 ? 'warn' : 'good'])
+      rows.push(['Voltage across the secondary terminals', open ? (v.ip > 0 ? 'DANGEROUS: can reach thousands of volts' : '0 V (no primary current)') : nz(m.vs, 2) + ' V', '', open && v.ip > 0 ? 'bad' : 'good'])
+      rows.push(['CT burden check (assumed C100, 1 Ω limit)', v.burden <= 1 ? 'within the 1 Ω rating' : 'above 1 Ω: may saturate', '', v.burden <= 1 ? 'good' : 'warn'])
+      rows.push(['Core flux', open && v.ip > 0 ? 'very high, core saturating' : 'low: secondary cancels the primary', '', open && v.ip > 0 ? 'bad' : 'good'])
+      rows.push(['PT primary voltage', m.ptv, 'V'])
+      rows.push(['PT secondary voltage', m.pts, 'V'])
+      rows.push(['PT secondary, if shorted', 'never: very large current'])
+      if (open && v.ip > 0) notes.push('With the secondary open there is nothing to cancel the primary’s magnetizing effect. The core saturates every half cycle and the flux changes very rapidly at the zero crossings, producing sharp voltage peaks that can run to thousands of volts. This breaks down insulation, arcs at the terminals and can kill you. Never open a CT secondary with primary current flowing.')
+      if (v.sec === 1) notes.push('A shorted secondary is the safe state: the CT delivers its current into a near-zero burden and the voltage is tiny. Close the shorting block, then open the meter.')
+      if (v.ip > v.ctr * 1.05) notes.push('Primary current is above the CT’s rated primary, and the secondary is above 5 A. Standard CTs commonly have a rating factor; check the nameplate.')
+      if (v.burden > 1 && v.sec === 0) notes.push('The burden is higher than a C100 CT would carry accurately. Shorten the leads, use a lower-burden meter or a 1 A secondary.')
+      notes.push('A CT behaves as a current source. A PT behaves as a voltage source. That is why you open-circuit a PT and short-circuit a CT when you want it safe.')
+      return { rows: rows, notes: notes }
+    },
+    draw: drawTf6,
+    formulas: [
+      { name: 'CT ratio and secondary current', eq: 'Is = Ip × 5 ÷ (CT primary rating)    ratio = Ip(rated) ÷ Is(rated)', why: 'Standard CTs deliver 5 A (or 1 A) at the rated primary current, so secondary current is directly proportional.', ex: '400:5 CT with 300 A in the primary: Is = 300 × 5 ÷ 400 = 3.75 A.' },
+      { name: 'Multiple passes through the window', eq: 'Effective ratio = (rated primary) ÷ (turns through the window)', why: 'Each pass adds a primary turn. It is a trick for reading small currents with a clamp or a small CT.', ex: 'Three passes through a 50:5 CT acts like 16.7:5.' },
+      { name: 'Reading the meter in primary amps', eq: 'Iprimary = Imeter × (CT rating ÷ 5)', why: 'Many meters are scaled for you, but analog 5 A meters are only labeled in secondary amps unless the scale is replaced.', ex: '4.2 A on a 600:5 CT means 4.2 × 120 = 504 A.' },
+      { name: 'Burden', eq: 'VA = Is² × R(burden)    V(secondary) = Is × R(burden)', vars: 'R includes the meter or relay plus the round-trip lead resistance', why: 'More ohms of burden mean a higher voltage that the core must make. ANSI classes name the limit in volts: C100 means 100 V at 20 times rated current (100 A secondary) with no more than 10 percent error, so up to 1 ohm at 5 A.', ex: '0.5 Ω at 5 A is 12.5 VA, 2.5 V.' },
+      { name: 'PT ratio', eq: 'Vsecondary = Vprimary ÷ ratio    Vsystem = Vmeter × ratio', why: 'Just the turns ratio of a transformer, but with a very light load and tight accuracy.', ex: '4160 V on a 34.67:1 PT reads 120 V.' },
+      { name: 'Power metering with CT and PT', eq: 'P (actual) = P (meter) × CT ratio × PT ratio', why: 'Meter multiplier, the factor the utility applies to a CT-rated or CT-and-PT meter.', ex: '400:5 CT and 4:1 PT: multiplier 80 × 4 = 320.' }
+    ],
+    variations: [
+      { name: 'Window (donut) CT versus bar type versus wound CT', text: 'A window or donut CT slips over a conductor. A bar-type CT has the primary conductor built in. A wound-primary CT has primary turns on the core and is used for small ratios and high accuracy.' },
+      { name: 'Split-core CT and the clamp meter', text: 'A split-core CT opens on a hinge so it can be fitted without disconnecting the conductor. The clamp-on ammeter in the drawing is a small split-core CT with a built-in meter.', set: { ctr: 1000, ip: 150, burden: 0.1 } },
+      { name: 'Metering CT versus protection CT', text: 'Metering classes (0.3, 0.6, 1.2 percent) are accurate within the rated current and saturate quickly at fault. Protection classes (C, T) are made to stay accurate to 20 times rated current so relays see the fault correctly.' },
+      { name: 'Shorted for safety', text: 'Close the shorting block, then work on the meter. Try the shorted state in Explore.', set: { sec: 1 } },
+      { name: 'Open secondary: the hazard', text: 'Set the secondary to open and watch the core flux, the sparks and the warning. This is why CT circuits have shorting blocks or test switches, and why nobody opens a CT circuit live.', set: { sec: 2 } },
+      { name: 'Too much burden', text: 'Long, thin leads add ohms. With a burden over the rating, the CT saturates at high current and reads low.', set: { burden: 2.5 } },
+      { name: 'PT ratios and voltage transformers', text: 'Typical PT ratios are 4:1 on 480 V, 20:1 on 2400 V, 35:1 on 4160 V, 60:1 on 7200 V and 120:1 on 14.4 kV. Open-delta PT connections use two PTs for three-phase voltage.', set: { ptr: 20, vpt: 100 } },
+      { name: '1 A and 5 A secondaries', text: '5 A secondaries are the norm in buildings. 1 A secondaries are used in substations with long wire runs, because the burden of the leads is 25 times smaller.' }
+    ],
+    field: [
+      'Never open a CT secondary while the primary has current. Always short at the block or test switch first. Use insulated tools and treat a CT circuit as potentially lethal.',
+      'A clamp meter only works around a single conductor. Clamping both hot and neutral of a cable gives about zero, and clamping a three-phase cable reads nearly zero.',
+      'Polarity matters. The P1 mark faces the source. Reverse a CT and the kW reading on a power meter goes negative or the phase angle is 180 degrees off.',
+      'Check the CT ratio on the nameplate against the meter multiplier. The wrong multiplier is a common billing and monitoring mistake.',
+      'CT secondaries are grounded at one point only, usually at the first terminal block or switchgear, per the manufacturer and the NEC.',
+      'A CT does not need a primary fuse and cannot be protected by one; protection is by the circuit the primary conductor is in. A PT has primary fuses, and they are small.',
+      'Check the burden of long leads. A 100 ft run of 14 AWG is roughly 0.5 ohms round trip; with 5 A that is 12 VA the CT must supply just for the wire.',
+      'If the meter reads low only at high current, suspect saturation from excess burden, a small CT, or a saturated metering class core.',
+      'Never short a PT secondary and never leave PT primary fuses unprotected. Opening a PT is safe, and shorting is not. This is the reverse of a CT.'
+    ],
+    tour: [
+      { title: 'Why instrument transformers exist', focus: ['ct-core', 'pt-core'], zoom: false, explode: 0, text: 'Meters and relays cannot handle hundreds of amps or thousands of volts. Instrument transformers scale those down to safe, standard values and also isolate the meter from the power circuit. There are two kinds: the current transformer, or CT, and the potential transformer, or PT.' },
+      { title: 'The primary goes through the window', focus: ['cable', 'ct-core'], explode: 60, text: 'The CT is a ring of steel with the conductor passing through the middle. The conductor is the primary and has just one turn. The ring is not connected to the power circuit at all, so you can fit a split-core CT without cutting the conductor.' },
+      { title: 'The secondary winding', focus: ['ct-wind', 'ct-core'], explode: 50, text: 'Wrapped around the ring are many turns of fine wire. A four hundred to five CT has about eighty turns for every primary turn. The secondary current is the primary current divided by the ratio, so three hundred amps in a four hundred to five CT gives three point seven five amps.' },
+      { title: 'Burden', focus: ['burden', 'ct-wind'], explode: 20, text: 'Whatever the secondary current flows through is the burden: the meter, plus the wire. The CT only has to make enough voltage to push its current through the burden, so the core flux is tiny. Too much burden and the CT saturates and reads low.' },
+      { title: 'Why the secondary must never be opened', focus: ['ct-core', 'short'], explode: 0, text: 'The secondary current is what holds the core flux down. Open the circuit while the primary is carrying current and nothing opposes it. The core saturates, the voltage on the secondary leads spikes to thousands of volts, the core overheats and you can be killed. Choose the open option in Explore to see it.' },
+      { title: 'The shorting block', focus: ['short', 'burden'], explode: 25, text: 'Before a meter is removed, the secondary is shorted at a shorting block or test switch. A shorted CT is perfectly safe because there is almost no voltage. Short first, open second, and when you are done reverse the sequence: reconnect the meter, then remove the short.' },
+      { title: 'The potential transformer', focus: ['pt-core', 'pt-pri', 'pt-sec', 'pt-meter'], explode: 50, text: 'A PT is an ordinary two-winding transformer with a very light load, designed for accuracy. High voltage on the primary, one hundred twenty volts on the secondary. The ratio is the turns ratio, and the primary has small fuses. Unlike a CT, a PT secondary must never be shorted.' },
+      { title: 'How a clamp meter works', focus: ['clamp'], explode: 0, text: 'The jaws of a clamp meter are a split-core CT. The wire you clamp around is the one-turn primary. The meter reads the secondary current and multiplies it back to show the primary amps. It must surround only one conductor, since opposing currents cancel.' },
+      { title: 'Spotting and sizing in the field', focus: ['burden', 'short', 'ct-wind'], zoom: false, explode: 0, text: 'Read the ratio on the CT label, check the polarity mark faces the source, and verify the meter multiplier. Keep leads short and heavy. Keep a shorting block closed whenever the meter is out. If a CT circuit ever opens live, treat it as an emergency and de-energize the primary.' }
+    ],
+    summary: ['CT: Is = Ip × 5 ÷ rated primary. The conductor is a one-turn primary through the window.', 'A CT is a current source. Never open its secondary while the primary carries current; short at the block first.', 'Burden (VA = Is² × R) limits accuracy; leads count.', 'PT: Vs = Vp ÷ ratio, very light load. A PT secondary must never be shorted.', 'A clamp meter is a split-core CT; clamp one conductor only.'],
+    quiz: [
+      { q: 'A 600:5 CT has 450 A in the primary. What is the secondary current?', opts: ['3.75 A', '5 A', '2.5 A', '7.5 A'], a: 0, why: '450 × 5 ÷ 600 = 3.75 A.' },
+      { q: 'What must you do before disconnecting a meter from a live CT circuit?', opts: ['Open the primary fuse', 'Short the CT secondary', 'Ground the core', 'Nothing'], a: 1, why: 'Shorting the secondary gives the current a path. Open circuiting it can make thousands of volts.' },
+      { q: 'A meter on a 400:5 CT reads 4.5 A. What is the primary current?', opts: ['360 A', '450 A', '4.5 A', '900 A'], a: 0, why: '4.5 × 400 ÷ 5 = 360 A.' },
+      { q: 'A clamp meter around a cable with both hot and neutral will read...', opts: ['The sum of the two', 'Twice the load', 'Almost zero', 'The line voltage'], a: 2, why: 'The currents are in opposite directions, so their magnetic fields cancel.' },
+      { q: 'A CT secondary carries 5 A through a total burden of 0.4 Ω. What is the burden in VA?', opts: ['2 VA', '10 VA', '25 VA', '0.4 VA'], a: 1, why: 'VA = I² × R = 25 × 0.4 = 10 VA.' },
+      { q: 'Which statement about a PT is correct?', opts: ['Its secondary must never be opened', 'Its secondary must never be shorted', 'It measures current', 'It has no fuses'], a: 1, why: 'A PT is a constant-voltage device; a short circuit across its secondary causes a very large current.' }
+    ],
+    assume: ['Ideal CT ratio with a fixed assumed C100 class (1 ohm burden limit); real classes and ratings vary and the nameplate rules.', 'Open-circuit voltage is described qualitatively because it depends on core design and frequency; it can reach thousands of volts peak.', 'A PT is shown with a light burden, an exact ratio and negligible phase error.', 'Flux dots are illustrative: during normal operation core flux is small, but it grows when the secondary is open.'],
+    refs: [
+      { t: 'Current Transformer Sizing, Hazards and Troubleshooting Guide, Industrial Monitor Direct', u: 'https://industrialmonitordirect.com/blogs/knowledgebase/current-transformer-sizing-hazards-and-troubleshooting-guide' },
+      { t: 'Instrument transformers technical information and application guide, ABB', u: 'https://library.e.abb.com/public/e2462bd7f816437ac1256f9a007629cf/ITTechInfoAppGuide.pdf' },
+      { t: 'Electrical sensors: potential transformers (PTs) and current transformers (CTs), control.com textbook', u: 'https://control.com/textbook/electric-power-measurement-and-control/electrical-sensors/' },
+      { t: 'IEEE Std C57.13, standard requirements for instrument transformers (accuracy classes, burdens)' }
+    ]
+  })
 })()

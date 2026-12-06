@@ -210,6 +210,7 @@
       var tx = $(main, '.pl-tx'); tx.textContent = t.text; tx.style.visibility = S.cap ? 'visible' : 'hidden'
       $(main, '.pl-dots').innerHTML = c.tour.map(function (_, k) { return '<button data-go="' + k + '" class="' + (k === S.step ? 'on' : '') + '" aria-label="Step ' + (k + 1) + '"></button>' }).join('')
       var nx = $(main, '[data-a="next"]'); if (nx) nx.textContent = S.step === c.tour.length - 1 ? 'Restart' : 'Next'
+      if (c.draw) try { c.draw(S.lview.svg, S.v, PARTS.run(c, S.v), 0) } catch (e) { }
       S.lview.explode(t.explode == null ? 0 : t.explode); S.lview.highlight(t.focus || []); S.lview.focus(t.zoom === false ? [] : (t.focus || []))
       if (S.speak) speak(c)
     }
