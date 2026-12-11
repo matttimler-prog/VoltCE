@@ -840,6 +840,7 @@
     </div>
     <button class="nav-link" onclick="showPage('courses')">Courses</button>
     <button class="nav-link" onclick="showPage('shop')">Apparel</button>
+    <button class="nav-link" onclick="showPage('biz')">Start a business</button>
     <button class="nav-link" onclick="showPage('session')">1-on-1 help</button>
     <div class="dd">
       <button class="nav-link dd-btn" aria-haspopup="true" aria-expanded="false">More <span class="caret" aria-hidden="true">▾</span></button>
@@ -1086,6 +1087,12 @@
   <div class="lab-wrap">
     <div class="lab-top"><h1>VoltCE apparel</h1><p>Original electrician designs: funny ones, VoltCE ones, and formulas you will actually use.</p></div>
     <div id="shop-root" class="lab-root" style="padding:0 16px 24px"></div>
+  </div>
+</div>
+<div id="page-biz" class="page">
+  <div class="lab-wrap">
+    <div class="lab-top"><h1>Electrical Business Builder</h1><p>How to start and grow your own electrical contracting business, from a master electrician licensed in 17 states. The startup steps are free. Deep dives on pricing, getting paid and growth are $5 each.</p></div>
+    <div id="biz-root" class="lab-root" style="padding:0 16px 24px"></div>
   </div>
 </div>
 <div id="page-proc" class="page">
@@ -1656,7 +1663,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
 async function checkSession() {
   const { data: { session } } = await supabaseClient.auth.getSession()
-  if (session?.user) await afterLogin(session.user)
+  if (session?.user) await afterLogin(session.user, location.pathname.replace(/^\/+|\/+$/g, '') === 'business-builder')
 }
 
 function handleUrlParams() {
@@ -1711,7 +1718,7 @@ async function handleAuth() {
   }
 }
 
-async function afterLogin(user) {
+async function afterLogin(user, quiet) {
   currentUser = user
   const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', user.id).single()
   currentProfile = profile
@@ -1728,7 +1735,8 @@ async function afterLogin(user) {
   let back = null
   try { back = sessionStorage.getItem('vc_return'); sessionStorage.removeItem('vc_return') } catch (e) {}
   const m = back && back.match(/^\/course\/([a-z0-9-]+)/)
-  if (m) { window._courseSlug = m[1]; showPage('course') } else showPage('dashboard')
+  if (quiet) { if (window.BIZ) BIZ.refresh(); return }
+  if (m) { window._courseSlug = m[1]; showPage('course') } else if (back === '/business-builder') { showPage('biz') } else { showPage('dashboard') }
 }
 
 function updateNavForUser(profile) {
@@ -3124,6 +3132,7 @@ const LabLoad = (() => {
     course() { return seq(['course.js?v=2']) },
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
+    biz() { css('biz.css?v=1'); return seq(['biz.js?v=1']) },
     ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
   }
 })()
@@ -3147,6 +3156,7 @@ function showPage(id) {
   if (id === 'lab') LabLoad.lab().then(() => { Lab.mount(document.getElementById('lab-root')); Lab.refresh(); LabLink.apply('lab'); Share.open('lab') }).catch(() => { document.getElementById('lab-root').innerHTML = '<div style="padding:40px">Could not load the lab. Check your connection and reload.</div>' })
   if (id === 'whatsnew') renderWhatsNew()
   if (id === 'shop') LabLoad.shop().then(() => { Shop.mount(document.getElementById('shop-root')) }).catch(() => { const r = document.getElementById('shop-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the apparel page. Please refresh.</div>' })
+  if (id === 'biz') LabLoad.biz().then(() => { BIZ.mount(document.getElementById('biz-root')) }).catch(() => { const r = document.getElementById('biz-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the business builder. Check your connection and reload.</div>' })
   if (id === 'proc') LabLoad.proc().then(() => { Proc.mount(document.getElementById('proc-root')) }).catch(() => { const r = document.getElementById('proc-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the page. Check your connection and reload.</div>' })
   if (id === 'course') LabLoad.course().then(() => { const r = document.getElementById('course-root'); if (window._courseSlug) Course.mount(r, window._courseSlug); else Course.verify(r, new URLSearchParams(location.search).get('verify') || '') }).catch(() => { const r = document.getElementById('course-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the course player. Check your connection and reload.</div>' })
   if (id === 'svc') LabLoad.svc().then(() => { Svc.mount(document.getElementById('svc-root')); LabLink.apply('svc'); Share.open('svc') }).catch(() => { const r = document.getElementById('svc-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the builder. Check your connection and reload.</div>' })
@@ -3156,6 +3166,7 @@ function showPage(id) {
 }
 
 const WHATS_NEW = [
+  ['Dec 11, 2026', 'Electrical Business Builder', 'A free step-by-step guide to starting your own electrical contracting business, from the founder\'s own path: CPA first, EIN, LLC, license, insurance, bonding and first customers. Deep dives on pricing, getting paid and growth are $5 each. Use Start a business in the top bar.'],
   ['Dec 11, 2026', 'One-on-one sessions', 'Request a private 15 or 30 minute session with the founder for exam strategy, code questions or a walk through a topic. Use the 1-on-1 help link in the top bar.'],
   ['Dec 6, 2026', 'Electrical component explorer', 'A new free lab that takes resistors, capacitors, inductors, transformers, motors, transistors, relays and breakers apart: labeled exploded illustrations, live formulas, guided walkthroughs you can read or listen to, field tips and quizzes.'],
   ['Nov 18, 2026', 'Test-taking process', 'A free step-by-step method for exam day: learn the major articles, drill the keyword index, then take a mock test in three passes while tracking what you are certain of.'],
@@ -3181,7 +3192,7 @@ function renderWhatsNew() {
 const UTM_LAND = (() => { try { const p = new URLSearchParams(location.search), o = {}; ['source', 'medium', 'campaign', 'content'].forEach(k => { const v = p.get('utm_' + k); if (v) o[k] = v.slice(0, 60) }); return Object.keys(o).length ? o : null } catch (e) { return null } })()
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const ROUTES = (() => {
-  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', shop: 'apparel', session: 'private-session', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
+  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
   Object.keys(ST_CFG).forEach(id => { r[id] = slugify(ST_CFG[id].name) })
   return r
 })()
@@ -3205,6 +3216,7 @@ function routeMeta(id) {
   else if (id === 'parts') { t = 'Electrical component explorer: transformers, motors, resistors, capacitors and more | VoltCE'; d = 'Free interactive lab that takes electrical components apart: labeled exploded illustrations, live formulas, guided walkthroughs and field tips.' }
   else if (id === 'n220') { t = 'NEC 220 load calculation lab | VoltCE'; d = 'Free NEC 220 load calculation lab for houses, offices, stores, schools, hospitals, hotels, warehouses and multi-family buildings, with the code section beside every step.' }
   else if (id === 'plchw') { t = 'Run ladder logic on a real PLC with OpenPLC | VoltCE'; d = 'Export your ladder program as an OpenPLC project and run it on a Raspberry Pi: install, upload, wire the inputs and outputs, and common problems.' }
+  else if (id === 'biz') { t = 'How to start an electrical contracting business: Electrical Business Builder | VoltCE'; d = 'Free step-by-step guide to starting an electrical contracting business: CPA first, EIN, LLC, contractor license, insurance, bonding and first customers. Deep dives on pricing, getting paid and growth for $5.' }
   else if (id === 'session') { t = 'One-on-one electrician exam and code help: 15 or 30 minute sessions | VoltCE'; d = 'Book a private session with a master electrician: exam strategy, code questions and load calculations. $50 for 15 minutes or $100 for 30 minutes, by video, phone or in person.' }
   else if (id === 'shop') { t = 'VoltCE apparel: electrician shirts and gear | VoltCE'; d = 'Original electrician apparel designs: funny electrical shirts, VoltCE designs and formula designs like Ohm\'s law.' }
   else if (id === 'proc') { t = 'How to pass the journeyman or master electrician exam: a test-taking process | VoltCE'; d = 'A free test-taking process for the electrician exam: memorize the major NEC articles, master the keyword index, then work the test in three passes and track what you are certain of.' }
