@@ -1,0 +1,43 @@
+/* VoltCE Electrical Business Builder */
+.bz-wrap{max-width:880px;margin:0 auto;padding:6px 0 60px;color:var(--text)}
+.bz-hero{margin:0 0 12px}
+.bz-prog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.bz-bar{flex:1;max-width:320px;height:10px;background:var(--white);border:1px solid var(--border);border-radius:6px;overflow:hidden}.bz-bar i{display:block;height:100%;background:var(--green)}
+.bz-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.bz-tab{font:inherit;font-size:14px;padding:8px 13px;border:1px solid var(--border);background:var(--white);border-radius:8px;cursor:pointer;color:var(--text)}
+.bz-tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.bz-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.bz-card h3{font-size:17px;margin:0 0 6px}.bz-card h2{font-size:24px;margin:0 0 12px;font-family:var(--display)}
+.bz-step{background:var(--white);border:1px solid var(--border);border-radius:12px;margin-bottom:10px}
+.bz-step summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:600;font-size:16px;display:flex;align-items:center;gap:12px}
+.bz-step summary::-webkit-details-marker{display:none}
+.bz-step[open] summary{border-bottom:1px solid var(--gray)}
+.bz-n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue-light);color:var(--blue-dark);display:grid;place-items:center;font-size:14px}
+.bz-n.ok{background:var(--green);color:#fff}
+.bz-sb{padding:14px 18px 18px;line-height:1.6}.bz-sb p{margin:0 0 10px}.bz-sb ul,.bz-content ul,.bz-content ol{margin:0 0 10px 20px}.bz-sb li,.bz-content li{margin:4px 0}
+.bz-tip{background:var(--amber-light);border-left:4px solid var(--amber);padding:10px 12px;border-radius:6px;margin:0 0 10px}
+.bz-gen{font-size:13px;color:var(--muted);background:var(--gray);padding:8px 10px;border-radius:6px}
+.bz-cl{margin:12px 0}.bz-cl-h{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px}
+.bz-chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px;cursor:pointer}.bz-chk input{margin-top:4px}
+.bz-btn{font:inherit;font-size:14px;padding:9px 16px;border:1px solid var(--border);background:var(--white);border-radius:8px;cursor:pointer;color:var(--text)}
+.bz-btn:hover{border-color:var(--blue)}
+.bz-primary{background:var(--blue);border-color:var(--blue);color:#fff}.bz-primary:hover{background:var(--blue-dark)}
+.bz-muted{color:var(--muted);font-size:13px}
+.bz-fine{color:var(--muted);font-size:12px;margin-top:18px;line-height:1.5}
+.bz-note{background:var(--green-light);border:1px solid var(--green);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.bz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:12px}
+.bz-mod{display:flex;flex-direction:column;margin:0}.bz-mod p{font-size:14px;color:var(--muted);flex:1;margin:0 0 12px}
+.bz-dim{opacity:.7}
+.bz-buy{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bz-price{font-weight:700;font-size:18px}
+.bz-soon{font-size:13px;color:var(--muted);border:1px dashed var(--border);border-radius:6px;padding:5px 9px}
+.bz-bundle{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:2px solid var(--blue);background:var(--blue-light)}
+.bz-bundle p{margin:0;font-size:14px}
+.bz-back{font:inherit;background:none;border:0;color:var(--blue);cursor:pointer;padding:0;margin:0 0 10px;font-size:14px}
+.bz-read{line-height:1.65}.bz-content h3{font-size:17px;margin:16px 0 6px}.bz-content p{margin:0 0 10px}
+.bz-lock{border-top:1px solid var(--gray);margin-top:12px;padding-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bz-lock p{margin:0}
+.bz-row{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.bz-row label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px;flex:1;min-width:160px}
+.bz-row input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;color:var(--text)}
+.bz-out{font-size:16px;padding:10px 12px;background:var(--blue-light);border-radius:8px;margin:6px 0 8px}
+.bz-cta{text-align:center}
+.bz-ex{background:var(--gray);border-radius:8px;padding:10px 12px;margin:0 0 10px;font-variant-numeric:tabular-nums}
