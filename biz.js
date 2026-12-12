@@ -136,6 +136,8 @@
   /* ---------- 1-on-1 business coaching, $200 an hour ---------- */
   var COACH_PAY = 'https://buy.stripe.com/9B6eVcfAJbeN2noaaa1440d'
   var COACH_VENMO = 'https://venmo.com/code?user_id=2737462744973312749'
+  var COACH_PAYPAL = 'https://www.paypal.com/qrcodes/p2pqrc/D9MTEWAH2R7US'
+  var COACH_POLICY = '<b>Moving your time:</b> give at least 24 hours of notice and Matthew will set a new time. If you cancel with less than 24 hours of notice or miss your session, there is no refund or new time. Instead, you get a coaching slide deck on your topic: bidding and estimating, cash flow and getting paid, hiring, commercial work, knowing your numbers, or getting found online.'
   var STAGES = ['Thinking about starting', 'Doing side work', 'Licensed and just starting', 'In business 1 to 3 years', 'Growing, with employees']
   function coachCard(where) {
     return '<div class="bz-card bz-coach"><div><h3>Want help with your own business?</h3><p>Book one-on-one business coaching with Matthew Timler, a master electrician who started and runs his own contracting business. <b>$200 an hour.</b></p></div>' +
@@ -149,10 +151,12 @@
       '<li>Your hourly rate, checked against your real overhead</li><li>A quote or proposal you want reviewed before you send it</li><li>Your startup order: CPA, LLC, licensing and insurance</li>' +
       '<li>Flat-rate pricing, deposits and payment terms</li><li>Change orders, collections and customers who will not pay</li><li>Getting your first customers and marketing on a budget</li><li>Hiring your first employee and growing past one truck</li></ul>' +
       '<p class="bz-muted">Sessions are by video call, phone or in person. Coaching shares business experience. It is not legal, tax or accounting advice.</p></div>' +
-      '<div class="bz-card bz-coach"><div><h3>Book and pay now</h3><p>$200 an hour. Pay by card and pick 1 to 4 hours at checkout, or pay with Venmo. After you pay, Matthew emails you to set a time.</p>' +
-      '<div class="bz-paybtns"><button class="bz-btn bz-primary" id="bc-pay">Pay with card</button><a class="bz-btn" id="bc-venmo" href="' + COACH_VENMO + '" target="_blank" rel="noopener">Pay with Venmo</a></div>' +
-      '<p class="bz-muted bz-venmo-note">Venmo: send $200 for each hour to <b>@Matt-Timler</b> and put your name, email and the number of hours in the note. Matthew emails you to set a time.</p></div></div>' +
-      '<div class="bz-card"><h3>Or send a request first</h3><p class="bz-muted">Not ready to pay yet? Tell Matthew what you need and you will get an email with a time and a payment link. Your session is booked once payment is received.</p>' +
+      '<div class="bz-card bz-coach"><div><h3>Book and pay now</h3><p>$200 an hour. Pay by card and pick 1 to 4 hours at checkout, or pay with Venmo or PayPal. After you pay, Matthew emails you to set a time.</p>' +
+      '<div class="bz-paybtns"><button class="bz-btn bz-primary" id="bc-pay">Pay with card</button><a class="bz-btn" id="bc-venmo" href="' + COACH_VENMO + '" target="_blank" rel="noopener">Pay with Venmo</a><a class="bz-btn" id="bc-paypal" href="' + COACH_PAYPAL + '" target="_blank" rel="noopener">Pay with PayPal</a></div>' +
+      '<p class="bz-muted bz-venmo-note">Venmo: send $200 for each hour to <b>@Matt-Timler</b> and put your name, email and the number of hours in the note. Matthew emails you to set a time.</p>' +
+      '<div class="bz-paypal"><img src="/biz-paypal-qr.png" width="150" height="154" alt="PayPal QR code for Matthew Timler" loading="lazy"><p class="bz-muted">PayPal: scan this code with the PayPal app on your phone, or tap Pay with PayPal there. Send $200 for each hour to Matthew Timler and put your name, email and the number of hours in the note.</p></div>' +
+      '<p class="bz-policy">' + COACH_POLICY + '</p></div></div>' +
+      '<div class="bz-card"><h3>Or send a request first</h3><p class="bz-muted">Not ready to pay yet? Tell Matthew what you need and you will get an email with a time and a payment link. Your session is booked once payment is received. The 24-hour rule for moving a session applies.</p>' +
       '<div class="bz-row"><label>Length<select id="bc-len"><option value="60">1 hour, $200</option><option value="120">2 hours, $400</option></select></label><label>How do you want to meet?<select id="bc-format"><option value="video">Video call</option><option value="phone">Phone call</option><option value="in-person">In person</option></select></label></div>' +
       '<div class="bz-row"><label>Your name<input id="bc-name" maxlength="120" autocomplete="name"></label><label>Email<input id="bc-email" type="email" maxlength="200" autocomplete="email" placeholder="you@example.com"></label></div>' +
       '<div class="bz-row"><label>Phone (optional)<input id="bc-phone" type="tel" maxlength="40" autocomplete="tel"></label><label>Where is your business today?<select id="bc-stage">' + STAGES.map(function (x) { return '<option>' + esc(x) + '</option>' }).join('') + '</select></label></div>' +
@@ -165,6 +169,7 @@
     var u = user(); if (u && u.email) b.querySelector('#bc-email').value = u.email
     b.querySelector('#bc-send').onclick = sendCoach
     b.querySelector('#bc-venmo').onclick = function () { try { trk('biz', 'coach_pay', { via: 'venmo' }) } catch (e) {} }
+    b.querySelector('#bc-paypal').onclick = function () { try { trk('biz', 'coach_pay', { via: 'paypal' }) } catch (e) {} }
     b.querySelector('#bc-pay').onclick = function () {
       var u = user(), q = []
       if (u && u.id) q.push('client_reference_id=' + encodeURIComponent(u.id))
