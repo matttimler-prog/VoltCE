@@ -135,6 +135,7 @@
 
   /* ---------- 1-on-1 business coaching, $200 an hour ---------- */
   var COACH_PAY = 'https://buy.stripe.com/9B6eVcfAJbeN2noaaa1440d'
+  var COACH_VENMO = 'https://venmo.com/code?user_id=2737462744973312749'
   var STAGES = ['Thinking about starting', 'Doing side work', 'Licensed and just starting', 'In business 1 to 3 years', 'Growing, with employees']
   function coachCard(where) {
     return '<div class="bz-card bz-coach"><div><h3>Want help with your own business?</h3><p>Book one-on-one business coaching with Matthew Timler, a master electrician who started and runs his own contracting business. <b>$200 an hour.</b></p></div>' +
@@ -148,8 +149,9 @@
       '<li>Your hourly rate, checked against your real overhead</li><li>A quote or proposal you want reviewed before you send it</li><li>Your startup order: CPA, LLC, licensing and insurance</li>' +
       '<li>Flat-rate pricing, deposits and payment terms</li><li>Change orders, collections and customers who will not pay</li><li>Getting your first customers and marketing on a budget</li><li>Hiring your first employee and growing past one truck</li></ul>' +
       '<p class="bz-muted">Sessions are by video call, phone or in person. Coaching shares business experience. It is not legal, tax or accounting advice.</p></div>' +
-      '<div class="bz-card bz-coach"><div><h3>Book and pay now</h3><p>$200 an hour. Pick 1 to 4 hours at checkout. After you pay, Matthew emails you to set a time.</p></div>' +
-      '<button class="bz-btn bz-primary" id="bc-pay">Pay with card</button></div>' +
+      '<div class="bz-card bz-coach"><div><h3>Book and pay now</h3><p>$200 an hour. Pay by card and pick 1 to 4 hours at checkout, or pay with Venmo. After you pay, Matthew emails you to set a time.</p>' +
+      '<div class="bz-paybtns"><button class="bz-btn bz-primary" id="bc-pay">Pay with card</button><a class="bz-btn" id="bc-venmo" href="' + COACH_VENMO + '" target="_blank" rel="noopener">Pay with Venmo</a></div>' +
+      '<p class="bz-muted bz-venmo-note">Venmo: send $200 for each hour to <b>@Matt-Timler</b> and put your name, email and the number of hours in the note. Matthew emails you to set a time.</p></div></div>' +
       '<div class="bz-card"><h3>Or send a request first</h3><p class="bz-muted">Not ready to pay yet? Tell Matthew what you need and you will get an email with a time and a payment link. Your session is booked once payment is received.</p>' +
       '<div class="bz-row"><label>Length<select id="bc-len"><option value="60">1 hour, $200</option><option value="120">2 hours, $400</option></select></label><label>How do you want to meet?<select id="bc-format"><option value="video">Video call</option><option value="phone">Phone call</option><option value="in-person">In person</option></select></label></div>' +
       '<div class="bz-row"><label>Your name<input id="bc-name" maxlength="120" autocomplete="name"></label><label>Email<input id="bc-email" type="email" maxlength="200" autocomplete="email" placeholder="you@example.com"></label></div>' +
@@ -162,11 +164,12 @@
       '<p class="bz-muted">Your details go only to Matthew and are used to schedule your session.</p></div>'
     var u = user(); if (u && u.email) b.querySelector('#bc-email').value = u.email
     b.querySelector('#bc-send').onclick = sendCoach
+    b.querySelector('#bc-venmo').onclick = function () { try { trk('biz', 'coach_pay', { via: 'venmo' }) } catch (e) {} }
     b.querySelector('#bc-pay').onclick = function () {
       var u = user(), q = []
       if (u && u.id) q.push('client_reference_id=' + encodeURIComponent(u.id))
       if (u && u.email) q.push('prefilled_email=' + encodeURIComponent(u.email))
-      try { trk('biz', 'coach_pay') } catch (e) {}
+      try { trk('biz', 'coach_pay', { via: 'card' }) } catch (e) {}
       location.href = COACH_PAY + (q.length ? '?' + q.join('&') : '')
     }
   }
