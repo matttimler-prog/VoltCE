@@ -41,3 +41,9 @@
 .bz-out{font-size:16px;padding:10px 12px;background:var(--blue-light);border-radius:8px;margin:6px 0 8px}
 .bz-cta{text-align:center}
 .bz-ex{background:var(--gray);border-radius:8px;padding:10px 12px;margin:0 0 10px;font-variant-numeric:tabular-nums}
+.bz-gtag{font-size:11px;font-weight:500;color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.bz-coach{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:2px solid var(--amber);background:var(--amber-light)}
+.bz-coach p{margin:0;font-size:14px}.bz-coach>div{flex:1;min-width:240px}
+.bz-prices{display:flex;gap:12px;margin:6px 0 14px;flex-wrap:wrap}.bz-pr{flex:1;min-width:140px;border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.bz-pr span{font-size:22px;font-weight:700}
+.bz-row select,.bz-row textarea{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;color:var(--text);background:var(--white)}
+.bz-msg{border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:14px}.bz-msg.ok{background:var(--green-light);border:1px solid var(--green)}.bz-msg.err{background:#fdecec;border:1px solid #d33}

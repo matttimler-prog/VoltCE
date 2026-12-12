@@ -1529,7 +1529,7 @@
     </div>
     <div id="admin-insights" class="tab-pane"><div class="card"><div class="row-btns" style="margin-top:0"><b>Anonymous site usage</b><select class="form-select" id="ins-days" style="width:auto;padding:6px 10px;font-size:13px" onchange="loadInsights()"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><div id="ins-body" class="empty">Open this tab to load.</div></div></div>
     <div id="admin-reviews" class="tab-pane"><div class="card"><div class="section-title">Course reviews</div><p class="page-sub" style="margin-top:0">Reviews stay hidden until you approve them.</p><div id="admin-reviews-body" class="empty">Open this tab to load.</div></div></div>
-    <div id="admin-sessions" class="tab-pane"><div class="card"><div class="section-title">Private session requests</div><div id="ss-body" class="empty">Open this tab to load.</div></div></div>
+    <div id="admin-sessions" class="tab-pane"><div class="card"><div class="section-title">Private session and coaching requests</div><div id="ss-body" class="empty">Open this tab to load.</div></div></div>
     <div id="admin-feedback" class="tab-pane"><div class="card"><div class="section-title">Suggestions and corrections</div><div id="fb-body" class="empty">Open this tab to load.</div></div></div>
     <div id="admin-students" class="tab-pane active">
       <div class="card">
@@ -2898,7 +2898,7 @@ async function loadSessionsAdmin() {
   const { data, error } = await supabaseClient.from('session_requests').select('*').order('created_at', { ascending: false }).limit(200)
   if (error) { el.textContent = 'Could not load: ' + error.message; return }
   if (!data.length) { el.textContent = 'No requests yet.'; return }
-  el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>Session</th><th>Details</th><th>Status</th></tr></thead><tbody>${data.map(f => `<tr><td>${new Date(f.created_at).toLocaleString()}</td><td>${esc(f.name)}<br><a href="mailto:${encodeURIComponent(f.email)}">${esc(f.email)}</a><br>${esc(f.phone || '')}</td><td>${f.length_min} min, $${f.price_usd}<br>${esc(f.format)}</td><td style="white-space:pre-wrap;max-width:420px">${esc(f.topic)}${f.times ? '\n\nTimes: ' + esc(f.times) : ''}${f.state ? '\n' + esc(f.state) : ''}</td><td><select class="form-select" style="font-size:12px;padding:4px 6px" onchange="setSessStatus(${f.id},this.value)">${['new', 'link sent', 'paid', 'booked', 'done', 'declined'].map(x => `<option ${f.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`
+  el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>Session</th><th>Details</th><th>Status</th></tr></thead><tbody>${data.map(f => `<tr><td>${new Date(f.created_at).toLocaleString()}</td><td>${esc(f.name)}<br><a href="mailto:${encodeURIComponent(f.email)}">${esc(f.email)}</a><br>${esc(f.phone || '')}</td><td>${f.kind === 'business' ? 'Business coaching, ' + (f.length_min / 60) + ' hr' : f.length_min + ' min'}, $${f.price_usd}<br>${esc(f.format)}</td><td style="white-space:pre-wrap;max-width:420px">${esc(f.topic)}${f.times ? '\n\nTimes: ' + esc(f.times) : ''}${f.state ? '\n' + esc(f.state) : ''}</td><td><select class="form-select" style="font-size:12px;padding:4px 6px" onchange="setSessStatus(${f.id},this.value)">${['new', 'link sent', 'paid', 'booked', 'done', 'declined'].map(x => `<option ${f.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`
 }
 async function setSessStatus(id, st) { await supabaseClient.from('session_requests').update({ status: st }).eq('id', id) }
 
@@ -3132,7 +3132,7 @@ const LabLoad = (() => {
     course() { return seq(['course.js?v=2']) },
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
-    biz() { css('biz.css?v=1'); return seq(['biz.js?v=1']) },
+    biz() { css('biz.css?v=2'); return seq(['biz.js?v=2']) },
     ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
   }
 })()
@@ -3166,6 +3166,7 @@ function showPage(id) {
 }
 
 const WHATS_NEW = [
+  ['Dec 12, 2026', 'Business coaching and more startup steps', 'The Electrical Business Builder now has one-on-one business coaching with the founder at $200 an hour, plus new startup steps on budgeting, bookkeeping and taxes, supply house accounts, permits, contracts and lien notices, safety, and getting reviews online.'],
   ['Dec 11, 2026', 'Electrical Business Builder', 'A free step-by-step guide to starting your own electrical contracting business, from the founder\'s own path: CPA first, EIN, LLC, license, insurance, bonding and first customers. Deep dives on pricing, getting paid and growth are $5 each. Use Start a business in the top bar.'],
   ['Dec 11, 2026', 'One-on-one sessions', 'Request a private 15 or 30 minute session with the founder for exam strategy, code questions or a walk through a topic. Use the 1-on-1 help link in the top bar.'],
   ['Dec 6, 2026', 'Electrical component explorer', 'A new free lab that takes resistors, capacitors, inductors, transformers, motors, transistors, relays and breakers apart: labeled exploded illustrations, live formulas, guided walkthroughs you can read or listen to, field tips and quizzes.'],
