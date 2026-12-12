@@ -1379,9 +1379,11 @@
             <option>Residential Journeyman</option>
             <option>Industrial Journeyman</option>
             <option>Registered Electrician</option>
+            <option>No license yet</option>
           </select>
         </div>
-        <div class="form-group"><label class="form-label">License number</label><input class="form-input" id="reg-licnum" placeholder="J-123456"><div style="font-size:12px;color:var(--muted);margin-top:4px">Required. It is printed on your certificate and on the attendance record sent to the state, so enter it exactly as it appears on your license.</div></div>
+        <div class="form-group" id="reg-licnum-wrap"><label class="form-label">License number</label><input class="form-input" id="reg-licnum" placeholder="J-123456"><div style="font-size:12px;color:var(--muted);margin-top:4px">Required for licensed electricians. It is printed on your certificate and on the attendance record sent to the state, so enter it exactly as it appears on your license.</div></div>
+        <div id="reg-nolic-note" style="display:none;font-size:12px;color:var(--muted);margin:-6px 0 14px">No license yet is fine for the Business Builder and study tools. You can add your license number later, before you take a CE course for credit.</div>
         <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin:0 0 14px"><input type="checkbox" id="reg-optin" style="margin-top:3px"> <span>Email me about new courses, features and specials (optional, unsubscribe any time).</span></label>
       </div>
       <div class="form-group"><label class="form-label">Email address</label><input class="form-input" type="email" id="auth-email" placeholder="you@email.com"></div>
@@ -1698,10 +1700,11 @@ async function handleAuth() {
       const licnum = document.getElementById('reg-licnum').value.trim()
       const optin = !!document.getElementById('reg-optin').checked
       if (!first || !last) throw new Error('Enter your first and last name as they appear on your license.')
-      if (licnum.replace(/[^A-Za-z0-9]/g, '').length < 3) throw new Error('Enter your license number. It is required for your certificate and state records.')
+      const noLic = license === 'No license yet'
+      if (!noLic && licnum.replace(/[^A-Za-z0-9]/g, '').length < 3) throw new Error('Enter your license number. It is required for your certificate and state records. If you do not have a license yet, pick No license yet.')
       const { data, error } = await supabaseClient.auth.signUp({
         email, password: pass,
-        options: { data: { first_name: first, last_name: last, license_type: license, license_number: licnum, marketing_opt_in: optin, info_verified_at: new Date().toISOString() } }
+        options: { data: { first_name: first, last_name: last, license_type: license, license_number: noLic ? '' : licnum, marketing_opt_in: optin, info_verified_at: new Date().toISOString() } }
       })
       if (error) throw error
       if (data.user) await afterLogin(data.user)
@@ -1773,11 +1776,19 @@ function toggleAuthMode() {
   document.getElementById('auth-alert').style.display = 'none'
 }
 
+document.addEventListener('change', function (e) {
+  if (!e.target || e.target.id !== 'reg-license') return
+  var no = e.target.value === 'No license yet'
+  var w = document.getElementById('reg-licnum-wrap'), n = document.getElementById('reg-nolic-note')
+  if (w) w.style.display = no ? 'none' : ''
+  if (n) n.style.display = no ? 'block' : 'none'
+})
+
 // ── DASHBOARD ─────────────────────────────────────────────
 function renderDashboard(profile, enrollments, completions) {
   if (!profile) return
   document.getElementById('dash-title').textContent = `Welcome back, ${profile.first_name}`
-  document.getElementById('dash-sub').textContent = `${profile.license_type} · License ${profile.license_number || '—'} · Wisconsin`
+  document.getElementById('dash-sub').textContent = profile.license_type === 'No license yet' ? 'No license yet · Wisconsin' : `${profile.license_type} · License ${profile.license_number || '—'} · Wisconsin`
 
   const totalCeus = completions.reduce((s, c) => s + (parseFloat(c.ceu_hours_earned) || 0), 0)
   document.getElementById('m-enrolled').textContent = enrollments.length
@@ -3132,7 +3143,7 @@ const LabLoad = (() => {
     course() { return seq(['course.js?v=2']) },
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
-    biz() { css('biz.css?v=2'); return seq(['biz.js?v=2']) },
+    biz() { css('biz.css?v=3'); return seq(['biz.js?v=3']) },
     ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
   }
 })()
