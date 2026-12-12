@@ -59,12 +59,52 @@
         TIP('I never advertised that I was bonded unless a general contractor required it on a large project.') +
         GEN('Some states require a license bond, and public or large commercial jobs often require bid, payment and performance bonds. Check your state and your contract.'),
       c: ['Check whether your state requires a license bond', 'Only buy job bonds when a contract calls for them'] },
+    { id: 'money', g: 1, t: 'Budget your startup costs and keep a cash cushion',
+      b: '<p>Before you quit a paycheck, add up what it takes to open the doors and to keep them open for a few slow months.</p>' +
+        GEN('Common startup costs for an electrical contractor: a work vehicle with a ladder rack and shelving, hand and power tools, a good meter and clamp meter, a starter stock of common material (wire, boxes, devices, breakers), license and permit fees, insurance, a phone, software, a simple website, signs or truck lettering, and work clothes.') +
+        GEN('Keep enough cash on hand to cover a few months of overhead and your own bills. You buy material before you get paid, and some customers pay late. A cushion keeps one slow payer from putting you in a hole.') +
+        TIP('You are not a bank. Size your deposits so you are never carrying a customer\'s material on your own account.'),
+      c: ['List every startup cost with a real price next to it', 'Add up 3 months of overhead plus the take-home pay you need', 'Decide how you will cover the gap (savings, side work, a line of credit)'] },
+    { id: 'books', g: 1, t: 'Keep your books and taxes in order',
+      b: '<p>Set up your bookkeeping before the first payment comes in, not at tax time.</p>' +
+        GEN('Run every dollar through the business bank account. Record each job\'s income and each expense, and save every receipt (a photo works). Bookkeeping software or a simple spreadsheet both work at the start.') +
+        GEN('As a business owner you usually pay income tax during the year through quarterly estimated payments to the IRS, and often your state. Set aside a share of every payment for taxes. Your CPA can tell you how much and when.') +
+        GEN('States handle sales tax on electrical work and materials differently. In some you pay tax when you buy the material, in others you charge it to the customer. Ask your CPA which rule applies where you work.') +
+        TIP('Use software that tracks sales tax for you automatically, so it is never a guess.'),
+      c: ['Pick bookkeeping software or a spreadsheet', 'Open a separate savings account for tax money', 'Ask your CPA about quarterly payments and sales tax'] },
+    { id: 'supply', g: 1, t: 'Open accounts at your supply houses',
+      b: '<p>Your supply house is one of your most important partners. A good account saves you money and hours.</p>' +
+        GEN('Most electrical distributors offer contractor accounts with trade pricing, and many offer credit terms once you are approved. Expect to show your contractor license, your EIN and a few references. Open accounts at more than one supply house so you can compare pricing and stock.') +
+        GEN('Pay your supply house on time every time. A good payment record raises your credit limit and gets you better pricing. Get to know the counter staff and your outside sales rep, since they can find hard-to-get parts and give you a heads up on price increases.') +
+        TIP('Aim for net 30 on what you pay others, and net 15 on what customers pay you.'),
+      c: ['Apply for an account at two or more supply houses', 'Ask what terms and pricing you qualify for', 'Set reminders so every supplier bill is paid on time'] },
+    { id: 'permit', g: 1, t: 'Pull permits and pass inspections',
+      b: GEN('Most electrical work beyond small repairs needs a permit from your city, county or state. As the licensed contractor, you are usually the one who pulls it. Check who issues electrical permits where you work, what they cost and how to schedule inspections.') +
+        GEN('Plan for a rough-in inspection before walls are closed and a final inspection at the end. Never cover work before it is inspected. Build permit fees and inspection trips into your price, because a failed inspection costs you a return trip.') +
+        '<p>VoltCE has free code study by NEC edition and by state, which helps you pass inspections the first time.</p>' +
+        '<p><button class="bz-btn" data-go="states">Find your state\'s code edition</button></p>',
+      c: ['Find out who issues electrical permits in each area you work', 'Add permit fees to your pricing', 'Keep a record of every permit and inspection by job'] },
+    { id: 'contract', g: 1, t: 'Put every job in writing',
+      b: '<p>A signed contract or proposal protects you when a customer disputes the price, the scope or the payment.</p>' +
+        GEN('A good contract covers the scope of work, what is not included, the price, the deposit, payment terms, how change orders are handled, a rough schedule and your warranty. Many contractors give a one-year warranty on their labor, and materials carry the maker\'s warranty.') +
+        GEN('Many states require a lien notice in your contract or shortly after you start work, or you can lose your right to file a lien if the customer does not pay. Wisconsin is one of them. Look up your state\'s lien law and put the required wording in your contract and invoices.') +
+        TIP('Use a contract and invoice template drafted by a lawyer or built into your software, so the lien language, interest terms and other disclaimers are on every job.'),
+      c: ['Get a contract template with your state\'s lien language', 'Write your change order rule into it', 'Decide what warranty you will give'] },
+    { id: 'safety', g: 1, t: 'Make safety part of how you work',
+      b: GEN('Once you have employees, federal OSHA rules (or your state\'s OSHA plan) apply to your company. That covers training, protective equipment, ladder safety and lockout/tagout. NFPA 70E is the standard for electrical safe work practices and arc flash protection.') +
+        GEN('Many general contractors and commercial customers ask for your written safety program, OSHA 10 or 30 training cards and your safety record before they let you bid. Having these ready opens bigger work.'),
+      c: ['Write a simple safety program', 'Get OSHA 10 or 30 training for yourself', 'Buy arc-rated protective equipment for the work you do'] },
     { id: 'cust', t: 'Land your first customers',
       b: '<p>Start with every free option first.</p>' +
         '<ul><li><b>Word of mouth is the best thing.</b> Start with your family and work out from there. Tell people you are doing this.</li><li><b>Church and your community.</b> Ask to post it up at church and talk to people there.</li><li><b>Be vocal.</b> Post about it on Facebook.</li><li><b>Craigslist and Home Depot</b> are where Matthew\'s first customers came from.</li></ul>' +
         '<p><b>You need a website.</b> It is probably the number one thing. You need credibility, and you have to build a website to have it.</p>' +
         '<p>Once the site is up, there is a way to read your numbers and tune any ad spend so you stop paying for clicks that do not pay back. That is the paid deep dive <b>Marketing by the numbers</b>.</p>',
       c: ['Tell family, friends and church you are open for work', 'Post on Facebook', 'Build a simple website with your services, area and phone number'] },
+    { id: 'online', g: 1, t: 'Get found online and collect reviews',
+      b: GEN('Set up a free Google Business Profile with your service area, hours, phone number and photos of your work. It is often how local customers find an electrician, and it shows your reviews.') +
+        GEN('Ask every happy customer for a review right after the job, while they are glad the work is done. Reply to every review, good or bad, calmly and briefly.') +
+        TIP('Use invoicing software that asks for a review automatically when the invoice is paid.'),
+      c: ['Create your Google Business Profile', 'Add photos of your work', 'Ask your last 5 happy customers for a review'] },
     { id: 'phone', t: 'Answer every call the same way',
       b: '<p>Use one consistent script for answering the phone and for texting, every time, and always with a smile no matter what kind of day you are having.</p>' +
         TIP('"Thanks for calling (company name), this is Matthew Timler, how can I help you today?"') +
@@ -90,6 +130,56 @@
     var e = +root.querySelector('#bz-exp').value || 0, h = +root.querySelector('#bz-hrs').value || 0, m = Math.min(+root.querySelector('#bz-mar').value || 0, 80) / 100
     var be = h ? e / h : 0, r = m < 1 ? be / (1 - m) : be
     root.querySelector('#bz-rate').innerHTML = h ? 'Break-even: <b>$' + be.toFixed(2) + '/hr</b> &nbsp; With a ' + Math.round(m * 100) + '% margin: <b>$' + r.toFixed(2) + '/hr</b>' : 'Enter your billable hours.'
+  }
+
+
+  /* ---------- 1-on-1 business coaching, $200 an hour ---------- */
+  var STAGES = ['Thinking about starting', 'Doing side work', 'Licensed and just starting', 'In business 1 to 3 years', 'Growing, with employees']
+  function coachCard(where) {
+    return '<div class="bz-card bz-coach"><div><h3>Want help with your own business?</h3><p>Book one-on-one business coaching with Matthew Timler, a master electrician who started and runs his own contracting business. <b>$200 an hour.</b></p></div>' +
+      '<button class="bz-btn bz-primary" data-coach="' + where + '">See coaching</button></div>'
+  }
+  function coachView(b) {
+    b.innerHTML = '<div class="bz-card"><h2>Business coaching with Matthew</h2>' +
+      '<p>One-on-one time with a master electrician who has started and run his own electrical contracting business. Bring your real numbers and your real questions, and leave with a plan.</p>' +
+      '<div class="bz-prices"><div class="bz-pr"><b>1 hour</b><span>$200</span></div><div class="bz-pr"><b>2 hours</b><span>$400</span></div></div>' +
+      '<p><b>Good things to bring to a session:</b></p><ul>' +
+      '<li>Your hourly rate, checked against your real overhead</li><li>A quote or proposal you want reviewed before you send it</li><li>Your startup order: CPA, LLC, licensing and insurance</li>' +
+      '<li>Flat-rate pricing, deposits and payment terms</li><li>Change orders, collections and customers who will not pay</li><li>Getting your first customers and marketing on a budget</li><li>Hiring your first employee and growing past one truck</li></ul>' +
+      '<p class="bz-muted">You do not pay on this page. Send a request and you will get an email with a time and a payment link. Your session is booked once payment is received. Sessions are by video call, phone or in person. Coaching shares business experience. It is not legal, tax or accounting advice.</p></div>' +
+      '<div class="bz-card"><h3>Request a session</h3>' +
+      '<div class="bz-row"><label>Length<select id="bc-len"><option value="60">1 hour, $200</option><option value="120">2 hours, $400</option></select></label><label>How do you want to meet?<select id="bc-format"><option value="video">Video call</option><option value="phone">Phone call</option><option value="in-person">In person</option></select></label></div>' +
+      '<div class="bz-row"><label>Your name<input id="bc-name" maxlength="120" autocomplete="name"></label><label>Email<input id="bc-email" type="email" maxlength="200" autocomplete="email" placeholder="you@example.com"></label></div>' +
+      '<div class="bz-row"><label>Phone (optional)<input id="bc-phone" type="tel" maxlength="40" autocomplete="tel"></label><label>Where is your business today?<select id="bc-stage">' + STAGES.map(function (x) { return '<option>' + esc(x) + '</option>' }).join('') + '</select></label></div>' +
+      '<div class="bz-row"><label>What do you want to work on?<textarea id="bc-topic" rows="5" maxlength="2000" placeholder="Be as specific as you can: your rate, a quote, a customer problem, hiring"></textarea></label></div>' +
+      '<div class="bz-row"><label>Days and times that work for you (optional)<input id="bc-times" maxlength="600" placeholder="Example: weekday evenings after 6 Central"></label></div>' +
+      '<input id="bc-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
+      '<div id="bc-note" class="bz-msg" style="display:none"></div>' +
+      '<button class="bz-btn bz-primary" id="bc-send">Send request</button>' +
+      '<p class="bz-muted">Your details go only to Matthew and are used to schedule your session.</p></div>'
+    var u = user(); if (u && u.email) b.querySelector('#bc-email').value = u.email
+    b.querySelector('#bc-send').onclick = sendCoach
+  }
+  function sendCoach() {
+    var g = function (id) { return root.querySelector('#' + id) }, note = g('bc-note'), btn = g('bc-send')
+    var show = function (ok, t) { note.className = 'bz-msg ' + (ok ? 'ok' : 'err'); note.textContent = t; note.style.display = 'block' }
+    var name = g('bc-name').value.trim(), email = g('bc-email').value.trim(), topic = g('bc-topic').value.trim()
+    if (!name) return show(0, 'Please enter your name.')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show(0, 'Please enter a valid email so Matthew can reply.')
+    if (topic.length < 5) return show(0, 'Tell Matthew what you want to work on.')
+    if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_ANON_KEY === 'undefined') return show(0, 'Could not send right now. Please try again in a minute.')
+    var len = +g('bc-len').value
+    var body = { kind: 'business', name: name, email: email, phone: g('bc-phone').value.trim(), length: len, format: g('bc-format').value, state: g('bc-stage').value, topic: topic, times: g('bc-times').value.trim(), website: g('bc-web').value, sid: (typeof TRK !== 'undefined' && TRK.sid) || null }
+    btn.disabled = true; btn.textContent = 'Sending...'
+    fetch(SUPABASE_URL + '/functions/v1/request-session', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {} }).then(function (j) { return { r: r, j: j } }) })
+      .then(function (x) {
+        if (!x.r.ok || !x.j.ok) { show(0, x.j.error || 'Could not send right now. Please try again in a minute.'); btn.disabled = false; btn.textContent = 'Send request'; return }
+        show(1, 'Request sent. You will get an email at ' + email + ' with a time and a payment link. Your session is booked once payment is received.')
+        ;['bc-name', 'bc-phone', 'bc-topic', 'bc-times'].forEach(function (i) { g(i).value = '' })
+        btn.textContent = 'Sent'; try { trk('biz', 'coach_request', { len: len }) } catch (e) {}
+      })
+      .catch(function () { show(0, 'Could not send right now. Please try again in a minute.'); btn.disabled = false; btn.textContent = 'Send request' })
   }
 
   /* ---------- data ---------- */
@@ -119,7 +209,7 @@
   }
 
   /* ---------- views ---------- */
-  var TABS = [['start', 'Start your business'], ['deep', 'Deep dives'], ['tools', 'Rate calculator']]
+  var TABS = [['start', 'Start your business'], ['deep', 'Deep dives'], ['tools', 'Rate calculator'], ['coach', 'Coaching']]
   function shell() {
     var done = STEPS.filter(function (s) { return D.done[s.id] }).length
     root.innerHTML = '<div class="bz-wrap"><div class="bz-hero">' +
@@ -132,19 +222,21 @@
   function view() {
     var b = root.querySelector('.bz-body')
     if (S.tab === 'start') return startView(b)
+    if (S.tab === 'coach') return coachView(b)
     if (S.tab === 'tools') { b.innerHTML = rateTool(); b.querySelectorAll('input').forEach(function (i) { i.oninput = calcRate }); calcRate(); return }
     deepView(b)
   }
   function startView(b) {
     b.innerHTML = STEPS.map(function (s, i) {
       var cl = (s.c || []).map(function (c, j) { var k = s.id + ':' + j; return '<label class="bz-chk"><input type="checkbox" data-k="' + k + '"' + (D.done[k] ? ' checked' : '') + '> ' + esc(c) + '</label>' }).join('')
-      return '<details class="bz-step"' + (i === 0 && !D.done[s.id] ? ' open' : '') + '><summary><span class="bz-n' + (D.done[s.id] ? ' ok' : '') + '">' + (D.done[s.id] ? '&#10003;' : i + 1) + '</span>' + esc(s.t) + '</summary><div class="bz-sb">' + s.b +
+      return '<details class="bz-step"' + (i === 0 && !D.done[s.id] ? ' open' : '') + '><summary><span class="bz-n' + (D.done[s.id] ? ' ok' : '') + '">' + (D.done[s.id] ? '&#10003;' : i + 1) + '</span>' + esc(s.t) + (s.g ? ' <span class="bz-gtag">General info</span>' : '') + '</summary><div class="bz-sb">' + s.b +
         '<div class="bz-cl"><div class="bz-cl-h">Your checklist</div>' + cl + '</div><button class="bz-btn" data-done="' + s.id + '">' + (D.done[s.id] ? 'Mark as not done' : 'Mark this step done') + '</button></div></details>'
-    }).join('') + '<div class="bz-card bz-cta"><h3>Ready to go deeper?</h3><p>Pricing, flat-rate quotes, deposits, change orders, collections and marketing by the numbers.</p><button class="bz-btn bz-primary" data-tab2="deep">See the deep dives</button></div>'
+    }).join('') + '<div class="bz-card bz-cta"><h3>Ready to go deeper?</h3><p>Pricing, flat-rate quotes, deposits, change orders, collections and marketing by the numbers.</p><button class="bz-btn bz-primary" data-tab2="deep">See the deep dives</button></div>' + coachCard('start')
     b.querySelectorAll('[data-k]').forEach(function (x) { x.onchange = function () { D.done[x.getAttribute('data-k')] = x.checked ? 1 : 0; save(D) } })
     b.querySelectorAll('[data-done]').forEach(function (x) { x.onclick = function () { var id = x.getAttribute('data-done'); D.done[id] = D.done[id] ? 0 : 1; save(D); try { trk('biz_step', id) } catch (e) {} shell(); view(); var d = root.querySelectorAll('.bz-step')[STEPS.findIndex(function (s) { return s.id === id }) + 1]; if (d && D.done[id]) d.open = true } })
     b.querySelectorAll('[data-go]').forEach(function (x) { x.onclick = function () { showPage(x.getAttribute('data-go')) } })
     b.querySelectorAll('[data-tab2]').forEach(function (x) { x.onclick = function () { S.tab = 'deep'; shell(); view() } })
+    wireCoach(b)
   }
   function price(m) { return '$' + (m.price_cents / 100).toFixed(m.price_cents % 100 ? 2 : 0) }
   function buyBtn(m) {
@@ -166,15 +258,16 @@
       '<div class="bz-grid">' + guides.map(function (g) {
         var have = owns(g.slug)
         return '<div class="bz-card bz-mod' + (g.status === 'soon' ? ' bz-dim' : '') + '"><h3>' + esc(g.title) + '</h3><p>' + esc(g.summary) + '</p><div class="bz-buy">' +
-          (g.status === 'soon' ? '<span class="bz-soon">Coming soon</span>' : (have ? '<button class="bz-btn bz-primary" data-read="' + esc(g.slug) + '">Read it</button>' : '<button class="bz-btn" data-read="' + esc(g.slug) + '">Preview</button>' + (g.stripe_url ? '<span class="bz-price">' + price(g) + '</span>' : ''))) + '</div></div>'
+          (g.status === 'soon' ? '<span class="bz-soon">Coming soon</span>' + (isAdmin() ? ' <button class="bz-btn" data-read="' + esc(g.slug) + '">Read draft</button>' : '') : (have ? '<button class="bz-btn bz-primary" data-read="' + esc(g.slug) + '">Read it</button>' : '<button class="bz-btn" data-read="' + esc(g.slug) + '">Preview</button>' + (g.stripe_url ? '<span class="bz-price">' + price(g) + '</span>' : ''))) + '</div></div>'
       }).join('') + '</div>' +
+      coachCard('deep') +
       '<p class="bz-muted">One-time purchase, yours to keep. Sign in or create a free VoltCE account first so your purchase is saved to your account. Want a topic covered? <a href="#" data-fb>Tell us</a>.</p>'
     wire(b)
   }
   function readView(b, m) {
     var have = owns(m.slug)
     b.innerHTML = '<button class="bz-back" data-back>&larr; All deep dives</button><div class="bz-card bz-read"><h2>' + esc(m.title) + '</h2><div class="bz-content">' + (have ? '<p class="bz-muted">Loading...</p>' : '<p>' + esc(m.teaser || m.summary) + '</p>') + '</div>' +
-      (have ? '' : '<div class="bz-lock"><p>The full deep dive is ' + price(m) + ', one time.</p>' + buyBtn(m) + '</div>') + '</div>'
+      (have ? '' : '<div class="bz-lock"><p>The full deep dive is ' + price(m) + ', one time.</p>' + buyBtn(m) + '</div>') + '</div>' + coachCard('read')
     wire(b)
     if (have) fetchBody(m.slug).then(function (h) { var c = b.querySelector('.bz-content'); if (c) c.innerHTML = h || '<p>Could not load this deep dive. Reload the page and try again.</p>' })
   }
@@ -183,6 +276,10 @@
     b.querySelectorAll('[data-back]').forEach(function (x) { x.onclick = function () { S.open = null; view() } })
     b.querySelectorAll('[data-buy]').forEach(function (x) { x.onclick = function () { buy(x.getAttribute('data-buy')) } })
     b.querySelectorAll('[data-fb]').forEach(function (x) { x.onclick = function (e) { e.preventDefault(); showPage('feedback') } })
+    wireCoach(b)
+  }
+  function wireCoach(b) {
+    b.querySelectorAll('[data-coach]').forEach(function (x) { x.onclick = function () { try { trk('biz', 'coach_open', { from: x.getAttribute('data-coach') }) } catch (e) {} S.tab = 'coach'; S.open = null; S.msg = ''; shell(); view(); window.scrollTo(0, 0) } })
   }
   function buy(slug) {
     var m = (S.mods || []).find(function (x) { return x.slug === slug })
@@ -213,8 +310,10 @@
 
   window.BIZ = {
     mount: function (el) {
-      root = el; shell(); view()
+      root = el
       var p = new URLSearchParams(location.search)
+      if (p.get('tab') === 'coach') S.tab = 'coach'
+      shell(); view()
       Promise.all([fetchMods().catch(function () { S.mods = [] }), fetchOwned()]).then(function () { return p.get('unlocked') ? afterPay() : null }).then(function () { shell(); view() })
     },
     refresh: function () { if (!root) return; fetchOwned().then(function () { shell(); view() }) },
