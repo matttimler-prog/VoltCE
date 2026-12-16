@@ -1,0 +1,21 @@
+/* VoltCE leaderboards */
+.bd-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.bd-chips button{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--white);color:var(--text);cursor:pointer}
+.bd-chips button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.bd-kind{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:14px;flex-wrap:wrap}
+.bd-kind button{font:inherit;font-size:15px;padding:10px 16px;background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--muted);cursor:pointer}
+.bd-kind button.on{color:var(--text);border-bottom-color:var(--blue);font-weight:600}
+.bd-t{width:100%;border-collapse:collapse;font-size:15px}
+.bd-t th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:6px 8px}
+.bd-t th.n,.bd-t td.n{text-align:right;font-variant-numeric:tabular-nums}
+.bd-t td{padding:10px 8px;border-top:1px solid var(--gray,#eef1f4)}
+.bd-t td.rk{width:42px;font-weight:700;color:var(--blue-dark)}
+.bd-t tr:nth-child(-n+4) td.rk{font-size:17px}
+.bd-t tr.me td{background:var(--blue-light);font-weight:600}
+.bd-t td.nm{max-width:0;width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-key{font-weight:700}
+.bd-join{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bd-join p{margin:0}
+.bd-me{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:10px}
+.bd-me div{background:var(--gray,#eef1f4);border-radius:8px;padding:10px 4px}.bd-me b{display:block;font-size:22px;color:var(--blue-dark);font-family:var(--display,inherit)}.bd-me span{font-size:12px;color:var(--muted)}
+@media (max-width:560px){.bd-t .hide-s{display:none}.bd-t td,.bd-t th{padding:9px 5px}}
