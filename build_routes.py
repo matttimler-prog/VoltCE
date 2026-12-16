@@ -5,7 +5,7 @@ h = open('index.html').read()
 slugify = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 import subprocess
 TRACKED = set(subprocess.run(['git', 'ls-files'], capture_output=True, text=True).stdout.split()) if os.path.isdir('.git') else set()
-slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'leaderboards', 'course', 'wisconsin', 'florida-contractor']
+slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'leaderboards', 'pro', 'bootcamp', 'teams', 'sponsor', 'course', 'wisconsin', 'florida-contractor']
 for m in re.finditer(r"^  (\w+): \{ name: ['\"]([^'\"]+)['\"], ed: '", h, re.M):
     s = slugify(m.group(2))
     if s not in slugs: slugs.append(s)
@@ -20,7 +20,7 @@ HEAD = [
     {"source": "/sw.js", "headers": [{"key": "Cache-Control", "value": "no-cache, no-store, must-revalidate"}, {"key": "Service-Worker-Allowed", "value": "/"}]},
     {"source": "/manifest.webmanifest", "headers": [{"key": "Content-Type", "value": "application/manifest+json"}, {"key": "Cache-Control", "value": "public, max-age=3600"}]}]
 cfg = {"cleanUrls": True, "trailingSlash": False, "buildCommand": "python3 build_routes.py --pages",
-       "headers": HEAD, "rewrites": [{"source": "/(" + alt + ")", "destination": "/index.html"}, {"source": "/course/:slug", "destination": "/index.html"}]}
+       "headers": HEAD, "rewrites": [{"source": "/(" + alt + ")", "destination": "/index.html"}, {"source": "/course/:slug", "destination": "/index.html"}, {"source": "/s/:token", "destination": "/api/s?t=:token"}]}
 json.dump(cfg, open('vercel.json', 'w'), indent=2); open('vercel.json', 'a').write('\n')
 urls = ['https://voltceu.com/'] + ['https://voltceu.com/' + s for s in slugs]
 open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('  <url><loc>%s</loc></url>\n' % u for u in urls) + '</urlset>\n')
@@ -43,6 +43,10 @@ if '--pages' in sys.argv:
              'service-panel-builder': ('Service and panel builder | VoltCE', 'Free electrical service and panel builder: size breakers and wire, check voltage drop and fault current, and learn how services and distribution work.'),
              'daily-challenge': ('Daily electrician quiz challenge and leaderboard | VoltCE', 'Five free electrician exam questions every day. Score points, climb the monthly leaderboard and win free VoltCE study materials.'),
              'leaderboards': ('Electrician quiz leaderboards: most answered and best percentage | VoltCE', 'Daily, weekly, monthly and yearly leaderboards for electrician exam practice: most questions answered and best percentage. Free account to join.'),
+             'pro': ('VoltCE Pro: a personal weekly electrician exam study plan | VoltCE', 'Pro is $6.99 a month: a weekly plan built from your own results, accuracy trends, a missed-question review queue and an exam countdown. Free study tools stay free.'),
+             'bootcamp': ('30-day electrician exam bootcamp: a daily study path | VoltCE', 'A one-time $29.99 30-day study path with daily checklists, progress tracking and a completion report. No subscription.'),
+             'teams': ('Electrician exam prep for contractors and crews: team plans | VoltCE', 'Team plans for contractors: assign study work with due dates, see completion and accuracy, and export it. Plans from $99 a month for 10 people.'),
+             'sponsor': ('Sponsor the VoltCE daily electrician challenge | VoltCE', 'A clearly labeled sponsored placement beside the daily electrician exam challenge, with aggregate views and clicks only.'),
              'my-skills': ('My skills: find and train your weak spots | VoltCE', 'See your electrician exam strengths and weak spots on a graph, drill the topics you miss most, and get a step-by-step study plan.'),
              'private-session': ('One-on-one electrician exam and code help: 15 or 30 minute sessions | VoltCE', 'Book a private session with a master electrician: exam strategy, code questions and load calculations. $50 for 15 minutes or $100 for 30 minutes, by video, phone or in person.'),
              'business-builder': ('How to start an electrical contracting business: Electrical Business Builder | VoltCE', 'Free step-by-step guide to starting an electrical contracting business: CPA first, EIN, LLC, contractor license, insurance, bonding and first customers. Deep dives on pricing, getting paid and growth for $5.'),

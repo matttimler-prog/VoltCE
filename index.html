@@ -30,6 +30,8 @@
 <script src="licenses.js?v=1"></script>
 <script src="fcmodes.js?v=1"></script>
 <script src="skills-core.js?v=4"></script>
+<link rel="stylesheet" href="funnel.css?v=1">
+<script src="funnel.js?v=2"></script>
 <link rel="stylesheet" href="fxhover.css">
 <script src="fxhover.js" defer></script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -165,7 +167,7 @@
   .hero { background: transparent; color: var(--ink); padding: 56px 24px 52px; text-align: left; position: relative; overflow: hidden; }
   .hero::before { content:''; position:absolute; inset:0; background-image: radial-gradient(rgba(20,32,44,.09) 1px, transparent 1.2px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent, #000 60%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); pointer-events:none; }
   .hero-in { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; position: relative; }
-  .hero h1 { font-family: var(--display); font-size: clamp(46px, 6.4vw, 78px); font-weight: 700; line-height: .98; margin-bottom: 20px; letter-spacing: .5px; }
+  .hero h1, .hero h2.hero-h { font-family: var(--display); font-size: clamp(46px, 6.4vw, 78px); font-weight: 700; line-height: .98; margin-bottom: 20px; letter-spacing: .5px; }
   .hero p { font-size: 17px; color: var(--muted); max-width: 440px; margin: 0 0 28px; line-height: 1.65; }
   .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
   .hero-btn { padding: 13px 24px; border-radius: 6px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--ink); transition: background .15s, color .15s, transform .08s, box-shadow .15s; }
@@ -373,7 +375,7 @@
 
   @media (max-width: 600px) {
     .form-grid { grid-template-columns: 1fr; }
-    .hero h1 { font-size: 28px; }
+    .hero h1, .hero h2.hero-h { font-size: 28px; }
     .metrics { grid-template-columns: 1fr 1fr; }
     .nav-toggle { display: inline-block !important; }
     .nav-links { display: none; position: absolute; top: 54px; left: 0; right: 0; background: var(--gray); border-bottom: 2px solid var(--ink); flex-direction: column; align-items: stretch; padding: 8px 16px 14px; gap: 2px; }
@@ -392,7 +394,6 @@
 <body>
 
 <!-- ── NAV ─────────────────────────────────────────────── -->
-<div class="banner">Every donation helps us keep free classes free for people who cannot afford large courses. <a onclick="donate()">Donate</a></div>
 <nav class="nav">
   <div class="nav-logo" onclick="showPage('home')" role="link" tabindex="0" aria-label="VoltCE home" onkeydown="if(event.key==='Enter')showPage('home')"><img src="/brand/voltce-logo-light-bg.svg" alt="VoltCE" height="54"></div>
   <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">Menu</button>
@@ -845,14 +846,18 @@
       </div>
     </div>
     <button class="nav-link" onclick="showPage('courses')">Courses</button>
-    <button class="nav-link" onclick="showPage('shop')">Apparel</button>
-    <button class="nav-link" onclick="showPage('biz')">Start a business</button>
     <button class="nav-link" onclick="showPage('daily')">Daily Challenge</button>
     <button class="nav-link" onclick="showPage('boards')">Leaderboards</button>
     <button class="nav-link" onclick="showPage('session')">1-on-1 help</button>
+    <button class="nav-link" onclick="showPage('pro')">Pro</button>
     <div class="dd">
       <button class="nav-link dd-btn" aria-haspopup="true" aria-expanded="false">More <span class="caret" aria-hidden="true">▾</span></button>
       <div class="dd-menu">
+        <button class="dd-item" onclick="showPage('teams')">For teams and crews</button>
+        <button class="dd-item" onclick="showPage('bootcamp')">Exam Bootcamp</button>
+        <button class="dd-item" onclick="showPage('shop')">Apparel</button>
+        <button class="dd-item" onclick="showPage('biz')">Start a business</button>
+        <button class="dd-item" onclick="showPage('sponsor')">Sponsor the challenge</button>
         <button class="dd-item" onclick="showPage('states')">State resources</button>
         <button class="dd-item" onclick="showPage('pricing')">Pricing</button>
         <button class="dd-item" onclick="showPage('whatsnew')">What's new</button>
@@ -871,10 +876,11 @@
 
 <!-- ── HOME ─────────────────────────────────────────────── -->
 <div id="page-home" class="page active">
+  <section class="fv" id="five-hero" aria-label="Today's challenge"><div class="fv-wrap" id="five-root"><div class="fv-in"><h1 class="fv-h">Can you go 5 for 5?</h1><p class="fv-sub">Five real electrician exam questions. Free, no sign-up, answers and explanations included.</p><div class="fv-cta"><button class="fv-btn fv-primary" onclick="window.Five&amp;&amp;Five.start()">Start today's five</button><a class="fv-link" href="#panel" onclick="window.Five&&Five.browse(event)">Browse study tools</a></div></div></div></section>
   <div class="hero">
     <div class="hero-in">
       <div>
-        <h1>Free electrician exam prep</h1>
+        <h2 class="hero-h">Free electrician exam prep</h2>
         <p>Flashcards, code-article drills, load calculations and theory for the 2023 NEC, with the math and the code reference behind every answer. No sign-up. Paid CE courses open as each state approves them.</p>
         <div class="hero-btns">
           <button class="hero-btn hero-btn-primary" onclick="fcOpen()">Start with flashcards</button>
@@ -1098,6 +1104,10 @@
 <div id="page-boards" class="page">
   <div id="boards-root"></div>
 </div>
+<div id="page-pro" class="page"><div id="pro-root"></div></div>
+<div id="page-bootcamp" class="page"><div id="bootcamp-root"></div></div>
+<div id="page-teams" class="page"><div id="teams-root"></div></div>
+<div id="page-sponsor" class="page"><div id="sponsor-root"></div></div>
 <div id="page-skills" class="page">
   <div id="skills-root"></div>
 </div>
@@ -1387,6 +1397,8 @@
       </div>
       <div id="auth-alert" style="display:none" class="alert alert-error"></div>
       <div id="register-only" style="display:none">
+        <div class="form-group" id="reg-nick-wrap" style="display:none"><label class="form-label">Leaderboard name</label><input class="form-input" id="reg-nick" maxlength="24" placeholder="Shown on the leaderboards" autocomplete="nickname"></div>
+        <div id="quick-switch" style="display:none;font-size:13px;margin:0 0 12px"><a onclick="window.__quick=false;applyQuick()" style="cursor:pointer;text-decoration:underline">I am a licensed electrician and want the full sign-up</a></div>
         <div class="form-grid">
           <div class="form-group"><label class="form-label">First name</label><input class="form-input" id="reg-first" placeholder="John" autocomplete="given-name"></div>
           <div class="form-group"><label class="form-label">Last name</label><input class="form-input" id="reg-last" placeholder="Smith" autocomplete="family-name"></div>
@@ -1548,8 +1560,10 @@
       <button class="tab" onclick="switchTab(this,'admin-feedback');loadFeedbackAdmin()">Suggestions</button>
       <button class="tab" onclick="switchTab(this,'admin-sessions');loadSessionsAdmin()">Session requests</button>
       <button class="tab" onclick="switchTab(this,'admin-reviews');Reviews.loadAdmin()">Reviews</button>
+      <button class="tab" onclick="switchTab(this,'admin-biz');LabLoad.paid().then(()=>Paid.admin(document.getElementById('biz-admin-body')))">Stages and leads</button>
     </div>
     <div id="admin-insights" class="tab-pane"><div class="card"><div class="row-btns" style="margin-top:0"><b>Anonymous site usage</b><select class="form-select" id="ins-days" style="width:auto;padding:6px 10px;font-size:13px" onchange="loadInsights()"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><div id="ins-body" class="empty">Open this tab to load.</div></div></div>
+    <div id="admin-biz" class="tab-pane"><div class="card"><div class="section-title">Stage switches, email list and sponsor inquiries</div><div id="biz-admin-body" class="empty">Open this tab to load.</div></div></div>
     <div id="admin-reviews" class="tab-pane"><div class="card"><div class="section-title">Course reviews</div><p class="page-sub" style="margin-top:0">Reviews stay hidden until you approve them.</p><div id="admin-reviews-body" class="empty">Open this tab to load.</div></div></div>
     <div id="admin-sessions" class="tab-pane"><div class="card"><div class="section-title">Private session and coaching requests</div><div id="ss-body" class="empty">Open this tab to load.</div></div></div>
     <div id="admin-feedback" class="tab-pane"><div class="card"><div class="section-title">Suggestions and corrections</div><div id="fb-body" class="empty">Open this tab to load.</div></div></div>
@@ -1714,19 +1728,22 @@ async function handleAuth() {
 
   try {
     if (authMode === 'register') {
-      const first = document.getElementById('reg-first').value.trim()
-      const last = document.getElementById('reg-last').value.trim()
-      const license = document.getElementById('reg-license').value
-      const licnum = document.getElementById('reg-licnum').value.trim()
+      const quick = !!window.__quick
+      const first = quick ? document.getElementById('reg-nick').value.trim() : document.getElementById('reg-first').value.trim()
+      const last = quick ? '' : document.getElementById('reg-last').value.trim()
+      const license = quick ? 'No license yet' : document.getElementById('reg-license').value
+      const licnum = quick ? '' : document.getElementById('reg-licnum').value.trim()
       const optin = !!document.getElementById('reg-optin').checked
-      if (!first || !last) throw new Error('Enter your first and last name as they appear on your license.')
+      if (quick && first.length < 2) throw new Error('Pick a leaderboard name (at least 2 characters).')
+      if (!quick && (!first || !last)) throw new Error('Enter your first and last name as they appear on your license.')
       const noLic = license === 'No license yet'
-      if (!noLic && licnum.replace(/[^A-Za-z0-9]/g, '').length < 3) throw new Error('Enter your license number. It is required for your certificate and state records. If you do not have a license yet, pick No license yet.')
+      if (!quick && !noLic && licnum.replace(/[^A-Za-z0-9]/g, '').length < 3) throw new Error('Enter your license number. It is required for your certificate and state records. If you do not have a license yet, pick No license yet.')
       const { data, error } = await supabaseClient.auth.signUp({
         email, password: pass,
-        options: { data: { first_name: first, last_name: last, license_type: license, license_number: noLic ? '' : licnum, marketing_opt_in: optin, info_verified_at: new Date().toISOString() } }
+        options: { data: { first_name: first, last_name: last, license_type: license, license_number: noLic ? '' : licnum, marketing_opt_in: optin, info_verified_at: quick ? null : new Date().toISOString() } }
       })
       if (error) throw error
+      if (quick) { try { await supabaseClient.rpc('contest_set_name', { p_name: first }) } catch (e) {} ; if (optin) { try { await supabaseClient.rpc('lead_add', { p_email: email, p_source: 'signup' }) } catch (e) {} } }
       if (data.user) await afterLogin(data.user)
     } else {
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass })
@@ -1759,7 +1776,9 @@ async function afterLogin(user, quiet) {
   try { back = sessionStorage.getItem('vc_return'); sessionStorage.removeItem('vc_return') } catch (e) {}
   const m = back && back.match(/^\/course\/([a-z0-9-]+)/)
   if (quiet) { if (window.BIZ) BIZ.refresh(); return }
-  if (m) { window._courseSlug = m[1]; showPage('course') } else if (back === '/business-builder') { showPage('biz') } else { showPage('dashboard') }
+  const rid = back && typeof ROUTE_ID !== 'undefined' ? ROUTE_ID[back.replace(/^\//, '')] : null
+  try { window.dispatchEvent(new Event('vc-authed')) } catch (e) {}
+  if (m) { window._courseSlug = m[1]; showPage('course') } else if (back === '/business-builder') { showPage('biz') } else if (rid) { showPage(rid) } else { showPage('dashboard') }
 }
 
 function updateNavForUser(profile) {
@@ -1794,7 +1813,20 @@ function toggleAuthMode() {
     ? 'Already have an account? <a onclick="toggleAuthMode()">Sign in</a>'
     : 'Don\'t have an account? <a onclick="toggleAuthMode()">Create one free</a>'
   document.getElementById('auth-alert').style.display = 'none'
+  applyQuick()
 }
+function applyQuick() {
+  const q = !!window.__quick && authMode === 'register', g = id => document.getElementById(id)
+  const grid = document.querySelector('#register-only .form-grid'); if (grid) grid.style.display = q ? 'none' : ''
+  const lic = g('reg-license') && g('reg-license').closest('.form-group'); if (lic) lic.style.display = q ? 'none' : ''
+  const ln = g('reg-licnum-wrap'); if (ln) ln.style.display = q ? 'none' : ''
+  if (q) { const nn = g('reg-nolic-note'); if (nn) nn.style.display = 'none' }
+  const nw = g('reg-nick-wrap'); if (nw) nw.style.display = q ? '' : 'none'
+  const qs = g('quick-switch'); if (qs) qs.style.display = q ? '' : 'none'
+  if (authMode === 'register') g('auth-subtitle').textContent = q ? 'Just an email, a password and a leaderboard name. Free, no payment details.' : 'Start earning CEUs today'
+  if (!q && g('reg-license')) g('reg-license').dispatchEvent(new Event('change', { bubbles: true }))
+}
+function quickSignup() { window.__quick = true; showPage('auth'); if (authMode !== 'register') toggleAuthMode(); applyQuick() }
 
 document.addEventListener('change', function (e) {
   if (!e.target || e.target.id !== 'reg-license') return
@@ -3180,6 +3212,7 @@ const LabLoad = (() => {
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=4']) },
     skills() { css('skills.css?v=1'); return seq(['skills.js?v=2']) },
     boards() { css('skills.css?v=1'); css('boards.css?v=2'); return seq(['boards.js?v=4']) },
+    paid() { css('paid.css?v=1'); return seq(['bootcamp-data.js?v=1', 'paid.js?v=1']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
     ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
@@ -3210,6 +3243,10 @@ function showPage(id) {
   if (id === 'daily') LabLoad.daily().then(() => { Daily.mount(document.getElementById('daily-root')) }).catch(() => { document.getElementById('daily-root').innerHTML = '<div style="padding:40px">Could not load the challenge. Check your connection and reload.</div>' })
   if (id === 'skills') LabLoad.skills().then(() => { Skills.mount(document.getElementById('skills-root')) }).catch(() => { document.getElementById('skills-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
   if (id === 'home') homeBoard()
+  if (id === 'pro') LabLoad.paid().then(() => { Paid.pro(document.getElementById('pro-root')) }).catch(() => { document.getElementById('pro-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
+  if (id === 'bootcamp') LabLoad.paid().then(() => { Paid.bootcamp(document.getElementById('bootcamp-root')) }).catch(() => { document.getElementById('bootcamp-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
+  if (id === 'teams') LabLoad.paid().then(() => { Paid.teams(document.getElementById('teams-root')) }).catch(() => { document.getElementById('teams-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
+  if (id === 'sponsor') LabLoad.paid().then(() => { Paid.sponsor(document.getElementById('sponsor-root')) }).catch(() => { document.getElementById('sponsor-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
   if (id === 'boards') LabLoad.boards().then(() => { Boards.mount(document.getElementById('boards-root')) }).catch(() => { document.getElementById('boards-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
   if (id === 'shop') LabLoad.shop().then(() => { Shop.mount(document.getElementById('shop-root')) }).catch(() => { const r = document.getElementById('shop-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the apparel page. Please refresh.</div>' })
   if (id === 'biz') LabLoad.biz().then(() => { BIZ.mount(document.getElementById('biz-root')) }).catch(() => { const r = document.getElementById('biz-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the business builder. Check your connection and reload.</div>' })
@@ -3222,6 +3259,7 @@ function showPage(id) {
 }
 
 const WHATS_NEW = [
+  ['Dec 16, 2026', 'Can you go 5 for 5?', 'The home page now opens with today\u2019s five questions: free, no sign-up, with answers and explanations. Create a free account to be on the leaderboard and to share your score card. New: VoltCE Pro ($6.99 a month), the 30-day Exam Bootcamp ($29.99 once), team plans for contractors, and sponsor inquiries.'],
   ['Dec 16, 2026', 'Leaderboards', 'Daily, weekly, monthly and yearly leaderboards for most questions answered, plus best percentage for the day, week and month. Create a free account to be on them. Flashcards now also have multiple-choice and type-the-answer modes.'],
   ['Dec 16, 2026', 'Daily Challenge, leaderboard and My skills', 'Five free questions every day with a live leaderboard (a test run now, free study-material prizes for the January 1 to 30 challenge). My skills draws your strengths and weak spots on a graph, trains the topics you miss, and builds a personalized step-by-step study plan for $2.99.'],
   ['Dec 12, 2026', 'Business coaching and more startup steps', 'The Electrical Business Builder now has one-on-one business coaching with the founder at $200 an hour, plus new startup steps on budgeting, bookkeeping and taxes, supply house accounts, permits, contracts and lien notices, safety, and getting reviews online.'],
@@ -3250,8 +3288,10 @@ function renderWhatsNew() {
 // ── ROUTES: one real address per page (voltceu.com/michigan). vercel.json serves index.html for these paths ──
 const UTM_LAND = (() => { try { const p = new URLSearchParams(location.search), o = {}; ['source', 'medium', 'campaign', 'content'].forEach(k => { const v = p.get('utm_' + k); if (v) o[k] = v.slice(0, 60) }); return Object.keys(o).length ? o : null } catch (e) { return null } })()
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+try { window.__paid = /[?&]paid=1/.test(location.search); const j = new URLSearchParams(location.search).get('join'); if (j) { sessionStorage.setItem('vc_join', j.replace(/[^a-z0-9]/gi, '').slice(0, 20)); if (location.pathname !== '/teams') setTimeout(() => showPage('teams'), 400) } } catch (e) {}
+window.addEventListener('load', () => { try { if (window.Five) Five.mount(document.getElementById('five-root')) } catch (e) {} })
 const ROUTES = (() => {
-  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
+  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', pro: 'pro', bootcamp: 'bootcamp', teams: 'teams', sponsor: 'sponsor', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
   Object.keys(ST_CFG).forEach(id => { r[id] = slugify(ST_CFG[id].name) })
   return r
 })()
@@ -3280,6 +3320,10 @@ function routeMeta(id) {
   else if (id === 'daily') { t = 'Daily electrician quiz challenge and leaderboard | VoltCE'; d = 'Five free electrician exam questions every day. Score points, climb the monthly leaderboard and win free VoltCE study materials.' }
   else if (id === 'skills') { t = 'My skills: find and train your weak spots | VoltCE'; d = 'See your electrician exam strengths and weak spots on a graph, drill the topics you miss most, and get a step-by-step study plan.' }
   else if (id === 'boards') { t = 'Electrician quiz leaderboards: most answered and best percentage | VoltCE'; d = 'Daily, weekly, monthly and yearly leaderboards for electrician exam practice: most questions answered and best percentage. Free account to join.' }
+  else if (id === 'pro') { t = 'VoltCE Pro: a personal weekly electrician exam study plan | VoltCE'; d = 'Pro is $6.99 a month: a weekly plan built from your own results, accuracy trends, a missed-question review queue and an exam countdown. Free study tools stay free.' }
+  else if (id === 'bootcamp') { t = '30-day electrician exam bootcamp: a daily study path | VoltCE'; d = 'A one-time $29.99 30-day study path with daily checklists, progress tracking and a completion report. No subscription.' }
+  else if (id === 'teams') { t = 'Electrician exam prep for contractors and crews: team plans | VoltCE'; d = 'Team plans for contractors: assign study work with due dates, see completion and accuracy, and export it. Plans from $99 a month for 10 people.' }
+  else if (id === 'sponsor') { t = 'Sponsor the VoltCE daily electrician challenge | VoltCE'; d = 'A clearly labeled sponsored placement beside the daily electrician exam challenge, with aggregate views and clicks only.' }
   else if (id === 'shop') { t = 'VoltCE apparel: electrician shirts and gear | VoltCE'; d = 'Original electrician apparel designs: funny electrical shirts, VoltCE designs and formula designs like Ohm\'s law.' }
   else if (id === 'proc') { t = 'How to pass the journeyman or master electrician exam: a test-taking process | VoltCE'; d = 'A free test-taking process for the electrician exam: memorize the major NEC articles, master the keyword index, then work the test in three passes and track what you are certain of.' }
   else if (id === 'whatsnew') { t = "What's new on VoltCE"; d = 'Recent additions to VoltCE: new labs, study tools, reminders and the installable app.' }
