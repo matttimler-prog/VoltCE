@@ -2092,10 +2092,10 @@ function prepCta() {
     <div style="font-size:14px"><b>Want the paid CE courses when they open?</b><div style="font-size:13px;color:var(--muted)">Create a free account and we will tell you the day each course is approved.</div></div>
     <div><button class="btn-sm" onclick="showPage('auth')">Create free account</button> <button class="btn-sm" onclick="showPage('support')">Support VoltCE</button></div></div>`
 }
-function prepMark(ok) { try { const q = prepBank()[PREP.order[PREP.i % PREP.order.length]], lb = String(q.ar || q.c || 'Safety and grounding').slice(0, 60); SK.rec(SK.sectorOf('prep', lb), lb, !!ok) } catch (e) {}; stepCard(1) }
+function prepMark(ok) { try { const q = prepBank()[PREP.order[PREP.i % PREP.order.length]], lb = String(q.ar || q.c || 'Safety and grounding').slice(0, 60); trk('ans', 'prep', { t: 'practice', b: 'prep', c: lb, ok: ok ? 1 : 0 }) } catch (e) {}; stepCard(1) }
 function flipCard() { PREP.flipped = !PREP.flipped; renderPrep() }
 function stepCard(d) { const n = PREP.order.length; PREP.i = (PREP.i + d + n) % n; PREP.flipped = false; renderPrep() }
-function pickAnswer(k) { const q = prepBank()[PREP.order[PREP.qi]]; PREP.sel = k; PREP.answered = true; PREP.done++; if (k === q.a) PREP.score++; try { const lb = String(q.ar || q.c || 'Safety and grounding').slice(0, 60); SK.rec(SK.sectorOf('prep', lb), lb, k === q.a) } catch (e) {}; try { window.AnsFX && AnsFX.play(k === q.a) } catch (e) {} renderPrep() }
+function pickAnswer(k) { const q = prepBank()[PREP.order[PREP.qi]]; PREP.sel = k; PREP.answered = true; PREP.done++; if (k === q.a) PREP.score++; try { const lb = String(q.ar || q.c || 'Safety and grounding').slice(0, 60); trk('ans', 'prep', { t: 'practice', b: 'prep', c: lb, ok: k === q.a ? 1 : 0 }) } catch (e) {}; try { window.AnsFX && AnsFX.play(k === q.a) } catch (e) {} renderPrep() }
 function nextQuestion() { PREP.qi++; PREP.answered = false; renderPrep() }
 
 // ── PRACTICE ENGINE (calc + code articles, with timer) ─────
@@ -2648,7 +2648,7 @@ function fcRender() {
     <div class="row-btns">${FC.flipped ? '<button class="btn-sm" onclick="fcMark(false)">Review again</button><button class="btn-primary" style="width:auto;padding:9px 18px" onclick="fcMark(true)">Got it</button>' : '<button class="btn-sm" onclick="fcFlip()">Show answer</button>'}</div>`
 }
 function fcFlip() { FC.flipped = !FC.flipped; fcRender() }
-function fcMark(ok) { trk('card', 'fc', { t: 'fc', c: (FC.deck[FC.i].c || '').slice(0, 40), ok: ok ? 1 : 0 }); if (ok) FC.known++; else FC.again.push(FC.deck[FC.i]); FC.i++; FC.flipped = false; fcRender() }
+function fcMark(ok) { const qm = FCM.mode() !== 'flip'; trk('card', 'fc', { t: 'fc', c: (FC.deck[FC.i].c || '').slice(0, 40), ok: ok ? 1 : 0, q: qm ? 1 : 0 }); if (qm) { try { const lb = String(FC.deck[FC.i].c || 'Code').slice(0, 60); SK.rec(SK.sectorOf('fc', lb), lb, !!ok) } catch (e) {} }; if (ok) FC.known++; else FC.again.push(FC.deck[FC.i]); FC.i++; FC.flipped = false; fcRender() }
 function fcReview() { FC.deck = shuffle(FC.again.map((_, i) => i)).map(i => FC.again[i]); FC.i = 0; FC.known = 0; FC.again = []; FC.flipped = false; fcRender() }
 
 // index lookup drill
@@ -2795,7 +2795,7 @@ function sfRender() {
     <div class="row-btns">${SF.flipped ? '<button class="btn-sm" onclick="sfMark(false)">Review again</button><button class="btn-primary" style="width:auto;padding:9px 18px" onclick="sfMark(true)">Got it</button>' : '<button class="btn-sm" onclick="sfFlip()">Show answer</button>'}</div>`
 }
 function sfFlip() { SF.flipped = !SF.flipped; sfRender() }
-function sfMark(ok) { try { trk('card', 'stfc', { t: 'fc', c: (SF.deck[SF.i].c || '').slice(0, 40), ok: ok ? 1 : 0 }) } catch (e) {} if (ok) SF.known++; else SF.again.push(SF.deck[SF.i]); SF.i++; SF.flipped = false; sfRender() }
+function sfMark(ok) { try { const qm = FCM.mode() !== 'flip'; trk('card', 'stfc', { t: 'fc', c: (SF.deck[SF.i].c || '').slice(0, 40), ok: ok ? 1 : 0, q: qm ? 1 : 0 }); if (qm) { const lb = String(SF.deck[SF.i].c || 'Code').slice(0, 60); SK.rec(SK.sectorOf('fc', lb), lb, !!ok) } } catch (e) {} if (ok) SF.known++; else SF.again.push(SF.deck[SF.i]); SF.i++; SF.flipped = false; sfRender() }
 function sfReview() { SF.deck = shuffle(SF.again.map((_, i) => i)).map(i => SF.again[i]); SF.i = 0; SF.known = 0; SF.again = []; SF.flipped = false; sfRender() }
 // keyword index lookup, filtered to the state's code edition
 function stIdxOpen(id) {
@@ -3178,7 +3178,7 @@ const LabLoad = (() => {
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=4']) },
     skills() { css('skills.css?v=1'); return seq(['skills.js?v=2']) },
-    boards() { css('skills.css?v=1'); css('boards.css?v=1'); return seq(['boards.js?v=1']) },
+    boards() { css('skills.css?v=1'); css('boards.css?v=1'); return seq(['boards.js?v=2']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
     ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
