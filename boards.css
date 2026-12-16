@@ -19,3 +19,20 @@
 .bd-me{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:10px}
 .bd-me div{background:var(--gray,#eef1f4);border-radius:8px;padding:10px 4px}.bd-me b{display:block;font-size:22px;color:var(--blue-dark);font-family:var(--display,inherit)}.bd-me span{font-size:12px;color:var(--muted)}
 @media (max-width:560px){.bd-t .hide-s{display:none}.bd-t td,.bd-t th{padding:9px 5px}}
+
+/* home page panel */
+.hb{background:var(--white);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.hb:empty{display:none}
+.hb-in{max-width:1100px;margin:0 auto;padding:26px 24px 28px}
+.hb-head{display:flex;gap:16px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.hb-head h2{margin:0 0 4px;font-size:26px;font-family:var(--display,inherit)}.hb-head p{margin:0;color:var(--muted);font-size:15px;max-width:520px}
+.hb-head .bd-chips{margin:0}
+.hb-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:760px){.hb-cols{grid-template-columns:1fr}.hb-in{padding:22px 16px 24px}}
+.hb-col{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--white)}
+.hb-col h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.hb-col h3 small{font-weight:400;font-size:12px;color:var(--muted)}
+.hb-list{list-style:none;margin:0;padding:0}.hb-list li{display:flex;gap:10px;align-items:baseline;padding:9px 4px;border-top:1px solid var(--gray,#eef1f4);font-size:15px}
+.hb-list li:first-child{border-top:none}.hb-list li b{width:22px;color:var(--blue-dark)}.hb-list li:nth-child(-n+3) b{font-size:17px}
+.hb-list li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-list li em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.hb-list li.me{background:var(--blue-light);border-radius:6px}
+.hb-empty{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.5}
+.hb-cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
