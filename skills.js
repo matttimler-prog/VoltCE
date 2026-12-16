@@ -212,7 +212,7 @@
     build: function () {
       var c = db(); if (!c || S.busy) return
       S.busy = true; S.msg = ''; draw()
-      SK.flush().then(function () { return c.rpc('plan_build') }).then(function (r) {
+      SK.flush().then(function () { return VSess() }).then(function () { return c.rpc('plan_build') }).then(function (r) {
         S.busy = false
         if (r && r.error) { S.msg = r.error.message; S.err = true } else { S.msg = 'Your plan is ready below.'; S.err = false }
         return loadPlanStatus()

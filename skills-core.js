@@ -1,3 +1,15 @@
+/* Make sure the browser holds a live login token before calling a signed-in-only function. */
+window.VSess = function () {
+  var c = typeof supabaseClient !== 'undefined' ? supabaseClient : null
+  if (!c) return Promise.resolve(false)
+  if (!c.auth || typeof c.auth.getSession !== 'function') return Promise.resolve(true)
+  return c.auth.getSession().then(function (r) {
+    var s = r && r.data && r.data.session
+    if (s && s.expires_at * 1000 > Date.now() + 30000) return true
+    if (typeof c.auth.refreshSession !== 'function') return false
+    return c.auth.refreshSession().then(function (r2) { return !!(r2 && r2.data && r2.data.session) }, function () { return false })
+  }, function () { return false })
+};
 /* VoltCE skills tracker, coaching popup and daily-challenge leaderboard rail.
    Loaded on every page. Skill totals are kept in this browser; when signed in they are also saved to the account (skill_record). */
 (function () {
@@ -79,7 +91,7 @@
   function summary() {
     var c = db()
     if (!c || !uid()) return Promise.resolve(totals())
-    return flush().then(function () { return c.rpc('skill_summary') }).then(function (r) {
+    return flush().then(function () { return VSess() }).then(function () { return c.rpc('skill_summary') }).then(function (r) {
       if (!r || r.error || !r.data) return totals()
       var d = r.data, by = {}
       SECTORS.forEach(function (s) { by[s] = { sector: s, asked: 0, correct: 0 } })

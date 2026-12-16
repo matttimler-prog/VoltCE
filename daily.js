@@ -16,7 +16,7 @@
 
   function loadAll() {
     var c = db(); if (!c) return Promise.resolve()
-    return Promise.all([c.rpc('contest_status'), c.rpc('contest_leaderboard', { p_limit: 25 })]).then(function (r) {
+    return (user() ? VSess() : Promise.resolve(true)).then(function () { return Promise.all([c.rpc('contest_status'), c.rpc('contest_leaderboard', { p_limit: 25 })]) }).then(function (r) {
       S.st = r[0] && r[0].data || null; S.lb = r[1] && r[1].data || null
     }, function () { S.msg = 'Could not reach the server. Check your connection and try again.' })
   }
@@ -84,7 +84,7 @@
   function draw() {
     if (!root) return
     var st = S.st, u = user(), h = '<div class="dc-wrap"><h1>Daily Challenge</h1><p class="dc-lead">5 free electrician questions every day. Score points, climb the monthly leaderboard, and win free VoltCE study materials.</p>'
-    if (S.msg) h += '<div class="alert alert-success" role="status">' + esc(S.msg) + '</div>'
+    if (S.msg) h += '<div class="alert alert-success" role="status">' + esc(S.msg) + (/sign-in expired/.test(S.msg) ? ' <button class="btn-primary" style="max-width:200px;margin-top:8px" onclick="Daily.signin()">Sign in again</button>' : '') + '</div>'
     h += '<div class="dc-cols"><div>'
     if (!u) {
       h += '<div class="dc-card"><h2>Sign in to play</h2><p>You need a free account so we can keep your score and contact the monthly winner.</p><button class="btn-primary" style="max-width:260px" onclick="Daily.signin()">Sign in or create an account</button></div>'
@@ -121,10 +121,11 @@
     next: function () {
       var c = db(); if (!c || S.busy) return
       S.busy = true; S.res = null; S.sel = -1; draw()
-      c.rpc('contest_next').then(function (r) {
+      VSess().then(function (ok) { if (!ok) return { error: { message: 'AUTH' } }; return c.rpc('contest_next') }).then(function (r) {
         S.busy = false
         var d = r && r.data
-        if (r && r.error) { S.msg = 'Could not load a question: ' + r.error.message; S.q = null }
+        if (r && r.error && /AUTH|permission denied|JWT/i.test(r.error.message)) { S.msg = 'Your sign-in expired. Please sign in again to keep playing.'; S.q = null }
+        else if (r && r.error) { S.msg = 'Could not load a question: ' + r.error.message; S.q = null }
         else if (d && d.question) { S.q = d.question; S.st = d.status || S.st }
         else if (d && d.limit) { S.q = null; S.done = true; S.msg = '' }
         else if (d && d.exhausted) { S.q = null; S.msg = 'You have answered every question we have. New ones are added regularly.' }
@@ -135,7 +136,7 @@
     pick: function (k) {
       var c = db(); if (!c || !S.q || S.res || S.busy) return
       S.busy = true; S.sel = k; draw()
-      c.rpc('contest_answer', { p_question: S.q.id, p_choice: k }).then(function (r) {
+      VSess().then(function (ok) { if (!ok) return { error: { message: 'Your sign-in expired. Please sign in again.' } }; return c.rpc('contest_answer', { p_question: S.q.id, p_choice: k }) }).then(function (r) {
         S.busy = false
         var d = r && r.data
         if (!d || (r && r.error)) { S.msg = r && r.error ? r.error.message : 'Could not record that answer.'; S.sel = -1 }
@@ -147,7 +148,7 @@
     setName: function () {
       var c = db(), v = (document.getElementById('dc-name') || {}).value || '', m = document.getElementById('dc-name-msg')
       if (!c) return
-      c.rpc('contest_set_name', { p_name: v }).then(function (r) {
+      VSess().then(function () { return c.rpc('contest_set_name', { p_name: v }) }).then(function (r) {
         if (r && r.error) { if (m) m.textContent = r.error.message; return }
         try { currentProfile.contest_name = v.trim() || null } catch (e) {}
         if (m) m.textContent = 'Saved.'
