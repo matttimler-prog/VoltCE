@@ -28,6 +28,7 @@
 <script src="stats.js"></script>
 <script src="tts.js?v=1"></script>
 <script src="licenses.js?v=1"></script>
+<script src="fcmodes.js?v=1"></script>
 <script src="skills-core.js?v=2"></script>
 <link rel="stylesheet" href="fxhover.css">
 <script src="fxhover.js" defer></script>
@@ -2036,6 +2037,7 @@ function prepMode(m, btn) {
   resetPrep()
 }
 function resetPrep() {
+  FCM.reset()
   PREP.i = 0; PREP.flipped = false; PREP.qi = 0; PREP.answered = false; PREP.score = 0; PREP.done = 0
   PREP.order = shuffle(prepBank().map((_, k) => k))
   renderPrep()
@@ -2053,9 +2055,13 @@ function renderPrep() {
   const list = prepBank()
   if (!list.length) { body.innerHTML = '<div class="empty">No questions in this topic.</div>'; return }
   if (PREP.mode === 'flash') {
-    const q = list[PREP.order[PREP.i % PREP.order.length]]
-    body.innerHTML = Speak.card('PREPF', renderPrep, () => ({ key: 'pf:' + PREP.i + ':' + PREP.flipped, text: PREP.flipped ? 'Answer. ' + q.o[q.a] + '. ' + (q.e || '') : q.q })) + `<div class="flash" onclick="flipCard()">
-        <div class="side">${PREP.flipped ? 'Answer' : 'Question'} · ${esc(q.c)}</div>
+    const q = list[PREP.order[PREP.i % PREP.order.length]], fm = FCM.mode() !== 'flip', fid = 'pf:' + PREP.i + ':' + q.q, rev = fm ? FCM.done(fid) : PREP.flipped
+    const card = { f: q.q, b: q.o[q.a], h: q.e, c: q.c, opts: q.o, ai: q.a }
+    const lab = FCM.label(card, rev)
+    const say = () => ({ key: 'pf:' + PREP.i + ':' + rev + ':' + FCM.mode(), text: rev ? 'Answer. ' + q.o[q.a] + '. ' + (q.e || '') : q.q })
+    if (fm) { body.innerHTML = FCM.bar('renderPrep') + Speak.card('PREPF', renderPrep, say) + `<div style="font-size:12px;color:var(--muted);margin:10px 0">Card ${(PREP.i % PREP.order.length) + 1} of ${PREP.order.length}${lab ? ' · ' + esc(lab) : ''}</div>` + FCM.area({ id: fid, render: 'renderPrep', mark: 'prepMark', card, pool: [], front: esc(q.q) }) + prepCta(); return }
+    body.innerHTML = FCM.bar('renderPrep') + Speak.card('PREPF', renderPrep, say) + `<div class="flash" onclick="flipCard()">
+        <div class="side">${PREP.flipped ? 'Answer' : 'Question'}${lab ? ' · ' + esc(lab) : ''}</div>
         ${PREP.flipped ? `<div class="ans">${esc(q.o[q.a])}</div><div>${esc(q.e)}</div>` : `<div class="big">${esc(q.q)}</div>`}
       </div>
       <div class="row-btns">
@@ -2082,6 +2088,7 @@ function prepCta() {
     <div style="font-size:14px"><b>Want the paid CE courses when they open?</b><div style="font-size:13px;color:var(--muted)">Create a free account and we will tell you the day each course is approved.</div></div>
     <div><button class="btn-sm" onclick="showPage('auth')">Create free account</button> <button class="btn-sm" onclick="showPage('support')">Support VoltCE</button></div></div>`
 }
+function prepMark(ok) { try { const q = prepBank()[PREP.order[PREP.i % PREP.order.length]], lb = String(q.ar || q.c || 'Safety and grounding').slice(0, 60); SK.rec(SK.sectorOf('prep', lb), lb, !!ok) } catch (e) {}; stepCard(1) }
 function flipCard() { PREP.flipped = !PREP.flipped; renderPrep() }
 function stepCard(d) { const n = PREP.order.length; PREP.i = (PREP.i + d + n) % n; PREP.flipped = false; renderPrep() }
 function pickAnswer(k) { const q = prepBank()[PREP.order[PREP.qi]]; PREP.sel = k; PREP.answered = true; PREP.done++; if (k === q.a) PREP.score++; try { const lb = String(q.ar || q.c || 'Safety and grounding').slice(0, 60); SK.rec(SK.sectorOf('prep', lb), lb, k === q.a) } catch (e) {}; try { window.AnsFX && AnsFX.play(k === q.a) } catch (e) {} renderPrep() }
@@ -2612,7 +2619,7 @@ function fcStart() {
   document.getElementById('fc-cats').innerHTML = FC.level === 'rand' ? '' : `<div class="row-btns" style="margin-bottom:8px"><button class="btn-sm cat-chip ${FC.cat === 'All' ? 'active' : ''}" onclick="fcSetCat(-1)">All in this set (${pool.length})</button></div>` + (FC.level === 'code' || FC.level === 'names' || FC.level === 'm25' ? chapterBlocks(FC.cats.map(c => [c, pool.filter(x => x.c === c).length]), FC.cat, (c, i) => `onclick="fcSetCat(${i})"`, { unit: 'cards', chap: i => `fcSetChapter(${i})` }) : `<div class="row-btns">${FC.cats.map((c, k) => `<button class="btn-sm cat-chip ${FC.cat === c ? 'active' : ''}" onclick="fcSetCat(${k})">${esc(c)}</button>`).join('')}</div>`)
   let d = pool.filter(x => FC.cat === 'All' || (FC.cat.startsWith('__ch:') ? chapterOf(x.c) === CH_NAMES[+FC.cat.slice(5)] : x.c === FC.cat))
   const sh = document.getElementById('fc-shuf'); if (FC.level === 'rand' || (sh && sh.checked)) d = shuffle(d.map((_, i) => i)).map(i => d[i])
-  FC.deck = d; FC.i = 0; FC.flipped = false; FC.known = 0; FC.again = []
+  FC.deck = d; FC.i = 0; FC.flipped = false; FC.known = 0; FC.again = []; FCM.reset()
   window._topic_fc = FC.cat === 'All' || FC.cat.startsWith('__ch:') ? '' : FC.cat; setCorner('fc', window._topic_fc)
   { const pg = document.getElementById('page-fc'); let el = pg.querySelector('.pq-launch'); if (!el) { const sub = pg.querySelector('.page-sub'); el = document.createElement('div'); el.className = 'pq-launch'; sub.after(el) }
     el.innerHTML = FC.level === 'names' || FC.level === 'm25' ? `<button class="btn-sm" onclick="PQ.start('${FC.level === 'names' && FC.scope === 'all' ? 'namesA' : 'namesM'}','All')">Take an article-names quiz (${FC.level === 'names' && FC.scope === 'all' ? 'all articles' : 'major 25'})</button>` : '' }
@@ -2628,8 +2635,11 @@ function fcRender() {
       <div class="row-btns" style="justify-content:center">${FC.again.length ? '<button class="btn-primary" style="max-width:220px" onclick="fcReview()">Review those cards</button>' : ''}<button class="btn-sm" onclick="fcStart()">Start over</button></div></div>`
     return
   }
-  const c = FC.deck[FC.i]
-  b.innerHTML = Speak.card('FCT', fcRender, () => ({ key: 'fc:' + FC.i + ':' + FC.flipped, text: FC.flipped ? 'Answer. ' + c.b + ' ' + (c.h || '') : c.f })) + `<div style="font-size:12px;color:var(--muted);margin:10px 0">Card ${FC.i + 1} of ${FC.deck.length} · ${esc(c.c)}</div>
+  const c = FC.deck[FC.i], fm = FCM.mode() !== 'flip', fid = 'fc:' + FC.i + ':' + c.f, rev = fm ? FCM.done(fid) : FC.flipped
+  const hd = `<div style="font-size:12px;color:var(--muted);margin:10px 0">Card ${FC.i + 1} of ${FC.deck.length}${FCM.label(c, rev) ? ' · ' + esc(FCM.label(c, rev)) : ''}</div>`
+  const say = () => ({ key: 'fc:' + FC.i + ':' + rev + ':' + FCM.mode(), text: rev ? 'Answer. ' + c.b + ' ' + (c.h || '') : c.f })
+  if (fm) { b.innerHTML = FCM.bar('fcRender') + Speak.card('FCT', fcRender, say) + hd + FCM.area({ id: fid, render: 'fcRender', mark: 'fcMark', card: { f: c.f, b: c.b, h: c.h, r: c.r, c: c.c }, pool: fcPool, front: esc(c.f) }); return }
+  b.innerHTML = FCM.bar('fcRender') + Speak.card('FCT', fcRender, say) + hd + `
     <div class="flash" onclick="fcFlip()">${FC.flipped ? `<div class="side">Answer</div><div class="big" style="font-weight:500;font-size:17px">${esc(c.b)}</div>${c.h ? `<div style="margin-top:10px;font-size:13px;color:var(--muted)">${esc(c.h)}</div>` : ''}<div style="margin-top:12px;font-size:12px;color:var(--muted)">Reference: ${esc(c.r || '')}</div>` : `<div class="side">Question</div><div class="big">${esc(c.f)}</div><div style="margin-top:12px;font-size:12px;color:var(--muted)">Tap to flip</div>`}</div>
     <div class="row-btns">${FC.flipped ? '<button class="btn-sm" onclick="fcMark(false)">Review again</button><button class="btn-primary" style="width:auto;padding:9px 18px" onclick="fcMark(true)">Got it</button>' : '<button class="btn-sm" onclick="fcFlip()">Show answer</button>'}</div>`
 }
@@ -2760,7 +2770,7 @@ function sfStart() {
     <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="stfc-shuf" ${SF.shuf === false ? '' : 'checked'} onchange="SF.shuf=this.checked;sfStart()"> Shuffle</label>`
   let d = pool.filter(x => SF.cat === 'All' || x.c === SF.cat)
   if (SF.shuf !== false) d = shuffle(d.map((_, i) => i)).map(i => d[i])
-  SF.deck = d; SF.i = 0; SF.flipped = false; SF.known = 0; SF.again = []
+  SF.deck = d; SF.i = 0; SF.flipped = false; SF.known = 0; SF.again = []; FCM.reset()
   try { trk('start', 'stfc', { t: 'fc', c: (id + ':' + SF.set).slice(0, 40) }) } catch (e) {}
   sfRender()
 }
@@ -2772,8 +2782,11 @@ function sfRender() {
       <div class="row-btns" style="justify-content:center">${SF.again.length ? '<button class="btn-primary" style="max-width:220px" onclick="sfReview()">Review those cards</button>' : ''}<button class="btn-sm" onclick="sfStart()">Start over</button></div></div>`
     return
   }
-  const c = SF.deck[SF.i]
-  b.innerHTML = Speak.card('SFT', sfRender, () => ({ key: 'sf:' + SF.i + ':' + SF.flipped, text: SF.flipped ? 'Answer. ' + c.b + ' ' + (c.h || '') : c.f })) + `<div style="font-size:12px;color:var(--muted);margin:10px 0">Card ${SF.i + 1} of ${SF.deck.length} · ${esc(c.c)}</div>
+  const c = SF.deck[SF.i], fm = FCM.mode() !== 'flip', fid = 'sf:' + SF.i + ':' + c.f, rev = fm ? FCM.done(fid) : SF.flipped
+  const hd = `<div style="font-size:12px;color:var(--muted);margin:10px 0">Card ${SF.i + 1} of ${SF.deck.length}${FCM.label(c, rev) ? ' · ' + esc(FCM.label(c, rev)) : ''}</div>`
+  const say = () => ({ key: 'sf:' + SF.i + ':' + rev + ':' + FCM.mode(), text: rev ? 'Answer. ' + c.b + ' ' + (c.h || '') : c.f })
+  if (fm) { b.innerHTML = FCM.bar('sfRender') + Speak.card('SFT', sfRender, say) + hd + FCM.area({ id: fid, render: 'sfRender', mark: 'sfMark', card: { f: c.f, b: c.b, h: c.h, r: c.r, c: c.c }, pool: () => sfPool(SF.id, SF.set), front: esc(c.f) }); return }
+  b.innerHTML = FCM.bar('sfRender') + Speak.card('SFT', sfRender, say) + hd + `
     <div class="flash" onclick="sfFlip()">${SF.flipped ? `<div class="side">Answer</div><div class="big" style="font-weight:500;font-size:17px">${esc(c.b)}</div>${c.h ? `<div style="margin-top:10px;font-size:13px;color:var(--muted)">${esc(c.h)}</div>` : ''}${c.r ? `<div style="margin-top:12px;font-size:12px;color:var(--muted)">${esc(c.r)}</div>` : ''}` : `<div class="side">Question</div><div class="big" style="font-size:17px">${esc(c.f)}</div>`}</div>
     <div class="row-btns">${SF.flipped ? '<button class="btn-sm" onclick="sfMark(false)">Review again</button><button class="btn-primary" style="width:auto;padding:9px 18px" onclick="sfMark(true)">Got it</button>' : '<button class="btn-sm" onclick="sfFlip()">Show answer</button>'}</div>`
 }
