@@ -899,6 +899,7 @@
       </div>
     </div>
   </div>
+  <section id="home-board" class="hb" aria-label="Leaderboards"></section>
   <div id="tally" class="tally" aria-live="polite"></div>
   <section class="donate-band" aria-label="Support free classes">
     <div class="db-in">
@@ -3178,12 +3179,14 @@ const LabLoad = (() => {
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=4']) },
     skills() { css('skills.css?v=1'); return seq(['skills.js?v=2']) },
-    boards() { css('skills.css?v=1'); css('boards.css?v=1'); return seq(['boards.js?v=2']) },
+    boards() { css('skills.css?v=1'); css('boards.css?v=2'); return seq(['boards.js?v=3']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
     ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
   }
 })()
+function homeBoard() { try { LabLoad.boards().then(() => { const el = document.getElementById('home-board'); if (el && window.Boards) Boards.home(el) }).catch(() => {}) } catch (e) {} }
+window.addEventListener('load', () => setTimeout(() => { if (document.getElementById('page-home')?.classList.contains('active')) homeBoard() }, 400))
 function showPage(id) {
   const cur = (document.querySelector('.page.active')?.id || '').replace('page-', '')
   if (id !== cur && !FX.busy && FX.on && performance.now() - FX.click.t < 80) {
@@ -3206,6 +3209,7 @@ function showPage(id) {
   try { Rail.page(id) } catch (e) {}
   if (id === 'daily') LabLoad.daily().then(() => { Daily.mount(document.getElementById('daily-root')) }).catch(() => { document.getElementById('daily-root').innerHTML = '<div style="padding:40px">Could not load the challenge. Check your connection and reload.</div>' })
   if (id === 'skills') LabLoad.skills().then(() => { Skills.mount(document.getElementById('skills-root')) }).catch(() => { document.getElementById('skills-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
+  if (id === 'home') homeBoard()
   if (id === 'boards') LabLoad.boards().then(() => { Boards.mount(document.getElementById('boards-root')) }).catch(() => { document.getElementById('boards-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
   if (id === 'shop') LabLoad.shop().then(() => { Shop.mount(document.getElementById('shop-root')) }).catch(() => { const r = document.getElementById('shop-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the apparel page. Please refresh.</div>' })
   if (id === 'biz') LabLoad.biz().then(() => { BIZ.mount(document.getElementById('biz-root')) }).catch(() => { const r = document.getElementById('biz-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the business builder. Check your connection and reload.</div>' })

@@ -70,7 +70,38 @@
     root.innerHTML = h
   }
 
+  /* ---------- compact version for the home page: both boards side by side, top 5 each ---------- */
+  var H = { per: 'day', vol: null, pct: null, busy: false, err: false }, hroot = null, htimer = 0
+  function hrows(d, vol) {
+    if (!d) return '<p class="dc-muted">' + (H.busy ? 'Loading...' : 'Could not load.') + '</p>'
+    if (!d.rows || !d.rows.length) return '<p class="hb-empty">' + (vol ? 'No answers yet in this period. Answer a few questions to take first place.' : 'No one has reached ' + d.min + ' answers yet. Be the first to qualify.') + '</p>'
+    return '<ol class="hb-list">' + d.rows.map(function (r) {
+      return '<li' + (r.me ? ' class="me"' : '') + '><b>' + r.rank + '</b><span>' + esc(r.name) + (r.me ? ' (you)' : '') + '</span><em>' + (vol ? r.asked : pct(r.pct)) + '</em></li>' }).join('') + '</ol>'
+  }
+  function hdraw() {
+    if (!hroot) return
+    var u = user(), per = H.per
+    var h = '<div class="hb-in"><div class="hb-head"><div><h2>Leaderboards</h2><p>See who is answering the most questions and who is getting the most right. Prizes are coming.</p></div>' +
+      '<div class="bd-chips" role="group" aria-label="Time period">' + [['day', 'Today'], ['week', 'This week'], ['month', 'This month']].map(function (x) {
+        return '<button type="button" class="' + (per === x[0] ? 'on' : '') + '" aria-pressed="' + (per === x[0]) + '" onclick="Boards.homePer(\'' + x[0] + '\')">' + x[1] + '</button>' }).join('') + '</div></div>' +
+      '<div class="hb-cols"><div class="hb-col"><h3>Most answered' + (H.vol ? '<small>' + esc(H.vol.label) + '</small>' : '') + '</h3>' + hrows(H.vol, true) + '</div>' +
+      '<div class="hb-col"><h3>Best percentage' + (H.pct ? '<small>min ' + H.pct.min + ' answers</small>' : '') + '</h3>' + hrows(H.pct, false) + '</div></div>' +
+      '<div class="hb-cta"><button class="btn-primary" style="width:auto;padding:10px 18px" onclick="showPage(\'boards\')">See the full leaderboards</button>' +
+      '<button class="btn-outline" onclick="showPage(\'daily\')">Play today\'s Daily Challenge</button>' +
+      (u ? '' : '<button class="btn-sm" onclick="Boards.join()">Create a free account to get on the boards</button>') + '</div></div>'
+    hroot.innerHTML = h
+  }
+  function hload() {
+    var c = db(); if (!c || !hroot) return
+    H.busy = true
+    function one(kind) { return Promise.resolve(c.rpc('board_get', { p_kind: kind, p_period: H.per, p_limit: 5 })).then(function (r) { return r && !r.error ? r.data : null }, function () { return null }) }
+    Promise.all([one('volume'), one('percent')]).then(function (r) { H.busy = false; H.vol = r[0]; H.pct = r[1]; hdraw() })
+    clearInterval(htimer); htimer = setInterval(function () { if (document.visibilityState === 'visible' && hroot && hroot.offsetParent) hload(); else if (!document.body.contains(hroot)) clearInterval(htimer) }, 90000)
+  }
+
   window.Boards = {
+    home: function (el) { hroot = el; if (!H.vol && !H.pct) hdraw(); hload() },
+    homePer: function (p) { H.per = p; H.vol = null; H.pct = null; hdraw(); hload() },
     mount: function (el) { root = el; S.data = null; draw(); load() },
     kind: function (k) { S.kind = k; if (k === 'percent' && S.per === 'year') S.per = 'month'; S.data = null; load() },
     per: function (p) { S.per = p; S.data = null; load() },
