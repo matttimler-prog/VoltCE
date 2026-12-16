@@ -29,7 +29,7 @@
 <script src="tts.js?v=1"></script>
 <script src="licenses.js?v=1"></script>
 <script src="fcmodes.js?v=1"></script>
-<script src="skills-core.js?v=2"></script>
+<script src="skills-core.js?v=3"></script>
 <link rel="stylesheet" href="fxhover.css">
 <script src="fxhover.js" defer></script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -848,6 +848,7 @@
     <button class="nav-link" onclick="showPage('shop')">Apparel</button>
     <button class="nav-link" onclick="showPage('biz')">Start a business</button>
     <button class="nav-link" onclick="showPage('daily')">Daily Challenge</button>
+    <button class="nav-link" onclick="showPage('boards')">Leaderboards</button>
     <button class="nav-link" onclick="showPage('session')">1-on-1 help</button>
     <div class="dd">
       <button class="nav-link dd-btn" aria-haspopup="true" aria-expanded="false">More <span class="caret" aria-hidden="true">▾</span></button>
@@ -1092,6 +1093,9 @@
 </div>
 <div id="page-daily" class="page">
   <div id="daily-root"></div>
+</div>
+<div id="page-boards" class="page">
+  <div id="boards-root"></div>
 </div>
 <div id="page-skills" class="page">
   <div id="skills-root"></div>
@@ -3174,6 +3178,7 @@ const LabLoad = (() => {
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=4']) },
     skills() { css('skills.css?v=1'); return seq(['skills.js?v=2']) },
+    boards() { css('skills.css?v=1'); css('boards.css?v=1'); return seq(['boards.js?v=1']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
     ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
@@ -3201,6 +3206,7 @@ function showPage(id) {
   try { Rail.page(id) } catch (e) {}
   if (id === 'daily') LabLoad.daily().then(() => { Daily.mount(document.getElementById('daily-root')) }).catch(() => { document.getElementById('daily-root').innerHTML = '<div style="padding:40px">Could not load the challenge. Check your connection and reload.</div>' })
   if (id === 'skills') LabLoad.skills().then(() => { Skills.mount(document.getElementById('skills-root')) }).catch(() => { document.getElementById('skills-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
+  if (id === 'boards') LabLoad.boards().then(() => { Boards.mount(document.getElementById('boards-root')) }).catch(() => { document.getElementById('boards-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
   if (id === 'shop') LabLoad.shop().then(() => { Shop.mount(document.getElementById('shop-root')) }).catch(() => { const r = document.getElementById('shop-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the apparel page. Please refresh.</div>' })
   if (id === 'biz') LabLoad.biz().then(() => { BIZ.mount(document.getElementById('biz-root')) }).catch(() => { const r = document.getElementById('biz-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the business builder. Check your connection and reload.</div>' })
   if (id === 'proc') LabLoad.proc().then(() => { Proc.mount(document.getElementById('proc-root')) }).catch(() => { const r = document.getElementById('proc-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the page. Check your connection and reload.</div>' })
@@ -3212,6 +3218,7 @@ function showPage(id) {
 }
 
 const WHATS_NEW = [
+  ['Dec 16, 2026', 'Leaderboards', 'Daily, weekly, monthly and yearly leaderboards for most questions answered, plus best percentage for the day, week and month. Create a free account to be on them. Flashcards now also have multiple-choice and type-the-answer modes.'],
   ['Dec 16, 2026', 'Daily Challenge, leaderboard and My skills', 'Five free questions every day with a live leaderboard (a test run now, free study-material prizes for the January 1 to 30 challenge). My skills draws your strengths and weak spots on a graph, trains the topics you miss, and builds a personalized step-by-step study plan for $2.99.'],
   ['Dec 12, 2026', 'Business coaching and more startup steps', 'The Electrical Business Builder now has one-on-one business coaching with the founder at $200 an hour, plus new startup steps on budgeting, bookkeeping and taxes, supply house accounts, permits, contracts and lien notices, safety, and getting reviews online.'],
   ['Dec 11, 2026', 'Electrical Business Builder', 'A free step-by-step guide to starting your own electrical contracting business, from the founder\'s own path: CPA first, EIN, LLC, license, insurance, bonding and first customers. Deep dives on pricing, getting paid and growth are $5 each. Use Start a business in the top bar.'],
@@ -3240,7 +3247,7 @@ function renderWhatsNew() {
 const UTM_LAND = (() => { try { const p = new URLSearchParams(location.search), o = {}; ['source', 'medium', 'campaign', 'content'].forEach(k => { const v = p.get('utm_' + k); if (v) o[k] = v.slice(0, 60) }); return Object.keys(o).length ? o : null } catch (e) { return null } })()
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const ROUTES = (() => {
-  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
+  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
   Object.keys(ST_CFG).forEach(id => { r[id] = slugify(ST_CFG[id].name) })
   return r
 })()
@@ -3268,6 +3275,7 @@ function routeMeta(id) {
   else if (id === 'session') { t = 'One-on-one electrician exam and code help: 15 or 30 minute sessions | VoltCE'; d = 'Book a private session with a master electrician: exam strategy, code questions and load calculations. $50 for 15 minutes or $100 for 30 minutes, by video, phone or in person.' }
   else if (id === 'daily') { t = 'Daily electrician quiz challenge and leaderboard | VoltCE'; d = 'Five free electrician exam questions every day. Score points, climb the monthly leaderboard and win free VoltCE study materials.' }
   else if (id === 'skills') { t = 'My skills: find and train your weak spots | VoltCE'; d = 'See your electrician exam strengths and weak spots on a graph, drill the topics you miss most, and get a step-by-step study plan.' }
+  else if (id === 'boards') { t = 'Electrician quiz leaderboards: most answered and best percentage | VoltCE'; d = 'Daily, weekly, monthly and yearly leaderboards for electrician exam practice: most questions answered and best percentage. Free account to join.' }
   else if (id === 'shop') { t = 'VoltCE apparel: electrician shirts and gear | VoltCE'; d = 'Original electrician apparel designs: funny electrical shirts, VoltCE designs and formula designs like Ohm\'s law.' }
   else if (id === 'proc') { t = 'How to pass the journeyman or master electrician exam: a test-taking process | VoltCE'; d = 'A free test-taking process for the electrician exam: memorize the major NEC articles, master the keyword index, then work the test in three passes and track what you are certain of.' }
   else if (id === 'whatsnew') { t = "What's new on VoltCE"; d = 'Recent additions to VoltCE: new labs, study tools, reminders and the installable app.' }

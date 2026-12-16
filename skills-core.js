@@ -59,6 +59,54 @@ window.VSess = function () {
     if (ev !== 'ans' || !m) return
     var label = String(m.c || m.t || '')
     rec(sectorOf(m.b || m.t, label), label, !!m.ok)
+    if (!uid()) boardNudgeCount()
+  }
+
+  /* ---------- leaderboard sync: send this device's per-day totals (last 65 days) so the boards can count them ---------- */
+  var lastSync = ''
+  function devId() {
+    try { var d = localStorage.getItem('vc_dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('vc_dev', d) } return d } catch (e) { return 'nodev' + Math.random().toString(36).slice(2, 12) }
+  }
+  function localDays() {
+    var out = [], days = {}
+    try { days = (JSON.parse(localStorage.getItem('vc_stats_v1')) || {}).days || {} } catch (e) {}
+    Object.keys(days).forEach(function (k) {
+      var v = days[k], n = v.q != null ? v.q : v.n, r = v.q != null ? (v.qr || 0) : (v.r || 0)
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && n > 0) out.push({ d: k, n: n, r: Math.min(r, n) })
+    })
+    return out.sort(function (a, b) { return a.d < b.d ? 1 : -1 }).slice(0, 65)
+  }
+  function syncDays(force) {
+    var c = db(); if (!c || !uid()) return Promise.resolve(false)
+    var days = localDays(), sig = JSON.stringify(days)
+    if (!days.length || (!force && sig === lastSync)) return Promise.resolve(false)
+    return VSess().then(function (ok) {
+      if (!ok) return false
+      return c.rpc('answer_sync', { p_device: devId(), p_days: days }).then(function (r) { if (r && !r.error) { lastSync = sig; return true } return false }, function () { return false })
+    })
+  }
+  setTimeout(function () { if (uid()) syncDays() }, 6000)
+
+  /* ---------- ask signed-out visitors to create an account so they can appear on the leaderboards ---------- */
+  function boardNudgeCount() {
+    try {
+      var t = new Date().toISOString().slice(0, 10), b = JSON.parse(localStorage.getItem('vc_bn') || 'null') || {}
+      if (b.d !== t) b = { d: t, n: 0, shown: b.d === t ? b.shown : 0 }
+      b.n++; localStorage.setItem('vc_bn', JSON.stringify(b))
+      if (b.n >= 10 && !b.shown) { b.shown = 1; localStorage.setItem('vc_bn', JSON.stringify(b)); setTimeout(function () { boardNudge(b.n) }, 1200) }
+    } catch (e) {}
+  }
+  function boardNudge(n) {
+    if (uid() || document.getElementById('vc-bnudge')) return
+    var o = document.createElement('div'); o.id = 'vc-bnudge'; o.setAttribute('role', 'region'); o.setAttribute('aria-label', 'Leaderboards')
+    o.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:2900;max-width:340px;background:var(--white,#fff);color:var(--text,#14202c);border:1px solid var(--border,#C9D0D7);border-top:4px solid var(--blue,#1B5FC0);border-radius:10px;padding:14px 16px;box-shadow:0 10px 36px rgba(0,0,0,.28);font-size:14px;line-height:1.45'
+    o.innerHTML = '<b style="display:block;font-size:16px;margin-bottom:4px">You have answered ' + n + ' questions today</b>' +
+      'Create a free account to put your numbers on the daily, weekly and monthly leaderboards and be in line for prizes.' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn-primary" id="vc-bn-go" style="width:auto;padding:8px 14px;font-size:13px">Create free account</button><button class="btn-outline" id="vc-bn-see" style="padding:8px 12px;font-size:13px">See the boards</button><button class="btn-sm" id="vc-bn-no">Not now</button></div>'
+    document.body.appendChild(o)
+    document.getElementById('vc-bn-no').onclick = function () { o.remove() }
+    document.getElementById('vc-bn-see').onclick = function () { o.remove(); showPage('boards') }
+    document.getElementById('vc-bn-go').onclick = function () { o.remove(); try { sessionStorage.setItem('vc_return', '/leaderboards') } catch (e) {} showPage('auth') }
   }
   function flush() {
     timer = 0
@@ -74,7 +122,7 @@ window.VSess = function () {
       if (Object.keys(D.pend).length) timer = setTimeout(flush, 1500)
     }, function () {})
   }
-  setInterval(function () { if (uid()) flush() }, 30000)
+  setInterval(function () { if (uid()) { flush(); syncDays() } }, 30000)
   function totals() {
     load()
     var by = {}, subs = []
@@ -99,7 +147,7 @@ window.VSess = function () {
       return { sectors: SECTORS.map(function (s) { return by[s] }), subs: d.subs || [] }
     }, function () { return totals() })
   }
-  window.SK = { SECTORS: SECTORS, SHORT: SHORT, sectorOf: sectorOf, rec: rec, hook: hook, flush: flush, totals: totals, summary: summary }
+  window.SK = { sync: syncDays, SECTORS: SECTORS, SHORT: SHORT, sectorOf: sectorOf, rec: rec, hook: hook, flush: flush, totals: totals, summary: summary }
 
   /* ---------- coaching popup ---------- */
   function coachNudge(pct) {

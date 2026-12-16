@@ -25,6 +25,7 @@
     if (tool !== 'fc') { const rc = D.recent || (D.recent = []); rc.push(ok ? 1 : 0); while (rc.length > 300) rc.shift() }
     const d = D.days[today()] || (D.days[today()] = { n: 0, r: 0 });
     d.n++; if (ok) d.r++;
+    if (tool !== 'fc') { d.q = (d.q || 0) + 1; if (ok) d.qr = (d.qr || 0) + 1 }
     const keys = Object.keys(D.days).sort(); while (keys.length > 60) delete D.days[keys.shift()];
     save(); home();
   }
