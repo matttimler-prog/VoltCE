@@ -59,8 +59,10 @@ window.VSess = function () {
     if (ev !== 'ans' || !m) return
     var label = String(m.c || m.t || '')
     rec(sectorOf(m.b || m.t, label), label, !!m.ok)
-    if (!uid()) boardNudgeCount()
+    if (!uid()) boardNudgeCount(); else syncSoon()
   }
+  var syncT = 0
+  function syncSoon() { clearTimeout(syncT); syncT = setTimeout(function () { syncDays() }, 2500) }
 
   /* ---------- leaderboard sync: send this device's per-day totals (last 65 days) so the boards can count them ---------- */
   var lastSync = ''
@@ -82,7 +84,7 @@ window.VSess = function () {
     if (!days.length || (!force && sig === lastSync)) return Promise.resolve(false)
     return VSess().then(function (ok) {
       if (!ok) return false
-      return c.rpc('answer_sync', { p_device: devId(), p_days: days }).then(function (r) { if (r && !r.error) { lastSync = sig; return true } return false }, function () { return false })
+      return c.rpc('answer_sync', { p_device: devId(), p_days: days }).then(function (r) { if (r && !r.error) { lastSync = sig; try { window.dispatchEvent(new Event('vc-synced')) } catch (e) {} return true } return false }, function () { return false })
     })
   }
   setTimeout(function () { if (uid()) syncDays() }, 6000)

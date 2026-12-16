@@ -94,10 +94,20 @@
   function hload() {
     var c = db(); if (!c || !hroot) return
     H.busy = true
+    var pre = user() && window.SK && SK.sync ? SK.sync().then(function () {}, function () {}) : Promise.resolve()
     function one(kind) { return Promise.resolve(c.rpc('board_get', { p_kind: kind, p_period: H.per, p_limit: 5 })).then(function (r) { return r && !r.error ? r.data : null }, function () { return null }) }
-    Promise.all([one('volume'), one('percent')]).then(function (r) { H.busy = false; H.vol = r[0]; H.pct = r[1]; hdraw() })
+    pre.then(function () { return Promise.all([one('volume'), one('percent')]) }).then(function (r) { H.busy = false; H.vol = r[0]; H.pct = r[1]; hdraw() })
     clearInterval(htimer); htimer = setInterval(function () { if (document.visibilityState === 'visible' && hroot && hroot.offsetParent) hload(); else if (!document.body.contains(hroot)) clearInterval(htimer) }, 90000)
   }
+
+  var evT = 0
+  window.addEventListener('vc-synced', function () {
+    clearTimeout(evT)
+    evT = setTimeout(function () {
+      try { if (hroot && hroot.offsetParent) hload() } catch (e) {}
+      try { if (root && root.offsetParent && !S.busy) load() } catch (e) {}
+    }, 600)
+  })
 
   window.Boards = {
     home: function (el) { hroot = el; if (!H.vol && !H.pct) hdraw(); hload() },
