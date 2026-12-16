@@ -5,7 +5,7 @@ h = open('index.html').read()
 slugify = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 import subprocess
 TRACKED = set(subprocess.run(['git', 'ls-files'], capture_output=True, text=True).stdout.split()) if os.path.isdir('.git') else set()
-slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'course', 'wisconsin', 'florida-contractor']
+slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'course', 'wisconsin', 'florida-contractor']
 for m in re.finditer(r"^  (\w+): \{ name: ['\"]([^'\"]+)['\"], ed: '", h, re.M):
     s = slugify(m.group(2))
     if s not in slugs: slugs.append(s)
@@ -41,6 +41,8 @@ if '--pages' in sys.argv:
              'run-ladder-logic-on-a-plc': ('Run ladder logic on a real PLC with OpenPLC | VoltCE', 'Export your ladder program as an OpenPLC project and run it on a Raspberry Pi: install, upload, wire the inputs and outputs, and common problems.'),
              'whats-new': ("What's new on VoltCE", 'Recent additions to VoltCE: new labs, study tools, reminders and the installable app.'),
              'service-panel-builder': ('Service and panel builder | VoltCE', 'Free electrical service and panel builder: size breakers and wire, check voltage drop and fault current, and learn how services and distribution work.'),
+             'daily-challenge': ('Daily electrician quiz challenge and leaderboard | VoltCE', 'Five free electrician exam questions every day. Score points, climb the monthly leaderboard and win free VoltCE study materials.'),
+             'my-skills': ('My skills: find and train your weak spots | VoltCE', 'See your electrician exam strengths and weak spots on a graph, drill the topics you miss most, and get a step-by-step study plan.'),
              'private-session': ('One-on-one electrician exam and code help: 15 or 30 minute sessions | VoltCE', 'Book a private session with a master electrician: exam strategy, code questions and load calculations. $50 for 15 minutes or $100 for 30 minutes, by video, phone or in person.'),
              'business-builder': ('How to start an electrical contracting business: Electrical Business Builder | VoltCE', 'Free step-by-step guide to starting an electrical contracting business: CPA first, EIN, LLC, contractor license, insurance, bonding and first customers. Deep dives on pricing, getting paid and growth for $5.'),
              'apparel': ('VoltCE apparel: electrician shirts and gear | VoltCE', 'Original electrician apparel designs: funny electrical shirts, VoltCE designs and formula designs like Ohm law.'),
