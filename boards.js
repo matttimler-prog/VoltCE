@@ -1,5 +1,5 @@
 /* VoltCE leaderboards: most questions answered, and best percentage, by day, week, month and year.
-   Numbers come from board_get() on the server. Counts include practice quizzes, drills, timed tests and the Daily Challenge. */
+   Numbers come from board_get() on the server. Counts include practice quizzes (including exam prep), drills, timed tests, flashcards in multiple-choice or typed mode, and the Daily Challenge. */
 (function () {
   'use strict'
   var root, S = { kind: 'volume', per: 'day', data: null, busy: false, err: '' }
@@ -62,7 +62,7 @@
       return '<button type="button" class="' + (S.per === p[0] ? 'on' : '') + '" aria-pressed="' + (S.per === p[0]) + '" onclick="Boards.per(\'' + p[0] + '\')">' + p[1] + '</button>' }).join('') + '</div>'
     h += '<div class="dc-card" aria-live="polite">' + table() + (S.err && S.data ? '<p class="dc-muted">' + esc(S.err) + '</p>' : '') + '</div>'
     if (u) h += '<div class="dc-card dc-small"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="bd-hide" ' + (me && me.hidden ? 'checked' : '') + ' onchange="Boards.hide(this.checked)" style="margin-top:3px"> <span><b>Hide me from the leaderboards.</b> <span class="dc-muted">Boards show your first name and last initial, or your Daily Challenge nickname. Tick this to leave them. Your numbers still save.</span></span></label><div id="bd-hide-msg" class="dc-muted" role="status"></div></div>'
-    h += '<details class="dc-card dc-small"><summary>How the boards work</summary><div class="dc-rules"><p><b>What counts.</b> Questions you answer in practice quizzes, drills, timed tests and the Daily Challenge. Flip flashcards do not count because you grade yourself on them. The multiple-choice and typed flashcard modes do not count yet either.</p>' +
+    h += '<details class="dc-card dc-small"><summary>How the boards work</summary><div class="dc-rules"><p><b>What counts.</b> Questions you answer in practice quizzes (including exam prep), drills, timed tests, flashcards in multiple-choice or typed mode, and the Daily Challenge. Flashcards count in the multiple-choice and type-the-answer modes. Flip flashcards do not, because you grade yourself on them.</p>' +
       '<p><b>Periods.</b> Today, this week (Monday to Sunday), this month and this year. Daily Challenge answers are dated in Central time. Everything else is dated by your device\'s calendar.</p>' +
       '<p><b>Best percentage.</b> Needs at least 10 answers for today, 30 for the week and 100 for the month, so one lucky answer cannot take first place.</p>' +
       '<p><b>Past answers.</b> When you sign in, up to 65 days of totals saved on that device are added, so the boards are not empty on day one. Daily Challenge answers always count. Answers made before you create an account on a device that cleared its data cannot be recovered.</p>' +

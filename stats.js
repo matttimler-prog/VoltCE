@@ -16,7 +16,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(D)) } catch (e) {} }
 
   /* log one answered question: tool, section, right?, seconds (optional) */
-  function log(tool, section, ok, secs) {
+  function log(tool, section, ok, secs, q) {
     load();
     const k = tool + '|' + String(section || 'General').slice(0, 60);
     const r = D.sec[k] || (D.sec[k] = { n: 0, r: 0, s: 0, ts: 0 });
@@ -25,13 +25,13 @@
     if (tool !== 'fc') { const rc = D.recent || (D.recent = []); rc.push(ok ? 1 : 0); while (rc.length > 300) rc.shift() }
     const d = D.days[today()] || (D.days[today()] = { n: 0, r: 0 });
     d.n++; if (ok) d.r++;
-    if (tool !== 'fc') { d.q = (d.q || 0) + 1; if (ok) d.qr = (d.qr || 0) + 1 }
+    if (tool !== 'fc' || q) { d.q = (d.q || 0) + 1; if (ok) d.qr = (d.qr || 0) + 1 }
     const keys = Object.keys(D.days).sort(); while (keys.length > 60) delete D.days[keys.shift()];
     save(); home();
   }
   function hook(ev, page, m) {
     if (!m) return;
-    if (ev === 'ans' || ev === 'card') log(m.t || page, m.c, !!m.ok, m.s);
+    if (ev === 'ans' || ev === 'card') log(m.t || page, m.c, !!m.ok, m.s, m.q);
     else if (ev === 'timeout') log(m.t || page, m.c || 'Timed out', false, m.s);
   }
 
