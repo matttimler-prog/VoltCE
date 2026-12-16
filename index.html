@@ -26,6 +26,7 @@
 <script defer src="art-names.js"></script>
 <script src="reviews.js"></script>
 <script src="stats.js"></script>
+<script src="tts.js?v=1"></script>
 <script src="skills-core.js?v=1"></script>
 <link rel="stylesheet" href="fxhover.css">
 <script src="fxhover.js" defer></script>
@@ -2105,12 +2106,12 @@ const Speak = (() => {
     .replace(/[×x](?=\s*\d)/g, ' times ').replace(/≥/g, ' at least ').replace(/≤/g, ' at most ').replace(/√/g, ' square root of ').replace(/§/g, 'section ')
     .replace(/\s+/g, ' ').trim()
   const chunks = t => { const parts = t.split(/(?<=[.?!;:])\s+/), out = []; let cur = ''; parts.forEach(p => { if ((cur + ' ' + p).length > 170 && cur) { out.push(cur); cur = p } else cur = (cur + ' ' + p).trim() }); if (cur) out.push(cur); return out }
-  const stop = () => { if (ok) try { speechSynthesis.cancel() } catch (e) {} }
+  const stop = () => { try { VTTS.stop() } catch (e) { if (ok) try { speechSynthesis.cancel() } catch (e2) {} } }
   const ttsSeen = {}
   const say = text => {
     if (!ok) return; stop()
     try { const pg = window._curPage || '?'; if (!ttsSeen[pg]) { ttsSeen[pg] = 1; trk('tts_read', pg, { rate: cfg.rate }) } } catch (e) {}
-    chunks(clean(text)).forEach(c => { const u = new SpeechSynthesisUtterance(c); u.rate = cfg.rate; u.lang = (voice && voice.lang) || 'en-US'; if (voice) u.voice = voice; try { speechSynthesis.speak(u) } catch (e) {} })
+    VTTS.speak(clean(text), { rate: cfg.rate })
   }
   const textFor = (q, S, n, tot) => {
     const L = k => String.fromCharCode(65 + k)
@@ -3152,7 +3153,7 @@ const LabLoad = (() => {
     lab() { css('lab.css?v=4'); return seq(['lab-pdf.js?v=1', 'sim-core.js?v=1', 'lab-sym.js?v=1', 'lab.js?v=4', 'lab-examples.js?v=2', 'lab-export.js?v=2', 'lab-assist.js?v=1', 'lab-assist-ui.js?v=1']) },
     svc() { css('lab.css?v=4'); css('svc.css?v=4'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=3', 'svc.js?v=5']) },
     n220() { css('lab.css?v=4'); css('nec220.css?v=4'); return seq(['lab-pdf.js?v=1', 'nec220-core.js?v=1', 'nec220-occ-core.js?v=1', 'nec220.js?v=3']) },
-    parts() { css('lab.css?v=4'); css('parts.css?v=1'); return seq(['lab-pdf.js?v=1', 'parts-core.js?v=1', 'parts-passives.js?v=1', 'parts-transformers.js?v=1', 'parts-motors.js?v=1', 'parts-semis.js?v=1', 'parts-switching.js?v=1']) },
+    parts() { css('lab.css?v=4'); css('parts.css?v=1'); return seq(['lab-pdf.js?v=1', 'parts-core.js?v=2', 'parts-passives.js?v=1', 'parts-transformers.js?v=1', 'parts-motors.js?v=1', 'parts-semis.js?v=1', 'parts-switching.js?v=1']) },
     course() { return seq(['course.js?v=2']) },
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=1']) },

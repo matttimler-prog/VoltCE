@@ -149,7 +149,7 @@
     }
     function render() {
       var c = BYID[S.id]; if (!c) return home()
-      cancelAnimationFrame(S.raf); try { speechSynthesis.cancel() } catch (e) { }
+      cancelAnimationFrame(S.raf); try { VTTS.stop() } catch (e) { }
       var tabs = [['explore', 'Explore'], ['learn', 'Learn'], ['formulas', 'Formulas'], ['vars', 'Variations and field tips'], ['quiz', 'Quiz']]
       main.innerHTML = '<div class="pl-head"><button class="pl-back" data-a="home">All components</button><h2>' + esc(c.name) + '</h2><p>' + esc(c.tag || '') + '</p></div><div class="pl-tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" class="' + (S.tab === t[0] ? 'on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>' }).join('') + '</div><div class="pl-body"></div>' + footer(c)
       var b = $(main, '.pl-body')
@@ -194,7 +194,7 @@
       S.t0 = performance.now()
       ;(function step(now) { if (S.tab !== 'explore' || S.id !== c.id || !S.anim) return; try { c.draw(S.view.svg, S.v, PARTS.run(c, S.v), (now - S.t0) / 1000) } catch (e) { } S.raf = requestAnimationFrame(step) })(S.t0)
     }
-    function stop() { cancelAnimationFrame(S.raf); try { speechSynthesis.cancel() } catch (e) { } S.speak = false }
+    function stop() { cancelAnimationFrame(S.raf); try { VTTS.stop() } catch (e) { } S.speak = false }
 
     /* ----- Learn ----- */
     function learn(c, b) {
@@ -216,9 +216,10 @@
     }
     function speak(c) {
       try {
-        speechSynthesis.cancel(); var t = c.tour[S.step], u = new SpeechSynthesisUtterance(t.title + '. ' + t.text); u.rate = 1
-        u.onend = function () { if (S.speak && S.tab === 'learn' && S.step < c.tour.length - 1) step(c, S.step + 1); else S.speak = false, setListen() }
-        speechSynthesis.speak(u)
+        var t = c.tour[S.step]
+        VTTS.speak(t.title + '. ' + t.text, { rate: 1,
+          onend: function () { if (S.speak && S.tab === 'learn' && S.step < c.tour.length - 1) step(c, S.step + 1); else { S.speak = false; setListen() } },
+          onfail: function () { S.speak = false; setListen() } })
       } catch (e) { S.speak = false }
     }
     function setListen() { var l = $(main, '[data-a="listen"]'); if (l) l.textContent = S.speak ? 'Stop listening' : 'Listen' }
@@ -270,7 +271,7 @@
         case 'anim': S.anim = !S.anim; t.textContent = S.anim ? 'Pause animation' : 'Play animation'; if (S.anim) loop(c); return
         case 'prev': S.speak = false; setListen(); return step(c, S.step - 1)
         case 'next': S.speak = false; setListen(); return step(c, S.step === c.tour.length - 1 ? 0 : S.step + 1)
-        case 'listen': S.speak = !S.speak; setListen(); if (S.speak) speak(c); else try { speechSynthesis.cancel() } catch (x) { } return
+        case 'listen': S.speak = !S.speak; setListen(); if (S.speak) speak(c); else try { VTTS.stop() } catch (x) { } return
         case 'printsum': return printSummary(c)
         case 'gotoexp': S.tab = 'explore'; return render()
       }
