@@ -26,6 +26,7 @@
 <script defer src="art-names.js"></script>
 <script src="reviews.js"></script>
 <script src="stats.js"></script>
+<script src="skills-core.js?v=1"></script>
 <link rel="stylesheet" href="fxhover.css">
 <script src="fxhover.js" defer></script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -836,11 +837,14 @@
         <button class="dd-item" onclick="showPage('study')">Study tools</button>
         <button class="dd-item" onclick="PQ.open()">Practice quizzes</button>
         <button class="dd-item" onclick="Stats.open()">Progress</button>
+        <button class="dd-item" onclick="showPage('skills')">My skills</button>
+        <button class="dd-item" onclick="window._skillsTab='train';showPage('skills')">Train my weak spots</button>
       </div>
     </div>
     <button class="nav-link" onclick="showPage('courses')">Courses</button>
     <button class="nav-link" onclick="showPage('shop')">Apparel</button>
     <button class="nav-link" onclick="showPage('biz')">Start a business</button>
+    <button class="nav-link" onclick="showPage('daily')">Daily Challenge</button>
     <button class="nav-link" onclick="showPage('session')">1-on-1 help</button>
     <div class="dd">
       <button class="nav-link dd-btn" aria-haspopup="true" aria-expanded="false">More <span class="caret" aria-hidden="true">▾</span></button>
@@ -1083,6 +1087,12 @@
     <div id="wn-body" style="margin-top:14px"></div>
   </div>
 </div>
+<div id="page-daily" class="page">
+  <div id="daily-root"></div>
+</div>
+<div id="page-skills" class="page">
+  <div id="skills-root"></div>
+</div>
 <div id="page-shop" class="page">
   <div class="lab-wrap">
     <div class="lab-top"><h1>VoltCE apparel</h1><p>Original electrician designs: funny ones, VoltCE ones, and formulas you will actually use.</p></div>
@@ -1222,6 +1232,7 @@
     <div class="page-title">Free study tools</div>
     <div class="page-sub">Everything here is free. Practice written by VoltCE for the 2023 NEC, with an explanation, a reference and the math behind every answer. Not official exam questions, no CE credit.</div>
     <div class="rec-grid">
+      <div class="rec" style="cursor:pointer;--ph:var(--phase-c)" onclick="window._skillsTab='train';showPage('skills')"><h4>Train your weak sections</h4><p>See your strengths on a graph, then drill the topics you miss most. A personalized step-by-step plan is $2.99.</p></div>
       <div class="rec" style="cursor:pointer;--ph:var(--phase-a)" onclick="fcOpen()"><h4>Flashcards</h4><p>Memorize the code: major articles (tier 1), all other articles (tier 2), formulas (tier 3).</p></div>
       <div class="rec" style="cursor:pointer;--ph:var(--phase-a)" onclick="fcOpen();setTimeout(()=>fcSetLevel('m25'),400)"><h4>Article names: memorize the code book</h4><p>250 is Grounding and Bonding, 240 is Overcurrent Protection. Flashcards and a quiz, the 36 major articles or all of them.</p></div>
       <div class="rec" style="cursor:pointer;--ph:var(--phase-b)" onclick="codeOpen()"><h4>Code article study</h4><p>Pick one article and zip through questions, or randomize across articles. Timer optional.</p></div>
@@ -2051,7 +2062,7 @@ function renderPrep() {
         <button class="btn-sm" onclick="resetPrep()">Shuffle</button>
       </div>` + prepCta()
   } else {
-    if (PREP.qi >= PREP.order.length) { body.innerHTML = `<div class="card" style="text-align:center"><div class="page-title">${PREP.score} of ${PREP.done} correct</div><p class="page-sub">${Math.round(PREP.score / Math.max(1, PREP.done) * 100)}%. Keep going or switch topics.</p><button class="btn-primary" style="max-width:220px;margin:0 auto" onclick="resetPrep()">Start over</button></div>` + prepCta(); return }
+    if (PREP.qi >= PREP.order.length) { try { if (PREP.done >= 5) coachNudge(PREP.score / PREP.done * 100) } catch (e) {} body.innerHTML = `<div class="card" style="text-align:center"><div class="page-title">${PREP.score} of ${PREP.done} correct</div><p class="page-sub">${Math.round(PREP.score / Math.max(1, PREP.done) * 100)}%. Keep going or switch topics.</p><button class="btn-primary" style="max-width:220px;margin:0 auto" onclick="resetPrep()">Start over</button></div>` + prepCta(); return }
     const q = list[PREP.order[PREP.qi]]
     body.innerHTML = `<div class="card">
       <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Question ${PREP.qi + 1} of ${PREP.order.length} · ${PREP.score} correct · ${esc(q.c)}</div>
@@ -2069,7 +2080,7 @@ function prepCta() {
 }
 function flipCard() { PREP.flipped = !PREP.flipped; renderPrep() }
 function stepCard(d) { const n = PREP.order.length; PREP.i = (PREP.i + d + n) % n; PREP.flipped = false; renderPrep() }
-function pickAnswer(k) { const q = prepBank()[PREP.order[PREP.qi]]; PREP.sel = k; PREP.answered = true; PREP.done++; if (k === q.a) PREP.score++; try { window.AnsFX && AnsFX.play(k === q.a) } catch (e) {} renderPrep() }
+function pickAnswer(k) { const q = prepBank()[PREP.order[PREP.qi]]; PREP.sel = k; PREP.answered = true; PREP.done++; if (k === q.a) PREP.score++; try { const lb = String(q.ar || q.c || 'Safety and grounding').slice(0, 60); SK.rec(SK.sectorOf('prep', lb), lb, k === q.a) } catch (e) {}; try { window.AnsFX && AnsFX.play(k === q.a) } catch (e) {} renderPrep() }
 function nextQuestion() { PREP.qi++; PREP.answered = false; renderPrep() }
 
 // ── PRACTICE ENGINE (calc + code articles, with timer) ─────
@@ -2208,6 +2219,7 @@ function makeTrainer(o) {
     const l = list()
     if (!l.length) { body.innerHTML = '<div class="empty">No problems match that filter.</div>'; return }
     if (S.i >= S.order.length) {
+      try { if (S.done >= 5) coachNudge(S.score / S.done * 100) } catch (e) {}
       const tot = (Date.now() - S.sessStart) / 1000, avg = S.times.length ? S.times.reduce((a, b) => a + b, 0) / S.times.length : 0
       body.innerHTML = `<div class="card" style="text-align:center"><div class="page-title">${S.score} of ${S.done} correct</div>
         <p class="page-sub">${Math.round(S.score / Math.max(1, S.done) * 100)}% · ${S.timeouts} timed out · average ${fmtT(avg)} per question · ${fmtT(tot)} total</p>
@@ -2844,6 +2856,7 @@ try { TRK.sid = localStorage.getItem('vc_sid'); if (!TRK.sid) { TRK.sid = (crypt
 const TRK_OFF = (navigator.doNotTrack === '1' || window.doNotTrack === '1')
 function trk(ev, page, meta) {
   try { Stats.hook(ev, page, meta) } catch (e) {}
+  try { SK.hook(ev, page, meta) } catch (e) {}
   if (TRK_OFF) return
   if (!TRK.sid) TRK.sid = ('s' + Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 40)
   if (TRK.q.length > 200) return
@@ -3142,6 +3155,8 @@ const LabLoad = (() => {
     parts() { css('lab.css?v=4'); css('parts.css?v=1'); return seq(['lab-pdf.js?v=1', 'parts-core.js?v=1', 'parts-passives.js?v=1', 'parts-transformers.js?v=1', 'parts-motors.js?v=1', 'parts-semis.js?v=1', 'parts-switching.js?v=1']) },
     course() { return seq(['course.js?v=2']) },
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
+    daily() { css('skills.css?v=1'); return seq(['daily.js?v=1']) },
+    skills() { css('skills.css?v=1'); return seq(['skills.js?v=1']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
     ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
@@ -3166,6 +3181,9 @@ function showPage(id) {
   try { Speak.stop() } catch (e) {}
   if (id === 'lab') LabLoad.lab().then(() => { Lab.mount(document.getElementById('lab-root')); Lab.refresh(); LabLink.apply('lab'); Share.open('lab') }).catch(() => { document.getElementById('lab-root').innerHTML = '<div style="padding:40px">Could not load the lab. Check your connection and reload.</div>' })
   if (id === 'whatsnew') renderWhatsNew()
+  try { Rail.page(id) } catch (e) {}
+  if (id === 'daily') LabLoad.daily().then(() => { Daily.mount(document.getElementById('daily-root')) }).catch(() => { document.getElementById('daily-root').innerHTML = '<div style="padding:40px">Could not load the challenge. Check your connection and reload.</div>' })
+  if (id === 'skills') LabLoad.skills().then(() => { Skills.mount(document.getElementById('skills-root')) }).catch(() => { document.getElementById('skills-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
   if (id === 'shop') LabLoad.shop().then(() => { Shop.mount(document.getElementById('shop-root')) }).catch(() => { const r = document.getElementById('shop-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the apparel page. Please refresh.</div>' })
   if (id === 'biz') LabLoad.biz().then(() => { BIZ.mount(document.getElementById('biz-root')) }).catch(() => { const r = document.getElementById('biz-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the business builder. Check your connection and reload.</div>' })
   if (id === 'proc') LabLoad.proc().then(() => { Proc.mount(document.getElementById('proc-root')) }).catch(() => { const r = document.getElementById('proc-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the page. Check your connection and reload.</div>' })
@@ -3177,6 +3195,7 @@ function showPage(id) {
 }
 
 const WHATS_NEW = [
+  ['Dec 16, 2026', 'Daily Challenge, leaderboard and My skills', 'Five free questions every day with a live leaderboard (a test run now, free study-material prizes for the January 1 to 30 challenge). My skills draws your strengths and weak spots on a graph, trains the topics you miss, and builds a personalized step-by-step study plan for $2.99.'],
   ['Dec 12, 2026', 'Business coaching and more startup steps', 'The Electrical Business Builder now has one-on-one business coaching with the founder at $200 an hour, plus new startup steps on budgeting, bookkeeping and taxes, supply house accounts, permits, contracts and lien notices, safety, and getting reviews online.'],
   ['Dec 11, 2026', 'Electrical Business Builder', 'A free step-by-step guide to starting your own electrical contracting business, from the founder\'s own path: CPA first, EIN, LLC, license, insurance, bonding and first customers. Deep dives on pricing, getting paid and growth are $5 each. Use Start a business in the top bar.'],
   ['Dec 11, 2026', 'One-on-one sessions', 'Request a private 15 or 30 minute session with the founder for exam strategy, code questions or a walk through a topic. Use the 1-on-1 help link in the top bar.'],
@@ -3204,7 +3223,7 @@ function renderWhatsNew() {
 const UTM_LAND = (() => { try { const p = new URLSearchParams(location.search), o = {}; ['source', 'medium', 'campaign', 'content'].forEach(k => { const v = p.get('utm_' + k); if (v) o[k] = v.slice(0, 60) }); return Object.keys(o).length ? o : null } catch (e) { return null } })()
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const ROUTES = (() => {
-  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
+  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
   Object.keys(ST_CFG).forEach(id => { r[id] = slugify(ST_CFG[id].name) })
   return r
 })()
@@ -3230,6 +3249,8 @@ function routeMeta(id) {
   else if (id === 'plchw') { t = 'Run ladder logic on a real PLC with OpenPLC | VoltCE'; d = 'Export your ladder program as an OpenPLC project and run it on a Raspberry Pi: install, upload, wire the inputs and outputs, and common problems.' }
   else if (id === 'biz') { t = 'How to start an electrical contracting business: Electrical Business Builder | VoltCE'; d = 'Free step-by-step guide to starting an electrical contracting business: CPA first, EIN, LLC, contractor license, insurance, bonding and first customers. Deep dives on pricing, getting paid and growth for $5.' }
   else if (id === 'session') { t = 'One-on-one electrician exam and code help: 15 or 30 minute sessions | VoltCE'; d = 'Book a private session with a master electrician: exam strategy, code questions and load calculations. $50 for 15 minutes or $100 for 30 minutes, by video, phone or in person.' }
+  else if (id === 'daily') { t = 'Daily electrician quiz challenge and leaderboard | VoltCE'; d = 'Five free electrician exam questions every day. Score points, climb the monthly leaderboard and win free VoltCE study materials.' }
+  else if (id === 'skills') { t = 'My skills: find and train your weak spots | VoltCE'; d = 'See your electrician exam strengths and weak spots on a graph, drill the topics you miss most, and get a step-by-step study plan.' }
   else if (id === 'shop') { t = 'VoltCE apparel: electrician shirts and gear | VoltCE'; d = 'Original electrician apparel designs: funny electrical shirts, VoltCE designs and formula designs like Ohm\'s law.' }
   else if (id === 'proc') { t = 'How to pass the journeyman or master electrician exam: a test-taking process | VoltCE'; d = 'A free test-taking process for the electrician exam: memorize the major NEC articles, master the keyword index, then work the test in three passes and track what you are certain of.' }
   else if (id === 'whatsnew') { t = "What's new on VoltCE"; d = 'Recent additions to VoltCE: new labs, study tools, reminders and the installable app.' }

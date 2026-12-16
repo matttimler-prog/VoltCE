@@ -38,7 +38,7 @@
       const secs = sections(Q.bank);
       if (!secs.some(s => s[0] === Q.section)) Q.section = 'All';
       body.innerHTML = `<div class="card">
-        <div class="tabs">${Object.keys(BANKS).map(k => `<button class="tab ${k === Q.bank ? 'active' : ''}" onclick="PQ.setBank('${k}')">${BANKS[k].label}</button>`).join('')}</div>
+        <div class="tabs">${Object.keys(BANKS).map(k => `<button class="tab ${k === Q.bank ? 'active' : ''}" onclick="PQ.setBank('${k}')">${BANKS[k].label}</button>`).join('')}<button class="tab" onclick="window._skillsTab='train';showPage('skills')">Train weak spots</button></div>
         <div class="form-label">Pick a section</div>
         <div class="sec-wrap"><div class="sec-grid" id="pq-secs">
           <button class="sec-chip ${Q.section === 'All' ? 'on' : ''}" data-fx-label="Mixed practice" onclick="PQ.pickSec('All')">${VCSYM.svg('bolt', 24)}Mixed: all sections</button>
@@ -81,7 +81,7 @@
   function pick(k) {
     if (Q.answered) return; const q = Q.qs[Q.i];
     Q.sel = k; Q.answered = true;
-    try { trk('ans', 'practice', { t: 'practice', c: String(q[BANKS[Q.bank].field] || BANKS[Q.bank].label).slice(0, 40), ok: k === q.a ? 1 : 0, s: Math.round((Date.now() - (Q.qStart || Date.now())) / 1000) }) } catch (e) {}
+    try { trk('ans', 'practice', { t: 'practice', b: Q.bank, c: String(q[BANKS[Q.bank].field] || BANKS[Q.bank].label).slice(0, 40), ok: k === q.a ? 1 : 0, s: Math.round((Date.now() - (Q.qStart || Date.now())) / 1000) }) } catch (e) {}
     if (k === q.a) Q.score++; else Q.missed.push({ q, sel: k });
     try { window.AnsFX && AnsFX.play(k === q.a) } catch (e) {}
     render();
@@ -95,6 +95,7 @@
   function result() {
     const n = Q.qs.length, pct = Math.round(Q.score / n * 100), ok = pct >= 80;
     track('quiz_done', { b: Q.bank, p: pct });
+    try { if (n >= 5) coachNudge(pct) } catch (e) {}
     $('pq-body').innerHTML = `<div class="card" style="text-align:center">
         <div class="page-title" style="margin-bottom:4px">${Q.score} of ${n} correct</div>
         <p class="page-sub" style="margin-bottom:14px">${pct}% · ${ok ? 'Nice work.' : 'Review the explanations below and try again.'}</p>
