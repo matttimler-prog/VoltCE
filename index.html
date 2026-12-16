@@ -27,6 +27,7 @@
 <script src="reviews.js"></script>
 <script src="stats.js"></script>
 <script src="tts.js?v=1"></script>
+<script src="licenses.js?v=1"></script>
 <script src="skills-core.js?v=1"></script>
 <link rel="stylesheet" href="fxhover.css">
 <script src="fxhover.js" defer></script>
@@ -1478,11 +1479,12 @@
           <div><div style="font-size:17px;font-weight:600" id="acc-name">—</div><div style="font-size:13px;color:var(--muted)" id="acc-email">—</div></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px">
-          <div class="card-sm"><div style="color:var(--muted);margin-bottom:3px">License type</div><div style="font-weight:500" id="acc-license">—</div></div>
-          <div class="card-sm"><div style="color:var(--muted);margin-bottom:3px">License number</div><div style="font-weight:500" id="acc-licnum">—</div></div>
-          <div class="card-sm"><div style="color:var(--muted);margin-bottom:3px">State</div><div style="font-weight:500">Wisconsin</div></div>
+          <div class="card-sm"><div style="color:var(--muted);margin-bottom:3px">Main license type</div><div style="font-weight:500" id="acc-license">—</div></div>
+          <div class="card-sm"><div style="color:var(--muted);margin-bottom:3px">Main license number</div><div style="font-weight:500" id="acc-licnum">—</div></div>
+          <div class="card-sm"><div style="color:var(--muted);margin-bottom:3px">Main license state</div><div style="font-weight:500" id="acc-state">Wisconsin</div></div>
           <div class="card-sm"><div style="color:var(--muted);margin-bottom:3px">Plan</div><div style="font-weight:500" id="acc-plan">Free</div></div>
         </div>
+        <div id="lic-box" class="card-sm" style="margin-top:10px"></div>
         <div class="card-sm" style="margin-top:10px;font-size:13px"><label for="acc-renewal" style="color:var(--muted);display:block;margin-bottom:6px">License renewal date</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="acc-renewal" type="date" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;font-size:13px"><button class="btn-outline" onclick="Goals.saveRenewal()">Save date</button><span id="acc-renewal-msg" style="color:var(--muted)"></span></div>
           <div style="color:var(--muted);margin-top:6px">With email reminders on (Goals &amp; reminders tab), we email you 90, 30 and 7 days before this date.</div></div>
@@ -1814,6 +1816,7 @@ function renderDashboard(profile, enrollments, completions) {
   document.getElementById('acc-license').textContent = profile.license_type
   document.getElementById('acc-licnum').textContent = profile.license_number || '—'
   document.getElementById('acc-plan').textContent = profile.plan_type === 'subscription' ? 'Annual ($149/yr)' : 'Free'
+  try { Lic.mount() } catch (e) {}
   document.getElementById('acc-avatar').textContent = (profile.first_name?.[0] || '') + (profile.last_name?.[0] || '')
 
   const enrolled = document.getElementById('enrolled-courses')
