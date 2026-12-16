@@ -2,7 +2,7 @@
    Questions and answers live in the database and are checked on the server (contest_next / contest_answer). */
 (function () {
   'use strict'
-  var PACKS = { 5: 'https://buy.stripe.com/00w00ibkt96Fe66fuu1440e', 20: 'https://buy.stripe.com/5kQ7sK0FPgz70fg4PQ1440f' }
+  var PACKS = { 5: 'https://buy.stripe.com/dRm14mdsB3Mlfaa3LM1440h', 20: 'https://buy.stripe.com/cNiaEW74d6Yxfaa6XY1440i' }
   var root, S = { st: null, lb: null, q: null, res: null, msg: '', busy: false, done: false }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
   function db() { return typeof supabaseClient !== 'undefined' ? supabaseClient : null }
@@ -67,8 +67,8 @@
   }
   function packs() {
     return '<div class="dc-card"><h2>Need more questions?</h2><p class="dc-muted">Optional. Extra questions never expire and each correct one is a point, same as the free five. Your 5 free questions come back every day.</p>' +
-      '<div class="dc-packs"><a class="btn-primary" target="_blank" rel="noopener" href="' + buyUrl(5) + '" onclick="Daily.buyNote()">5 more questions · $5</a>' +
-      '<a class="btn-primary" target="_blank" rel="noopener" href="' + buyUrl(20) + '" onclick="Daily.buyNote()">20 more questions · $10</a></div>' +
+      '<div class="dc-packs"><a class="btn-primary" target="_blank" rel="noopener" href="' + buyUrl(5) + '" onclick="Daily.buyNote()">5 more questions · $4.99</a>' +
+      '<a class="btn-primary" target="_blank" rel="noopener" href="' + buyUrl(20) + '" onclick="Daily.buyNote()">20 more questions · $9.99</a></div>' +
       '<p class="dc-muted">Secure checkout by Stripe. Questions are added to your account within a minute or two of payment.</p></div>'
   }
   function rules() {
