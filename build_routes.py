@@ -5,7 +5,7 @@ h = open('index.html').read()
 slugify = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 import subprocess
 TRACKED = set(subprocess.run(['git', 'ls-files'], capture_output=True, text=True).stdout.split()) if os.path.isdir('.git') else set()
-slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'leaderboards', 'study-pdfs', 'pro', 'bootcamp', 'teams', 'sponsor', 'course', 'wisconsin', 'florida-contractor']
+slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'code-beats', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'leaderboards', 'study-pdfs', 'pro', 'bootcamp', 'teams', 'sponsor', 'course', 'wisconsin', 'florida-contractor']
 for m in re.finditer(r"^  (\w+): \{ name: ['\"]([^'\"]+)['\"], ed: '", h, re.M):
     s = slugify(m.group(2))
     if s not in slugs: slugs.append(s)
@@ -53,6 +53,7 @@ if '--pages' in sys.argv:
              'business-builder': ('How to start an electrical contracting business: Electrical Business Builder | VoltCE', 'Free step-by-step guide to starting an electrical contracting business: CPA first, EIN, LLC, contractor license, insurance, bonding and first customers. Deep dives on pricing, getting paid and growth for $5.'),
              'apparel': ('VoltCE apparel: electrician shirts and gear | VoltCE', 'Original electrician apparel designs: funny electrical shirts, VoltCE designs and formula designs like Ohm law.'),
              'test-taking-process': ('Test-taking process for the journeyman and master electrician exam | VoltCE', 'A free test-taking process: memorize the major NEC articles, master the keyword index, then work the exam in three passes and track what you are certain of.'),
+             'code-beats': ('Code Beats: electrical code study songs | VoltCE', 'Short sung memory aids for electrician exam topics like conduit fill, box fill, bonding and motor math. Study aids only; always check your adopted code edition.'),
              'course': ('Verify a VoltCE certificate', 'Check a VoltCE continuing education certificate number.'),
              'courses': ('Electrician continuing education courses | VoltCE', 'Online electrician continuing education courses from VoltCE.'),
              'states': ('Electrician exam prep by state | VoltCE', 'Pick your state for free electrician exam prep, license links and continuing education hours.'),
