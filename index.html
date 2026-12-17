@@ -853,6 +853,7 @@
     <div class="dd">
       <button class="nav-link dd-btn" aria-haspopup="true" aria-expanded="false">More <span class="caret" aria-hidden="true">▾</span></button>
       <div class="dd-menu">
+        <button class="dd-item" onclick="showPage('pdfs')">Printable flashcards</button>
         <button class="dd-item" onclick="showPage('teams')">For teams and crews</button>
         <button class="dd-item" onclick="showPage('bootcamp')">Exam Bootcamp</button>
         <button class="dd-item" onclick="showPage('shop')">Apparel</button>
@@ -1104,6 +1105,7 @@
 <div id="page-boards" class="page">
   <div id="boards-root"></div>
 </div>
+<div id="page-pdfs" class="page"><div id="pdfs-root"></div></div>
 <div id="page-pro" class="page"><div id="pro-root"></div></div>
 <div id="page-bootcamp" class="page"><div id="bootcamp-root"></div></div>
 <div id="page-teams" class="page"><div id="teams-root"></div></div>
@@ -1560,10 +1562,10 @@
       <button class="tab" onclick="switchTab(this,'admin-feedback');loadFeedbackAdmin()">Suggestions</button>
       <button class="tab" onclick="switchTab(this,'admin-sessions');loadSessionsAdmin()">Session requests</button>
       <button class="tab" onclick="switchTab(this,'admin-reviews');Reviews.loadAdmin()">Reviews</button>
-      <button class="tab" onclick="switchTab(this,'admin-biz');LabLoad.paid().then(()=>Paid.admin(document.getElementById('biz-admin-body')))">Stages and leads</button>
+      <button class="tab" onclick="switchTab(this,'admin-biz');LabLoad.paid().then(()=>Paid.admin(document.getElementById('biz-admin-body')));LabLoad.pdfs().then(()=>PdfShop.admin(document.getElementById('pdf-admin-body')))">Stages and leads</button>
     </div>
     <div id="admin-insights" class="tab-pane"><div class="card"><div class="row-btns" style="margin-top:0"><b>Anonymous site usage</b><select class="form-select" id="ins-days" style="width:auto;padding:6px 10px;font-size:13px" onchange="loadInsights()"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><div id="ins-body" class="empty">Open this tab to load.</div></div></div>
-    <div id="admin-biz" class="tab-pane"><div class="card"><div class="section-title">Stage switches, email list and sponsor inquiries</div><div id="biz-admin-body" class="empty">Open this tab to load.</div></div></div>
+    <div id="admin-biz" class="tab-pane"><div class="card"><div class="section-title">Stage switches, email list and sponsor inquiries</div><div id="biz-admin-body" class="empty">Open this tab to load.</div><div id="pdf-admin-body"></div></div></div>
     <div id="admin-reviews" class="tab-pane"><div class="card"><div class="section-title">Course reviews</div><p class="page-sub" style="margin-top:0">Reviews stay hidden until you approve them.</p><div id="admin-reviews-body" class="empty">Open this tab to load.</div></div></div>
     <div id="admin-sessions" class="tab-pane"><div class="card"><div class="section-title">Private session and coaching requests</div><div id="ss-body" class="empty">Open this tab to load.</div></div></div>
     <div id="admin-feedback" class="tab-pane"><div class="card"><div class="section-title">Suggestions and corrections</div><div id="fb-body" class="empty">Open this tab to load.</div></div></div>
@@ -3212,6 +3214,7 @@ const LabLoad = (() => {
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=4']) },
     skills() { css('skills.css?v=1'); return seq(['skills.js?v=2']) },
     boards() { css('skills.css?v=1'); css('boards.css?v=2'); return seq(['boards.js?v=4']) },
+    pdfs() { css('paid.css?v=1'); css('pdfs.css?v=1'); return seq(['pdfs.js?v=1']) },
     paid() { css('paid.css?v=1'); return seq(['bootcamp-data.js?v=1', 'paid.js?v=1']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
@@ -3243,6 +3246,7 @@ function showPage(id) {
   if (id === 'daily') LabLoad.daily().then(() => { Daily.mount(document.getElementById('daily-root')) }).catch(() => { document.getElementById('daily-root').innerHTML = '<div style="padding:40px">Could not load the challenge. Check your connection and reload.</div>' })
   if (id === 'skills') LabLoad.skills().then(() => { Skills.mount(document.getElementById('skills-root')) }).catch(() => { document.getElementById('skills-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
   if (id === 'home') homeBoard()
+  if (id === 'pdfs') LabLoad.pdfs().then(() => { PdfShop.page(document.getElementById('pdfs-root')) }).catch(() => { document.getElementById('pdfs-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
   if (id === 'pro') LabLoad.paid().then(() => { Paid.pro(document.getElementById('pro-root')) }).catch(() => { document.getElementById('pro-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
   if (id === 'bootcamp') LabLoad.paid().then(() => { Paid.bootcamp(document.getElementById('bootcamp-root')) }).catch(() => { document.getElementById('bootcamp-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
   if (id === 'teams') LabLoad.paid().then(() => { Paid.teams(document.getElementById('teams-root')) }).catch(() => { document.getElementById('teams-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
@@ -3291,7 +3295,7 @@ const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
 try { window.__paid = /[?&]paid=1/.test(location.search); const j = new URLSearchParams(location.search).get('join'); if (j) { sessionStorage.setItem('vc_join', j.replace(/[^a-z0-9]/gi, '').slice(0, 20)); if (location.pathname !== '/teams') setTimeout(() => showPage('teams'), 400) } } catch (e) {}
 window.addEventListener('load', () => { try { if (window.Five) Five.mount(document.getElementById('five-root')) } catch (e) {} })
 const ROUTES = (() => {
-  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', pro: 'pro', bootcamp: 'bootcamp', teams: 'teams', sponsor: 'sponsor', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
+  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', pdfs: 'study-pdfs', pro: 'pro', bootcamp: 'bootcamp', teams: 'teams', sponsor: 'sponsor', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
   Object.keys(ST_CFG).forEach(id => { r[id] = slugify(ST_CFG[id].name) })
   return r
 })()
@@ -3320,6 +3324,7 @@ function routeMeta(id) {
   else if (id === 'daily') { t = 'Daily electrician quiz challenge and leaderboard | VoltCE'; d = 'Five free electrician exam questions every day. Score points, climb the monthly leaderboard and win free VoltCE study materials.' }
   else if (id === 'skills') { t = 'My skills: find and train your weak spots | VoltCE'; d = 'See your electrician exam strengths and weak spots on a graph, drill the topics you miss most, and get a step-by-step study plan.' }
   else if (id === 'boards') { t = 'Electrician quiz leaderboards: most answered and best percentage | VoltCE'; d = 'Daily, weekly, monthly and yearly leaderboards for electrician exam practice: most questions answered and best percentage. Free account to join.' }
+  else if (id === 'pdfs') { t = 'Printable electrician exam flashcards and study guides | VoltCE'; d = 'Printable PDF flashcards for the journeyman and master electrician exams: major NEC articles, formulas, 100-question decks and a pocket code finder. Buy once, print at home.' }
   else if (id === 'pro') { t = 'VoltCE Pro: a personal weekly electrician exam study plan | VoltCE'; d = 'Pro is $6.99 a month: a weekly plan built from your own results, accuracy trends, a missed-question review queue and an exam countdown. Free study tools stay free.' }
   else if (id === 'bootcamp') { t = '30-day electrician exam bootcamp: a daily study path | VoltCE'; d = 'A one-time $29.99 30-day study path with daily checklists, progress tracking and a completion report. No subscription.' }
   else if (id === 'teams') { t = 'Electrician exam prep for contractors and crews: team plans | VoltCE'; d = 'Team plans for contractors: assign study work with due dates, see completion and accuracy, and export it. Plans from $99 a month for 10 people.' }
