@@ -89,14 +89,14 @@
     if (!window.IDX_BANK) { b.innerHTML = '<div class="pr-card">Loading drills…</div>'; return loadBank('index-bank.js', 'IDX_BANK', function () { idxView(root.querySelector('.pr-body')) }) }
     var X = S.idx
     if (!X) {
-      b.innerHTML = '<div class="pr-card"><h2>Keyword index drill</h2><p>Ten questions. For each one, first pick the keyword you would look up in the index. Then pick the section you would turn to. You only score a point when both are right. A score of ' + IDX_PASS + ' percent or better is the target.</p><p class="pr-muted">Best so far: ' + (S.data.idx ? S.data.idx + '%' : 'none yet') + '</p><button class="pr-btn pr-primary" id="go">Start</button></div>' +
+      b.innerHTML = '<div class="pr-card"><h2>Keyword index drill</h2><p>Ten questions. For each one, first pick the keyword you would look up in the index. Then pick the section you would turn to. You score a point when you land on the right section. The keyword is graded on its own, so a wrong keyword never turns a right section into a miss. A score of ' + IDX_PASS + ' percent or better is the target.</p><p class="pr-muted">Best so far: ' + (S.data.idx ? S.data.idx + '%' : 'none yet') + '</p><button class="pr-btn pr-primary" id="go">Start</button></div>' +
         '<div class="pr-card"><h3>How to use the index well</h3><ul><li>Say what the question is asking in your own words first.</li><li>Pick the noun the Code would use, not your shop slang.</li><li>Under that keyword, choose the <b>sub-entry</b> that matches your situation so you land on the subsection.</li><li>Keep a tab or pencil mark in the index so you can jump back.</li></ul></div>'
-      b.querySelector('#go').onclick = function () { S.idx = { qs: shuffle(window.IDX_BANK).slice(0, 10), i: 0, step: 1, k: -1, s: -1, score: 0 }; idxView(b) }
+      b.querySelector('#go').onclick = function () { S.idx = { qs: shuffle(window.IDX_BANK).slice(0, 10), i: 0, step: 1, k: -1, s: -1, score: 0, kOk: 0 }; idxView(b) }
       return
     }
     if (X.i >= X.qs.length) {
       var pct = Math.round(100 * X.score / X.qs.length); if (pct > S.data.idx) { S.data.idx = pct; save() }
-      b.innerHTML = '<div class="pr-card pr-center"><div class="pr-score ' + (pct >= IDX_PASS ? 'ok' : 'no') + '">' + pct + '%</div><p>' + X.score + ' of ' + X.qs.length + ' fully correct (keyword and section).</p><div class="pr-row pr-c"><button class="pr-btn" id="again">Try again</button><button class="pr-btn pr-primary" id="nx">Next: mock test</button></div></div>'
+      b.innerHTML = '<div class="pr-card pr-center"><div class="pr-score ' + (pct >= IDX_PASS ? 'ok' : 'no') + '">' + pct + '%</div><p>' + X.score + ' of ' + X.qs.length + ' sections right. ' + (X.kOk || 0) + ' of ' + X.qs.length + ' keywords right.</p><div class="pr-row pr-c"><button class="pr-btn" id="again">Try again</button><button class="pr-btn pr-primary" id="nx">Next: mock test</button></div></div>'
       b.querySelector('#again').onclick = function () { S.idx = null; shell(); idxView(b) }
       b.querySelector('#nx').onclick = function () { S.idx = null; go('mock') }
       return
@@ -112,7 +112,7 @@
     b.querySelectorAll('.pr-opt').forEach(function (x) { x.onclick = function () { var i = +x.getAttribute('data-i'); if (X.step === 1) X.k = i; else X.s = i; idxView(b) } })
     var nx = b.querySelector('#nx'); if (nx) { nx.onclick = function () {
       if (X.step === 1) X.step = 2
-      else if (X.step === 2) { X.step = 3; if (X.k === q.ka && X.s === q.sa) X.score++ }
+      else if (X.step === 2) { X.step = 3; if (X.s === q.sa) X.score++; if (X.k === q.ka) X.kOk = (X.kOk || 0) + 1 }
       else { X.i++; X.step = 1; X.k = -1; X.s = -1 }
       idxView(b) }; nx.focus() }
   }
