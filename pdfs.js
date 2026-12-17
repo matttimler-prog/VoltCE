@@ -53,8 +53,8 @@
     var h = '<div class="pd-wrap"><div class="pd-hero"><h1>Printable electrician flashcards</h1><p class="pd-lead">Study decks and a pocket code finder for the journeyman and master exams. Buy once, download the PDF, print it at home and study anywhere.</p></div>'
     if (window.__pdfPaid) {
       h += '<div class="card pd-card pf-banner"><h2>' + (S.signed ? (S.owned.length ? 'Payment received' : 'Payment received. Unlocking your downloads...') : 'Payment received') + '</h2>' +
-        (S.signed ? (S.owned.length ? '<p>Your downloads are listed below.</p>' : '<p>This usually takes under a minute. This page updates by itself.</p>') :
-          '<p>Create a free account or sign in with <b>the same email you paid with</b> and your downloads appear here.</p><button class="btn-primary" onclick="PdfShop.need()">Sign in or create a free account</button>') + '</div>'
+        (S.signed ? (S.owned.length ? '<p>Your downloads are listed below. We also emailed the PDFs to the address you paid with. If it does not show up in a few minutes, check your spam folder.</p>' : '<p>We are emailing your PDFs to the address you paid with. It usually arrives within a minute, so check your spam folder if you do not see it. This page also updates by itself with your downloads.</p>') :
+          '<p>We are emailing your PDFs to the address you paid with. It usually arrives within a minute, so check your spam folder if you do not see it.</p><p>You can also create a free account or sign in with <b>the same email you paid with</b> and your downloads appear here.</p><button class="btn-primary" onclick="PdfShop.need()">Sign in or create a free account</button>') + '</div>'
     }
     h += mine()
     if (bundle) h += card(bundle, true)
