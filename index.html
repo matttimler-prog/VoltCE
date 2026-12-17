@@ -2687,7 +2687,7 @@ function fcMark(ok) { const qm = FCM.mode() !== 'flip'; trk('card', 'fc', { t: '
 function fcReview() { FC.deck = shuffle(FC.again.map((_, i) => i)).map(i => FC.again[i]); FC.i = 0; FC.known = 0; FC.again = []; FC.flipped = false; fcRender() }
 
 // index lookup drill
-const IDX = { ctx: null, cat: 'All', order: [], i: 0, step: 1, kSel: -1, sSel: -1, score: 0, done: 0 }
+const IDX = { ctx: null, cat: 'All', order: [], i: 0, step: 1, kSel: -1, sSel: -1, score: 0, kOk: 0, done: 0 }
 function idxOpen() { IDX.ctx = null; IDX.cat = 'All'; showPage('idx'); document.getElementById('idx-body').innerHTML = '<div class="empty">Loading drills…</div>'; loadData('index-bank.js', 'IDX_BANK', idxStart, 'idx-body') }
 function idxList() { const b = idxBase(); return b.filter(x => IDX.cat === 'All' || x.c === IDX.cat) }
 function idxSetCat(k) { const cats = [...new Set(idxBase().map(x => x.c))]; IDX.cat = k < 0 ? 'All' : cats[k]; idxStart() }
@@ -2696,20 +2696,20 @@ function idxStart() {
   idxCtxBar()
   const cats = [...new Set(idxBase().map(x => x.c))]
   document.getElementById('idx-cats').innerHTML = ['All'].concat(cats).map((c, k) => `<button class="btn-sm cat-chip ${IDX.cat === c ? 'active' : ''}" onclick="idxSetCat(${k - 1})">${esc(c)}</button>`).join('')
-  const l = idxList(); IDX.order = shuffle(l.map((_, i) => i)); IDX.i = 0; IDX.step = 1; IDX.kSel = -1; IDX.sSel = -1; IDX.score = 0; IDX.done = 0
+  const l = idxList(); IDX.order = shuffle(l.map((_, i) => i)); IDX.i = 0; IDX.step = 1; IDX.kSel = -1; IDX.sSel = -1; IDX.score = 0; IDX.kOk = 0; IDX.done = 0
   idxRender()
 }
 function idxRender() {
   const b = document.getElementById('idx-body'), l = idxList()
   if (!l.length) { b.innerHTML = '<div class="empty">No drills in this set.</div>'; return }
-  if (IDX.i >= IDX.order.length) { b.innerHTML = `<div class="card" style="text-align:center"><div class="page-title">${IDX.score} of ${IDX.done} fully correct</div><p class="page-sub">Both the keyword and the section right.</p><button class="btn-primary" style="max-width:220px;margin:0 auto" onclick="idxStart()">Start over</button></div>`; return }
+  if (IDX.i >= IDX.order.length) { b.innerHTML = `<div class="card" style="text-align:center"><div class="page-title">${IDX.score} of ${IDX.done} sections right</div><p class="page-sub">${IDX.kOk} of ${IDX.done} keywords right. The keyword and the section are graded separately.</p><button class="btn-primary" style="max-width:220px;margin:0 auto" onclick="idxStart()">Start over</button></div>`; return }
   const q = l[IDX.order[IDX.i]], fin = IDX.step === 3
   const opts = (arr, sel, ans, stepDone, fn) => arr.map((x, k) => `<button class="opt ${stepDone ? (k === ans ? 'right' : (k === sel ? 'wrong' : '')) : ''}" ${stepDone ? 'disabled' : ''} onclick="${fn}(${k})">${esc(x)}</button>`).join('')
   const idxSay = () => { const L = k => String.fromCharCode(65 + k), ol = a => a.map((x, k) => L(k) + '. ' + x + '.').join(' ')
     if (IDX.step === 1) return { key: 'ix:' + IDX.i + ':1', text: 'Drill ' + (IDX.i + 1) + ' of ' + IDX.order.length + '. ' + q.q + ' Step 1: which word do you look up in the index? ' + ol(q.k) }
     if (IDX.step === 2) return { key: 'ix:' + IDX.i + ':2', text: (IDX.kSel === q.ka ? 'Right keyword. ' : 'The best index word was ' + q.k[q.ka] + '. ') + 'Step 2: which section do you turn to? ' + ol(q.s) }
-    return { key: 'ix:' + IDX.i + ':3', text: (IDX.kSel === q.ka && IDX.sSel === q.sa ? 'Both right. ' : 'Not quite. ') + 'The section is ' + q.s[q.sa] + '. ' + (q.e || '') } }
-  b.innerHTML = `<div class="card"><div style="font-size:12px;color:var(--muted);margin-bottom:8px">Drill ${IDX.i + 1} of ${IDX.order.length} · ${IDX.score} fully correct · ${esc(q.c)}</div>
+    return { key: 'ix:' + IDX.i + ':3', text: (IDX.sSel === q.sa ? 'Right section. ' + (IDX.kSel === q.ka ? '' : 'The best index word was ' + q.k[q.ka] + '. ') : 'Not quite. The section is ' + q.s[q.sa] + '. ') + (q.e || '') } }
+  b.innerHTML = `<div class="card"><div style="font-size:12px;color:var(--muted);margin-bottom:8px">Drill ${IDX.i + 1} of ${IDX.order.length} · ${IDX.score} sections right · ${esc(q.c)}</div>
     ${Speak.card('IDXT', idxRender, idxSay)}
     <div style="font-size:15px;font-weight:500;margin-bottom:12px;line-height:1.55">${esc(q.q)}</div>
     <div class="section-title" style="font-size:13px">Step 1: which word do you look up in the index?</div>
@@ -2718,7 +2718,7 @@ function idxRender() {
     ${fin ? `<div class="expl"><b>${IDX.kSel === q.ka && IDX.sSel === q.sa ? 'Both right.' : (IDX.kSel === q.ka ? 'Right keyword, wrong section.' : (IDX.sSel === q.sa ? 'Right section, but the best index word was different.' : 'Both need another look.'))}</b> ${esc(q.e)}<div style="margin-top:6px;font-size:12px;opacity:.8">Reference: ${esc(q.r)}</div></div><div class="row-btns"><button class="btn-sm" onclick="idxNext()">Next drill →</button></div>` : ''}</div>`
 }
 function idxPickK(k) { IDX.kSel = k; IDX.step = 2; idxRender() }
-function idxPickS(k) { const q = idxList()[IDX.order[IDX.i]]; trk('ans', 'idx', { t: 'idx', c: String(q.c).slice(0, 40), ok: (k === q.sa && IDX.kSel === q.ka) ? 1 : 0 }); IDX.sSel = k; IDX.step = 3; IDX.done++; try { window.AnsFX && AnsFX.play(k === q.sa && IDX.kSel === q.ka) } catch (e) {} if (k === q.sa && IDX.kSel === q.ka) IDX.score++; idxRender() }
+function idxPickS(k) { const q = idxList()[IDX.order[IDX.i]]; trk('ans', 'idx', { t: 'idx', c: String(q.c).slice(0, 40), ok: k === q.sa ? 1 : 0 }); IDX.sSel = k; IDX.step = 3; IDX.done++; try { window.AnsFX && AnsFX.play(k === q.sa) } catch (e) {} if (k === q.sa) IDX.score++; if (IDX.kSel === q.ka) IDX.kOk++; idxRender() }
 function idxNext() { IDX.i++; IDX.step = 1; IDX.kSel = -1; IDX.sSel = -1; idxRender() }
 
 
@@ -3216,7 +3216,7 @@ const LabLoad = (() => {
     boards() { css('skills.css?v=1'); css('boards.css?v=2'); return seq(['boards.js?v=4']) },
     pdfs() { css('paid.css?v=1'); css('pdfs.css?v=1'); return seq(['pdfs.js?v=1']) },
     paid() { css('paid.css?v=1'); return seq(['bootcamp-data.js?v=1', 'paid.js?v=1']) },
-    proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
+    proc() { css('proc.css?v=1'); return seq(['proc.js?v=3']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
     ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
   }
