@@ -1,0 +1,25 @@
+/* VoltCE Code Beats: short sung memory aids for electrical code topics */
+.bt-wrap{max-width:860px;margin:0 auto;padding:6px 0 60px;color:var(--text)}
+.bt-intro{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:16px}
+.bt-intro p{margin:0 0 8px}.bt-intro p:last-child{margin:0}
+.bt-muted{color:var(--muted);font-size:13px}
+.bt-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:14px;display:flex;gap:16px;align-items:flex-start}
+.bt-num{font-size:28px;font-weight:700;color:var(--blue-light);min-width:2.2ch;line-height:1}
+.bt-main{flex:1;min-width:0}
+.bt-main h2{font-size:19px;margin:0 0 2px}
+.bt-style{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.bt-main audio{width:100%;display:block}
+.bt-bars{display:flex;gap:3px;height:18px;align-items:flex-end;margin:0 0 8px;opacity:.35}
+.bt-bars i{display:block;width:4px;height:4px;background:var(--blue);border-radius:2px}
+.bt-card.playing .bt-bars{opacity:1}
+.bt-card.playing .bt-bars i{animation:btb .9s ease-in-out infinite alternate}
+.bt-bars i:nth-child(2n){animation-delay:.15s}.bt-bars i:nth-child(3n){animation-delay:.3s}.bt-bars i:nth-child(5n){animation-delay:.45s}
+@keyframes btb{from{height:3px}to{height:18px}}
+@media (prefers-reduced-motion:reduce){.bt-card.playing .bt-bars i{animation:none;height:10px}}
+.bt-lyr{margin:10px 0 0}
+.bt-lyr summary{cursor:pointer;font-size:14px;color:var(--blue)}
+.bt-lyr p{margin:8px 0 0;line-height:1.7}
+.bt-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.bt-soon{background:var(--white);border:1px dashed var(--border);border-radius:12px;padding:14px 20px;margin-top:6px}
+.bt-soon h3{font-size:15px;margin:0 0 6px}
+@media (max-width:520px){.bt-card{padding:14px}.bt-num{font-size:22px}}
