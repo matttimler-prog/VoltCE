@@ -11,6 +11,10 @@
   // Shape: { 'slug': [{ state: 'Wisconsin', board: 'DSPS', number: '12345' }] }
   var APPROVED = (window.CourseApprovals = window.CourseApprovals || {})
 
+  // Reviewer access for state board staff: ?review=open (no timers, every module open) or ?review=timed (normal timers, no account).
+  // Reviewers get no certificate and nothing is recorded on the server.
+  var R = null
+  function reviewMode() { var m = null; try { var q = (location.search.match(/[?&]review=(open|timed|off)/) || [])[1]; if (q === 'off') { localStorage.removeItem('vc_review'); return null } if (q) localStorage.setItem('vc_review', q); m = q || localStorage.getItem('vc_review') } catch (e) {} return m === 'open' || m === 'timed' ? m : null }
   var D = null, S = null, root = null, timer = null, lastInput = Date.now(), blocked = false, presenceAt = 0, presenceStarted = 0, serverSec = 0, ticks = 0, finishing = false
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
@@ -20,11 +24,11 @@
   function user() { try { return currentUser } catch (e) { return null } }
   function sb() { try { return supabaseClient } catch (e) { return null } }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t } return a }
-  function key() { var u = user(); return 'vc_course_' + D.slug + '_' + (u ? u.id : 'guest') }
+  function key() { if (R) return 'vc_course_' + D.slug + '_review_' + R; var u = user(); return 'vc_course_' + D.slug + '_' + (u ? u.id : 'guest') }
   function slideSecs(mi) { var m = D.modules[mi]; return Math.max(20, Math.min(CFG.slideMin, Math.floor(m.minutes * 60 * 0.8 / Math.max(1, m.slides.length)))) }
-  function modNeed(mi) { return D.modules[mi].minutes * 60 }
+  function modNeed(mi) { return R === 'open' ? 0 : D.modules[mi].minutes * 60 }
   function modDone(mi) { var m = S.mods[mi]; return !!(m && m.passed && m.active >= modNeed(mi)) }
-  function allDone() { return D.modules.every(function (_, i) { return modDone(i) }) }
+  function allDone() { return R === 'open' || D.modules.every(function (_, i) { return modDone(i) }) }
   function approvals() { return APPROVED[D.slug] || [] }
   function needSec() { return D.hours * 3600 * 0.95 }
 
@@ -36,7 +40,7 @@
   function save() { try { localStorage.setItem(key(), JSON.stringify({ mod: S.mod, slide: S.slide, total: S.total, mods: S.mods, code: S.code, done: S.done, at: Date.now() })) } catch (e) {} }
   function restoreLocal() { try { var o = JSON.parse(localStorage.getItem(key()) || 'null'); if (o && o.mods && o.mods.length === D.modules.length) { S.mods = o.mods; S.mod = o.mod || 0; S.slide = o.slide || 0; S.total = o.total || 0; S.code = o.code || null; S.done = !!o.done; return o } } catch (e) {} return null }
   async function restoreServer() {
-    var u = user(), c = sb(); if (!u || !c) return
+    var u = user(), c = sb(); if (R || !u || !c) return
     try {
       var r = await c.from('course_progress').select('active_seconds,state,updated_at').eq('user_id', u.id).eq('slug', D.slug).maybeSingle()
       if (r && r.data) {
@@ -50,7 +54,7 @@
     } catch (e) {}
   }
   async function sync(active) {
-    var u = user(), c = sb(); if (!u || !c) return
+    var u = user(), c = sb(); if (R || !u || !c) return
     try {
       var st = { active: !!active, mod: S.mod, slide: S.slide, mods: S.mods, allPassed: allDone() }
       var r = await c.rpc('course_tick', { p_slug: D.slug, p_state: st })
@@ -65,7 +69,7 @@
     try {
       if (!window.CourseData || !window.CourseData[slug]) await loadScript('/courses/' + encodeURIComponent(slug) + '.js?v=1')
     } catch (e) { root.innerHTML = '<div class="cs-wrap"><div class="cs-card"><h2>Course not found</h2><p>That course address is not available. <a href="/courses" onclick="event.preventDefault();showPage(\'courses\')">See all courses</a>.</p></div></div>'; return }
-    D = window.CourseData[slug]; S = fresh(); serverSec = 0; blocked = false; finishing = false
+    D = window.CourseData[slug]; R = reviewMode(); S = fresh(); serverSec = 0; blocked = false; finishing = false
     restoreLocal(); await restoreServer()
     S.phase = 'landing'
     schedulePresence()
@@ -84,7 +88,7 @@
       S.total += CFG.step
       var m = S.mods[S.mod]; if (m) m.active += CFG.step
       if (S.phase === 'slides' && S.slideLeft > 0) S.slideLeft = Math.max(0, S.slideLeft - CFG.step)
-      if (S.total >= presenceAt) askPresence()
+      if (S.total >= presenceAt && R !== 'open') askPresence()
     }
     ticks++
     if (ticks % CFG.syncEvery === 0) { save(); sync(act) }
@@ -118,7 +122,7 @@
     if (!S || S.phase !== 'slides') return
     var b = $('#cs-next'), t = $('#cs-slide-timer'); if (!b) return
     var need = pendingChecks()
-    var ok = S.slideLeft <= 0 && need === 0
+    var ok = S.slideLeft <= 0 && (need === 0 || R === 'open')
     b.disabled = !ok
     if (t) t.textContent = S.slideLeft > 0 ? 'Next unlocks in ' + ms(S.slideLeft) : (need ? 'Answer the knowledge check to continue' : 'You can continue')
     var bar = $('#cs-slide-bar'); if (bar) { var tot = slideSecs(S.mod), pct = S.slideLeft > 0 ? Math.round((tot - S.slideLeft) / tot * 100) : 100; bar.style.width = Math.max(0, Math.min(100, pct)) + '%' }
@@ -147,6 +151,7 @@
 
   // ---------- account gate: an account with verified name and license number is required ----------
   function infoOk() {
+    if (R) return true
     var u = user(), p = null; try { p = currentProfile } catch (e) {}
     if (!u || !p) return false
     var n = String(p.license_number || '').replace(/[^A-Za-z0-9]/g, '')
@@ -204,14 +209,16 @@
     var started = S.mods.some(function (m) { return m.started || m.active > 0 }) || S.total > 0
     var nQ = D.modules.reduce(function (a, m) { return a + m.quiz.length }, 0)
     var nS = D.modules.reduce(function (a, m) { return a + m.slides.length }, 0)
-    var h = '<div class="cs-card cs-hero"><div class="cs-pills"><span class="cs-pill cs-red">' + D.hours + '.0 CE hours</span><span class="cs-pill">' + esc(D.audience) + '</span><span class="cs-pill">' + esc(D.articles) + '</span></div><h1>' + esc(D.title) + '</h1>'
+    var h = ''
+    if (R) h += '<div class="cs-card cs-ok" id="cs-rv"><b>Reviewer access (' + (R === 'open' ? 'open' : 'timed') + ').</b> ' + (R === 'open' ? 'Every module is unlocked, lesson timers and still-here checks are off, and you can move to any lesson or quiz in any order.' : 'No account needed. Lesson timers, module minimum times and still-here checks run exactly as they do for a learner, so you see the real timeline.') + ' No certificate is issued and nothing is recorded. <a href="?review=' + (R === 'open' ? 'timed' : 'open') + '">Switch to ' + (R === 'open' ? 'timed' : 'open') + ' access</a> · <a href="?review=off">Leave reviewer access</a></div>'
+    h += '<div class="cs-card cs-hero"><div class="cs-pills"><span class="cs-pill cs-red">' + D.hours + '.0 CE hours</span><span class="cs-pill">' + esc(D.audience) + '</span><span class="cs-pill">' + esc(D.articles) + '</span></div><h1>' + esc(D.title) + '</h1>'
     if (ap.length) h += '<p class="cs-ok"><b>Approved for credit:</b> ' + ap.map(function (a) { return esc(a.state + ' (' + a.board + (a.number ? ' #' + a.number : '') + ')') }).join(', ') + '</p>'
     else h += '<p class="cs-warn"><b>Preview.</b> This course is waiting for state approval. You can take it, but no CE credit or certificate is issued yet.</p>'
-    h += '<ul class="cs-facts"><li><b>' + D.modules.length + ' modules</b>, ' + nS + ' lessons, ' + nQ + ' review questions</li><li><b>Time is enforced.</b> Each lesson holds the Next button for a minimum viewing time, and each module has a minimum time. Only active time counts.</li><li><b>70% to pass</b> each module quiz. You can retake a quiz as often as you need; questions and answer order change each try.</li><li><b>Knowledge checks</b> inside lessons give instant feedback and cite the Code section.</li><li>Occasional <b>still-here checks</b> confirm you are present.</li></ul>'
+    h += '<ul class="cs-facts"><li><b>' + D.modules.length + ' modules</b>, ' + nS + ' lessons, ' + nQ + ' review questions</li><li><b>' + (R === 'open' ? 'Timers are off for reviewers.' : 'Time is enforced.') + '</b> Each lesson holds the Next button for a minimum viewing time, and each module has a minimum time. Only active time counts.</li><li><b>70% to pass</b> each module quiz. You can retake a quiz as often as you need; questions and answer order change each try.</li><li><b>Knowledge checks</b> inside lessons give instant feedback and cite the Code section.</li><li>Occasional <b>still-here checks</b> confirm you are present.</li></ul>'
     var gated = !infoOk()
     if (gated) h += '</div>' + gateCard() + '<div class="cs-card" style="display:none">'
     else h += '<div class="cs-row"><button class="cs-btn cs-primary" id="cs-start" type="button" data-focus>' + (S.done ? 'Review course' : started ? 'Resume course' : 'Start course') + '</button>' + (S.code ? '<button class="cs-btn" id="cs-showcert" type="button">View certificate</button>' : '') + '</div>'
-    if (!u) h += '<p class="cs-muted">You are not signed in. <a href="/" onclick="event.preventDefault();showPage(\'auth\')">Sign in</a> to save progress across devices and have your time recorded.</p>'
+    if (!u && !R) h += '<p class="cs-muted">You are not signed in. <a href="/" onclick="event.preventDefault();showPage(\'auth\')">Sign in</a> to save progress across devices and have your time recorded.</p>'
     h += '</div>'
     h += '<div class="cs-card"><h2>Modules</h2><ol class="cs-mods">' + D.modules.map(function (m, i) { return '<li class="' + (modDone(i) ? 'done' : '') + '"><b>' + esc(m.title) + '</b><span>' + m.minutes + ' min, ' + m.slides.length + ' lessons, ' + m.quiz.length + ' questions' + (modDone(i) ? ' - complete' : '') + '</span></li>' }).join('') + '</ol></div>'
     var fit = statesFit()
@@ -225,7 +232,7 @@
   }
   function nav() {
     return '<nav class="cs-nav" aria-label="Modules">' + D.modules.map(function (m, i) {
-      var open = i === 0 || modDone(i - 1), cls = (i === S.mod ? 'active ' : '') + (modDone(i) ? 'done ' : '') + (open ? '' : 'locked')
+      var open = R === 'open' || i === 0 || modDone(i - 1), cls = (i === S.mod ? 'active ' : '') + (modDone(i) ? 'done ' : '') + (open ? '' : 'locked')
       return '<button type="button" class="cs-mbtn ' + cls + '" data-mod="' + i + '"' + (open ? '' : ' disabled') + '>' + (i + 1) + '. ' + esc(m.title.length > 34 ? m.title.slice(0, 32) + '...' : m.title) + (modDone(i) ? ' ✓' : '') + '</button>'
     }).join('') + '</nav>'
   }
@@ -291,13 +298,14 @@
   function resultsView(m) {
     var ms_ = S.mods[S.mod], pct = ms_.score, pass = pct >= CFG.pass, timeOK = ms_.active >= modNeed(S.mod), correct = Math.round(pct / 100 * m.quiz.length)
     var h = '<div class="cs-card cs-results"><div class="cs-score ' + (pass ? 'pass' : 'fail') + '">' + pct + '%</div><p>' + correct + ' of ' + m.quiz.length + ' correct. ' + (pass ? 'You passed this module quiz.' : 'You need ' + CFG.pass + '% to pass.') + '</p>'
-    if (!pass) h += '<div class="cs-row"><button class="cs-btn" id="cs-review" type="button">Review the lessons</button><button class="cs-btn cs-primary" id="cs-retake" type="button" data-focus>Retake the quiz</button></div>'
+    if (!pass) h += '<div class="cs-row"><button class="cs-btn" id="cs-review" type="button">Review the lessons</button><button class="cs-btn cs-primary" id="cs-retake" type="button" data-focus>Retake the quiz</button>' + (R === 'open' && S.mod < D.modules.length - 1 ? '<button class="cs-btn" id="cs-nextmod" type="button">Go to module ' + (S.mod + 2) + ' anyway</button>' : '') + '</div>'
     else if (!timeOK) { S.phase = 'results'; h += '<div class="cs-warn" id="cs-wait" aria-live="polite"></div><p class="cs-muted">Each module has a minimum time. Keep reviewing the lessons while the timer runs. Your progress is saved.</p><div class="cs-row"><button class="cs-btn" id="cs-review" type="button" data-focus>Review the lessons</button></div>' }
     else if (S.mod < D.modules.length - 1) h += '<div class="cs-row"><button class="cs-btn cs-primary" id="cs-nextmod" type="button" data-focus>Start module ' + (S.mod + 2) + '</button></div>'
     else h += finishBlock()
     return h + '</div>'
   }
   function finishBlock() {
+    if (R) return '<h3>Course complete</h3><p>Reviewer access: no certificate is issued and no progress is recorded.</p>'
     var u = user(), ap = approvals().length
     var ready = allDone(), enough = u ? serverSec >= needSec() : false
     if (!ready) return '<p class="cs-warn">Finish the remaining modules to complete the course.</p>'
@@ -344,7 +352,7 @@
   }
   function enterSlide() {
     var m = S.mods[S.mod], k = String(S.slide)
-    if (m.seen[k]) S.slideLeft = 0
+    if (m.seen[k] || R === 'open') S.slideLeft = 0
     else { m.seen[k] = true; S.slideLeft = slideSecs(S.mod) }
   }
   function finishQuiz() {
