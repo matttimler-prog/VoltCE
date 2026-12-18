@@ -58,8 +58,8 @@ if '--pages' in sys.argv:
              'courses': ('Electrician continuing education courses | VoltCE', 'Online electrician continuing education courses from VoltCE.'),
              'states': ('Electrician exam prep by state | VoltCE', 'Pick your state for free electrician exam prep, license links and continuing education hours.'),
              'pricing': ('Pricing | VoltCE', 'VoltCE pricing for electrician continuing education courses.'),
-             'wisconsin': ('Wisconsin electrician exam prep | VoltCE', 'Free Wisconsin electrician exam practice questions and flashcards.'),
-             'florida-contractor': ('Florida electrical contractor exam prep | VoltCE', 'Free Florida electrical contractor exam practice questions.')}
+             'wisconsin': ('Free Wisconsin Electrician Practice Test (2023 NEC): Journeyman and Master | VoltCE', 'Free Wisconsin journeyman and master electrician practice test: 2023 NEC code questions, Wisconsin SPS 316 amendments, flashcards and a keyword index. No account needed.'),
+             'florida-contractor': ('Free Florida Electrical Contractor Practice Test: Business and Technical | VoltCE', 'Free Florida unlimited electrical contractor exam practice: business and finance questions plus technical and safety questions, with worked examples. No account needed.')}
     links = open('state-links.js').read(); links = json.loads(links[links.index('=') + 1:].rstrip().rstrip(';'))
     names = {slugify(v[0]): v[0] for v in cfgs.values()}
     allnav = ''.join('<a href="/%s">%s</a> ' % (k, E(v[0])) for k, v in sorted(cfgs.items()))
@@ -67,8 +67,8 @@ if '--pages' in sys.argv:
     for slug in slugs:
         if slug in cfgs:
             name, ed, note = cfgs[slug]
-            t = '%s electrician exam prep%s | VoltCE' % (name, ' (%s)' % ed if ed else '')
-            d = 'Free %s electrician exam practice: state rules questions, %s code questions, flashcards and a keyword index. Study practice by VoltCE, not official exam questions.' % (name, ed or 'NEC')
+            t = 'Free %s Electrician Practice Test%s: Journeyman and Master | VoltCE' % (name, ' (%s)' % ed if ed else '')
+            d = 'Free %s journeyman and master electrician practice test: hundreds of %s code questions, state rules questions, flashcards and a keyword index. No account needed. Study practice by VoltCE, not official exam questions.' % (name, ed or 'NEC')
             body = '<h1>%s electrician exam prep</h1>' % E(name) + ('<p>%s</p>' % E(note) if note else '')
             L = links.get(name) or []
             if L: body += '<h2>Licensing and exam links</h2><ul>' + ''.join('<li><a href="%s">%s</a> (%s)</li>' % (E(x['url']), E(x['title']), E(x['category'])) for x in L[:12]) + '</ul>'
