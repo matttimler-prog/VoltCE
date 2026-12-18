@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>try{var m=location.search.match(/[?&]review=(open|timed|off)/);if(m){if(m[1]==="off")localStorage.removeItem("vc_review");else localStorage.setItem("vc_review",m[1])}}catch(e){}</script>
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VoltCE: Free Electrician Practice Test, NEC Flashcards &amp; Exam Prep by State</title>
@@ -3251,7 +3252,7 @@ const LabLoad = (() => {
     svc() { css('lab.css?v=4'); css('svc.css?v=4'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=3', 'svc.js?v=5']) },
     n220() { css('lab.css?v=4'); css('nec220.css?v=4'); return seq(['lab-pdf.js?v=1', 'nec220-core.js?v=1', 'nec220-occ-core.js?v=1', 'nec220.js?v=3']) },
     parts() { css('lab.css?v=4'); css('parts.css?v=1'); return seq(['lab-pdf.js?v=1', 'parts-core.js?v=2', 'parts-passives.js?v=1', 'parts-transformers.js?v=1', 'parts-motors.js?v=1', 'parts-semis.js?v=1', 'parts-switching.js?v=1']) },
-    course() { return seq(['course.js?v=2']) },
+    course() { return seq(['course.js?v=3']) },
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=4']) },
     skills() { css('skills.css?v=1'); return seq(['skills.js?v=2']) },
