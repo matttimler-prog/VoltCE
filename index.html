@@ -29,7 +29,9 @@
 <script src="tts.js?v=1"></script>
 <script src="licenses.js?v=1"></script>
 <script src="fcmodes.js?v=1"></script>
-<script src="skills-core.js?v=3"></script>
+<script src="skills-core.js?v=4"></script>
+<link rel="stylesheet" href="funnel.css?v=1">
+<script src="funnel.js?v=2"></script>
 <link rel="stylesheet" href="fxhover.css">
 <script src="fxhover.js" defer></script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -82,6 +84,24 @@
   .nav-link:hover, .nav-link.active { background: rgba(20,32,44,0.08); color: var(--ink); }
   .nav-link.btn { background: var(--ink); color: #fff; font-weight: 500; }
   .nav-link.btn:hover { background: var(--blue); color:#fff; }
+  /* bubbly shimmer nav */
+  .nav-links { gap: 8px; }
+  .nav-link.bub, .nav-link.btn { border-radius: 999px; padding: 7px 16px; font-weight: 500; position: relative; overflow: hidden; isolation: isolate; transition: transform .18s cubic-bezier(.2,1.4,.3,1), box-shadow .2s, background .2s, color .2s; }
+  .nav-link.bub { color: var(--ink); background: linear-gradient(180deg, #fff 0%, #E9EEF5 100%); box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 3px 8px -2px rgba(20,32,44,.22), 0 0 0 1px rgba(20,32,44,.09); }
+  .nav-link.bub:hover, .nav-link.bub:focus-visible, .dd:hover > .nav-link.bub, .dd.open > .nav-link.bub { transform: translateY(-1px) scale(1.04); color: #fff; background: linear-gradient(180deg, #3A7BDB 0%, var(--blue) 100%); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 6px 14px -4px rgba(27,95,192,.55), 0 0 0 1px rgba(27,95,192,.6); }
+  .nav-link.bub::after, .nav-link.btn::after { content: ""; position: absolute; top: -20%; bottom: -20%; width: 40%; left: -60%; background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.75) 50%, transparent 100%); transform: skewX(-18deg); z-index: -1; pointer-events: none; animation: navSheen 9s ease-in-out infinite; }
+  .nav-links > :nth-child(2) > .bub::after { animation-delay: 1.2s } .nav-links > :nth-child(3) > .bub::after { animation-delay: 2.4s } .nav-links > :nth-child(4)::after { animation-delay: 3.6s } .nav-links > :nth-child(5) > .bub::after { animation-delay: 4.8s } .nav-links > :nth-child(6) > .bub::after { animation-delay: 6s }
+  .nav-link.bub:hover::after, .dd:hover > .nav-link.bub::after { animation: navSheenHover .7s ease-out 1; }
+  @keyframes navSheen { 0%, 80% { left: -60% } 100% { left: 160% } }
+  @keyframes navSheenHover { from { left: -60% } to { left: 160% } }
+  .nav-link.btn { background: linear-gradient(180deg, #2A3B4D 0%, var(--ink) 100%); box-shadow: 0 3px 8px -2px rgba(20,32,44,.45); }
+  .dd-menu, .dd-submenu { border: 1px solid rgba(20,32,44,.18); border-radius: 18px; padding: 8px; background: linear-gradient(180deg, #fff 0%, #F1F4F8 100%); box-shadow: 0 18px 40px -14px rgba(20,32,44,.38), 0 0 0 1px rgba(255,255,255,.8) inset; }
+  .dd-item { border-radius: 999px; transition: background .15s, transform .15s, color .15s; }
+  .dd-item:hover, .dd-item:focus-visible { background: linear-gradient(90deg, rgba(27,95,192,.14), rgba(255,200,87,.28)); transform: translateX(3px); }
+  .dd-lab { font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 8px 12px 3px; letter-spacing: .2px; }
+  .dd-sep { height: 1px; margin: 6px 10px; background: linear-gradient(90deg, transparent, rgba(20,32,44,.18), transparent); }
+  @media (prefers-reduced-motion: reduce) { .nav-link.bub::after, .nav-link.btn::after { animation: none !important; display: none } .nav-link.bub:hover, .dd-item:hover { transform: none } }
+  @media (max-width: 760px) { .nav-link.bub, .nav-link.btn { border-radius: 16px; } .nav-link.bub:hover { transform: none } }
   .dd { position: relative; }
   .dd-btn .caret, .dd-sub-btn .caret { font-size: 11px; opacity: .7; margin-left: 2px; }
   .dd-menu, .dd-submenu { display: none; position: absolute; min-width: 230px; background: var(--gray); border: 2px solid var(--ink); border-radius: 8px; padding: 6px; z-index: 200; box-shadow: 0 8px 24px rgba(20,32,44,.18); }
@@ -101,7 +121,7 @@
   /* ── PAGES ── */
   .page { display: none; min-height: calc(100vh - 56px); }
   .page.active { display: block; animation: page-in .22s ease-out; }
-  @keyframes page-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+  @keyframes page-in { from { transform: translateY(6px) } to { transform: none } }
   .container { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
 
   /* ── CARDS ── */
@@ -165,7 +185,7 @@
   .hero { background: transparent; color: var(--ink); padding: 56px 24px 52px; text-align: left; position: relative; overflow: hidden; }
   .hero::before { content:''; position:absolute; inset:0; background-image: radial-gradient(rgba(20,32,44,.09) 1px, transparent 1.2px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent, #000 60%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); pointer-events:none; }
   .hero-in { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; position: relative; }
-  .hero h1 { font-family: var(--display); font-size: clamp(46px, 6.4vw, 78px); font-weight: 700; line-height: .98; margin-bottom: 20px; letter-spacing: .5px; }
+  .hero h1, .hero h2.hero-h { font-family: var(--display); font-size: clamp(46px, 6.4vw, 78px); font-weight: 700; line-height: .98; margin-bottom: 20px; letter-spacing: .5px; }
   .hero p { font-size: 17px; color: var(--muted); max-width: 440px; margin: 0 0 28px; line-height: 1.65; }
   .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
   .hero-btn { padding: 13px 24px; border-radius: 6px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--ink); transition: background .15s, color .15s, transform .08s, box-shadow .15s; }
@@ -287,7 +307,7 @@
   #fx-bolt { z-index: 40; } #fx-wire { z-index: 9999; }
   #fx-flash { position:fixed; inset:0; background:#D6E4FF; opacity:0; pointer-events:none; z-index:39; }
   .page.active.wire-in { animation: wire-in .4s ease-out 0s both; }
-  @keyframes wire-in { from { opacity:0; transform: translateY(10px); filter: brightness(1.25) } to { opacity:1; transform:none; filter:none } }
+  @keyframes wire-in { from { transform: translateY(10px) } to { transform:none } }
 
   /* ── COURSE CARDS ── */
   .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
@@ -373,7 +393,7 @@
 
   @media (max-width: 600px) {
     .form-grid { grid-template-columns: 1fr; }
-    .hero h1 { font-size: 28px; }
+    .hero h1, .hero h2.hero-h { font-size: 28px; }
     .metrics { grid-template-columns: 1fr 1fr; }
     .nav-toggle { display: inline-block !important; }
     .nav-links { display: none; position: absolute; top: 54px; left: 0; right: 0; background: var(--gray); border-bottom: 2px solid var(--ink); flex-direction: column; align-items: stretch; padding: 8px 16px 14px; gap: 2px; }
@@ -392,33 +412,33 @@
 <body>
 
 <!-- ── NAV ─────────────────────────────────────────────── -->
-<div class="banner">Every donation helps us keep free classes free for people who cannot afford large courses. <a onclick="donate()">Donate</a></div>
 <nav class="nav">
   <div class="nav-logo" onclick="showPage('home')" role="link" tabindex="0" aria-label="VoltCE home" onkeydown="if(event.key==='Enter')showPage('home')"><img src="/brand/voltce-logo-light-bg.svg" alt="VoltCE" height="54"></div>
   <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">Menu</button>
   <div class="nav-links">
     <div class="dd">
-      <button class="nav-link dd-btn" aria-haspopup="true" aria-expanded="false">Exam prep <span class="caret" aria-hidden="true">▾</span></button>
+      <button class="nav-link dd-btn bub" aria-haspopup="true" aria-expanded="false">Study <span class="caret" aria-hidden="true">▾</span></button>
       <div class="dd-menu">
+        <div class="dd-lab">Exam prep</div>
         <button class="dd-item" onclick="showPage('prep')">Free exam prep</button>
         <button class="dd-item" onclick="showPage('proc')">Test-taking process</button>
         <button class="dd-item" onclick="MASTT.open()">Master prep</button>
         <button class="dd-item" onclick="CYCT.open()">Code cycles</button>
+        <button class="dd-item" onclick="showPage('bootcamp')">Exam Bootcamp</button>
+        <div class="dd-sep"></div>
+        <div class="dd-lab">Practice</div>
+        <button class="dd-item" onclick="showPage('study')">Study tools</button>
+        <button class="dd-item" onclick="PQ.open()">Practice quizzes</button>
+        <button class="dd-item" onclick="showPage('pdfs')">Printable flashcards</button>
+        <div class="dd-sep"></div>
+        <div class="dd-lab">Progress</div>
+        <button class="dd-item" onclick="Stats.open()">Progress</button>
+        <button class="dd-item" onclick="showPage('skills')">My skills</button>
+        <button class="dd-item" onclick="window._skillsTab='train';showPage('skills')">Train my weak spots</button>
       </div>
     </div>
     <div class="dd">
-      <button class="nav-link dd-btn" aria-haspopup="true" aria-expanded="false">Labs <span class="caret" aria-hidden="true">▾</span></button>
-      <div class="dd-menu">
-        <button class="dd-item" onclick="showPage('lab')">Circuit Lab</button>
-        <button class="dd-item" onclick="showPage('ladder')">Ladder Logic</button>
-        <button class="dd-item" onclick="showPage('svc')">Service &amp; Panel Builder</button>
-        <button class="dd-item" onclick="showPage('n220')">NEC 220 Load Calculation Lab</button>
-        <button class="dd-item" onclick="showPage('parts')">Component Explorer</button>
-        <button class="dd-item" onclick="showPage('plchw')">Run ladder on a real PLC</button>
-      </div>
-    </div>
-    <div class="dd">
-      <button class="nav-link dd-btn" aria-haspopup="true" aria-expanded="false">Exam prep by state <span class="caret" aria-hidden="true">▾</span></button>
+      <button class="nav-link dd-btn bub" aria-haspopup="true" aria-expanded="false">States <span class="caret" aria-hidden="true">▾</span></button>
       <div class="dd-menu">
         <!-- To add a state: copy this .dd-sub block, rename it, and point its items at that state's trainer. -->
         <div class="dd-sub">
@@ -835,26 +855,50 @@
       </div>
     </div>
     <div class="dd">
-      <button class="nav-link dd-btn" aria-haspopup="true" aria-expanded="false">Study <span class="caret" aria-hidden="true">▾</span></button>
+      <button class="nav-link dd-btn bub" aria-haspopup="true" aria-expanded="false">Labs <span class="caret" aria-hidden="true">▾</span></button>
       <div class="dd-menu">
-        <button class="dd-item" onclick="showPage('study')">Study tools</button>
-        <button class="dd-item" onclick="PQ.open()">Practice quizzes</button>
-        <button class="dd-item" onclick="Stats.open()">Progress</button>
-        <button class="dd-item" onclick="showPage('skills')">My skills</button>
-        <button class="dd-item" onclick="window._skillsTab='train';showPage('skills')">Train my weak spots</button>
+        <div class="dd-lab">Build and simulate</div>
+        <button class="dd-item" onclick="showPage('lab')">Circuit Lab</button>
+        <button class="dd-item" onclick="showPage('ladder')">Ladder Logic</button>
+        <button class="dd-item" onclick="showPage('plchw')">Run ladder on a real PLC</button>
+        <button class="dd-item" onclick="showPage('parts')">Component Explorer</button>
+        <div class="dd-sep"></div>
+        <div class="dd-lab">Calculators</div>
+        <button class="dd-item" onclick="showPage('calcs')">Service, generator and solar calculators</button>
+        <button class="dd-item" onclick="showPage('svc')">Service &amp; Panel Builder</button>
+        <button class="dd-item" onclick="showPage('n220')">NEC 220 Load Calculation Lab</button>
       </div>
     </div>
-    <button class="nav-link" onclick="showPage('courses')">Courses</button>
-    <button class="nav-link" onclick="showPage('shop')">Apparel</button>
-    <button class="nav-link" onclick="showPage('biz')">Start a business</button>
-    <button class="nav-link" onclick="showPage('daily')">Daily Challenge</button>
-    <button class="nav-link" onclick="showPage('boards')">Leaderboards</button>
-    <button class="nav-link" onclick="showPage('session')">1-on-1 help</button>
+    <button class="nav-link bub" onclick="showPage('courses')">Courses</button>
     <div class="dd">
-      <button class="nav-link dd-btn" aria-haspopup="true" aria-expanded="false">More <span class="caret" aria-hidden="true">▾</span></button>
+      <button class="nav-link dd-btn bub" aria-haspopup="true" aria-expanded="false">Store <span class="caret" aria-hidden="true">▾</span></button>
       <div class="dd-menu">
-        <button class="dd-item" onclick="showPage('states')">State resources</button>
+        <button class="dd-item" onclick="showPage('shop')">Apparel</button>
+        <button class="dd-item" onclick="showPage('pdfs')">Printable flashcards and study guides</button>
+        <button class="dd-item" onclick="showPage('bootcamp')">Exam Bootcamp</button>
+        <button class="dd-item" onclick="showPage('pro')">VoltCE Pro</button>
+        <button class="dd-item" onclick="showPage('courses')">CE courses</button>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="nav-link dd-btn bub" aria-haspopup="true" aria-expanded="false">Compete <span class="caret" aria-hidden="true">▾</span></button>
+      <div class="dd-menu">
+        <button class="dd-item" onclick="showPage('daily')">Daily Challenge</button>
+        <button class="dd-item" onclick="showPage('boards')">Leaderboards</button>
+      </div>
+    </div>
+    <div class="dd">
+      <button class="nav-link dd-btn bub" aria-haspopup="true" aria-expanded="false">Pro &amp; more <span class="caret" aria-hidden="true">▾</span></button>
+      <div class="dd-menu">
+        <button class="dd-item" onclick="showPage('pro')">Pro</button>
+        <button class="dd-item" onclick="showPage('session')">1-on-1 help</button>
+        <button class="dd-item" onclick="showPage('teams')">For teams and crews</button>
         <button class="dd-item" onclick="showPage('pricing')">Pricing</button>
+        <div class="dd-sep"></div>
+        <button class="dd-item" onclick="showPage('biz')">Start a business</button>
+        <button class="dd-item" onclick="showPage('sponsor')">Sponsor the challenge</button>
+        <button class="dd-item" onclick="showPage('states')">State resources</button>
+        <div class="dd-sep"></div>
         <button class="dd-item" onclick="showPage('whatsnew')">What's new</button>
         <button class="dd-item" onclick="showPage('feedback')">Suggest</button>
         <button class="dd-item" onclick="showPage('support')">Support us</button>
@@ -871,10 +915,11 @@
 
 <!-- ── HOME ─────────────────────────────────────────────── -->
 <div id="page-home" class="page active">
+  <section class="fv" id="five-hero" aria-label="Today's challenge"><div class="fv-wrap" id="five-root"><div class="fv-in"><h1 class="fv-h">Can you go 5 for 5?</h1><p class="fv-sub">Five real electrician exam questions. Free, no sign-up, answers and explanations included.</p><div class="fv-cta"><button class="fv-btn fv-primary" onclick="window.Five&amp;&amp;Five.start()">Start today's five</button><a class="fv-link" href="#panel" onclick="window.Five&&Five.browse(event)">Browse study tools</a></div></div></div></section>
   <div class="hero">
     <div class="hero-in">
       <div>
-        <h1>Free electrician exam prep</h1>
+        <h2 class="hero-h">Free electrician exam prep</h2>
         <p>Flashcards, code-article drills, load calculations and theory for the 2023 NEC, with the math and the code reference behind every answer. No sign-up. Paid CE courses open as each state approves them.</p>
         <div class="hero-btns">
           <button class="hero-btn hero-btn-primary" onclick="fcOpen()">Start with flashcards</button>
@@ -899,6 +944,7 @@
       </div>
     </div>
   </div>
+  <section id="home-board" class="hb" aria-label="Leaderboards"></section>
   <div id="tally" class="tally" aria-live="polite"></div>
   <section class="donate-band" aria-label="Support free classes">
     <div class="db-in">
@@ -1097,6 +1143,12 @@
 <div id="page-boards" class="page">
   <div id="boards-root"></div>
 </div>
+<div id="page-pdfs" class="page"><div id="pdfs-root"></div></div>
+<div id="page-calcs" class="page"><div class="page-in-wrap" style="max-width:1000px;margin:0 auto;padding:20px 16px"><div class="page-title">Calculators</div><div class="page-sub">Service size, generator sizing and solar, with the Code section beside each step.</div><div id="calcs-root"></div></div></div>
+<div id="page-pro" class="page"><div id="pro-root"></div></div>
+<div id="page-bootcamp" class="page"><div id="bootcamp-root"></div></div>
+<div id="page-teams" class="page"><div id="teams-root"></div></div>
+<div id="page-sponsor" class="page"><div id="sponsor-root"></div></div>
 <div id="page-skills" class="page">
   <div id="skills-root"></div>
 </div>
@@ -1386,6 +1438,8 @@
       </div>
       <div id="auth-alert" style="display:none" class="alert alert-error"></div>
       <div id="register-only" style="display:none">
+        <div class="form-group" id="reg-nick-wrap" style="display:none"><label class="form-label">Leaderboard name</label><input class="form-input" id="reg-nick" maxlength="24" placeholder="Shown on the leaderboards" autocomplete="nickname"></div>
+        <div id="quick-switch" style="display:none;font-size:13px;margin:0 0 12px"><a onclick="window.__quick=false;applyQuick()" style="cursor:pointer;text-decoration:underline">I am a licensed electrician and want the full sign-up</a></div>
         <div class="form-grid">
           <div class="form-group"><label class="form-label">First name</label><input class="form-input" id="reg-first" placeholder="John" autocomplete="given-name"></div>
           <div class="form-group"><label class="form-label">Last name</label><input class="form-input" id="reg-last" placeholder="Smith" autocomplete="family-name"></div>
@@ -1547,8 +1601,10 @@
       <button class="tab" onclick="switchTab(this,'admin-feedback');loadFeedbackAdmin()">Suggestions</button>
       <button class="tab" onclick="switchTab(this,'admin-sessions');loadSessionsAdmin()">Session requests</button>
       <button class="tab" onclick="switchTab(this,'admin-reviews');Reviews.loadAdmin()">Reviews</button>
+      <button class="tab" onclick="switchTab(this,'admin-biz');LabLoad.paid().then(()=>Paid.admin(document.getElementById('biz-admin-body')));LabLoad.pdfs().then(()=>PdfShop.admin(document.getElementById('pdf-admin-body')))">Stages and leads</button>
     </div>
     <div id="admin-insights" class="tab-pane"><div class="card"><div class="row-btns" style="margin-top:0"><b>Anonymous site usage</b><select class="form-select" id="ins-days" style="width:auto;padding:6px 10px;font-size:13px" onchange="loadInsights()"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div><div id="ins-body" class="empty">Open this tab to load.</div></div></div>
+    <div id="admin-biz" class="tab-pane"><div class="card"><div class="section-title">Stage switches, email list and sponsor inquiries</div><div id="biz-admin-body" class="empty">Open this tab to load.</div><div id="pdf-admin-body"></div></div></div>
     <div id="admin-reviews" class="tab-pane"><div class="card"><div class="section-title">Course reviews</div><p class="page-sub" style="margin-top:0">Reviews stay hidden until you approve them.</p><div id="admin-reviews-body" class="empty">Open this tab to load.</div></div></div>
     <div id="admin-sessions" class="tab-pane"><div class="card"><div class="section-title">Private session and coaching requests</div><div id="ss-body" class="empty">Open this tab to load.</div></div></div>
     <div id="admin-feedback" class="tab-pane"><div class="card"><div class="section-title">Suggestions and corrections</div><div id="fb-body" class="empty">Open this tab to load.</div></div></div>
@@ -1597,12 +1653,15 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 const COURSES = [
   { id:'osha', slug:'electrical-safety-osha', title:'Electrical Safety & OSHA Standards', hours:4.0, price:39, tag:'All types', icon:'OSH', bg:'#EEEDFE', ic:'#3C3489', soon:true },
   { id:'wi23', slug:'wisconsin-2023-nec-transition', title:'Wisconsin 2023 NEC Transition', hours:4.0, price:49, tag:'All types', icon:'WI', bg:'#FAEEDA', ic:'#633806', soon:true },
-  { id:'nec', slug:'nec-2023-code-update', title:'NEC 2023 Code Update', hours:8.0, price:59, tag:'All types', icon:'NEC', bg:'#EAF3DE', ic:'#27500A', soon:true },
+  { id:'nec', slug:'nec-2023-code-update', title:'NEC 2023 Code Update', hours:8.0, price:89.99, tag:'All types', icon:'NEC', bg:'#EAF3DE', ic:'#27500A', soon:true },
   { id:'nec26', slug:'nec-2026-code-update', title:'NEC 2026 Code Update', hours:4.0, price:49, tag:'All types', icon:'26', bg:'#EAF3DE', ic:'#27500A', soon:true },
   { id:'gb', slug:'grounding-bonding-nec2023', title:'Grounding & Bonding per NEC 2023', hours:4.0, price:49, tag:'Journeyman', icon:'G&B', bg:'#E6F1FB', ic:'#0C447C', soon:true },
   { id:'ev', slug:'ev-solar-storage-nec2023', title:'EV, Solar and Energy Storage per NEC 2023', hours:4.0, price:49, tag:'Journeyman', icon:'EV', bg:'#E6F1FB', ic:'#0C447C', soon:true },
   { id:'hc', slug:'health-care-hazardous-locations-nec2023', title:'Health Care Facilities and Hazardous Locations per NEC 2023', hours:4.0, price:49, tag:'Journeyman', icon:'HC', bg:'#FBE6E4', ic:'#B02A22', soon:true },
   { id:'mot', slug:'motor-circuits-calculations-nec2023', title:'Motor Circuits and Calculations per NEC 2023', hours:4.0, price:49, tag:'Journeyman', icon:'MTR', bg:'#DDF3E6', ic:'#17794A', soon:true },
+  { id:'mcd', slug:'motor-control-circuits-diagrams-nec2023', title:'Motor Control Circuits and Diagrams per NEC 2023', hours:4.0, price:49, tag:'Journeyman', icon:'CTRL', bg:'#DDF3E6', ic:'#17794A', soon:true },
+  { id:'mts', slug:'motor-theory-types-selection', title:'Motor Theory, Types and Selection', hours:4.0, price:49, tag:'Journeyman', icon:'MOT', bg:'#DDF3E6', ic:'#17794A', soon:true },
+  { id:'msp', slug:'motor-starting-protection-troubleshooting-nec2023', title:'Motor Starting, Protection and Troubleshooting per NEC 2023', hours:4.0, price:49, tag:'Journeyman', icon:'START', bg:'#DDF3E6', ic:'#17794A', soon:true },
   { id:'svcl', slug:'service-load-calculations-nec2023', title:'Service and Load Calculations per NEC 2023', hours:4.0, price:49, tag:'Journeyman', icon:'LOAD', bg:'#DDF3E6', ic:'#17794A', soon:true },
   { id:'af', slug:'arc-flash-nfpa70e', title:'Arc Flash Safety & NFPA 70E (2024)', hours:4.0, price:49, tag:'Journeyman', icon:'ARC', bg:'#FAEEDA', ic:'#633806', soon:true },
 ]
@@ -1713,19 +1772,22 @@ async function handleAuth() {
 
   try {
     if (authMode === 'register') {
-      const first = document.getElementById('reg-first').value.trim()
-      const last = document.getElementById('reg-last').value.trim()
-      const license = document.getElementById('reg-license').value
-      const licnum = document.getElementById('reg-licnum').value.trim()
+      const quick = !!window.__quick
+      const first = quick ? document.getElementById('reg-nick').value.trim() : document.getElementById('reg-first').value.trim()
+      const last = quick ? '' : document.getElementById('reg-last').value.trim()
+      const license = quick ? 'No license yet' : document.getElementById('reg-license').value
+      const licnum = quick ? '' : document.getElementById('reg-licnum').value.trim()
       const optin = !!document.getElementById('reg-optin').checked
-      if (!first || !last) throw new Error('Enter your first and last name as they appear on your license.')
+      if (quick && first.length < 2) throw new Error('Pick a leaderboard name (at least 2 characters).')
+      if (!quick && (!first || !last)) throw new Error('Enter your first and last name as they appear on your license.')
       const noLic = license === 'No license yet'
-      if (!noLic && licnum.replace(/[^A-Za-z0-9]/g, '').length < 3) throw new Error('Enter your license number. It is required for your certificate and state records. If you do not have a license yet, pick No license yet.')
+      if (!quick && !noLic && licnum.replace(/[^A-Za-z0-9]/g, '').length < 3) throw new Error('Enter your license number. It is required for your certificate and state records. If you do not have a license yet, pick No license yet.')
       const { data, error } = await supabaseClient.auth.signUp({
         email, password: pass,
-        options: { data: { first_name: first, last_name: last, license_type: license, license_number: noLic ? '' : licnum, marketing_opt_in: optin, info_verified_at: new Date().toISOString() } }
+        options: { data: { first_name: first, last_name: last, license_type: license, license_number: noLic ? '' : licnum, marketing_opt_in: optin, info_verified_at: quick ? null : new Date().toISOString() } }
       })
       if (error) throw error
+      if (quick) { try { await supabaseClient.rpc('contest_set_name', { p_name: first }) } catch (e) {} ; if (optin) { try { await supabaseClient.rpc('lead_add', { p_email: email, p_source: 'signup' }) } catch (e) {} } }
       if (data.user) await afterLogin(data.user)
     } else {
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass })
@@ -1758,7 +1820,9 @@ async function afterLogin(user, quiet) {
   try { back = sessionStorage.getItem('vc_return'); sessionStorage.removeItem('vc_return') } catch (e) {}
   const m = back && back.match(/^\/course\/([a-z0-9-]+)/)
   if (quiet) { if (window.BIZ) BIZ.refresh(); return }
-  if (m) { window._courseSlug = m[1]; showPage('course') } else if (back === '/business-builder') { showPage('biz') } else { showPage('dashboard') }
+  const rid = back && typeof ROUTE_ID !== 'undefined' ? ROUTE_ID[back.replace(/^\//, '')] : null
+  try { window.dispatchEvent(new Event('vc-authed')) } catch (e) {}
+  if (m) { window._courseSlug = m[1]; showPage('course') } else if (back === '/business-builder') { showPage('biz') } else if (rid) { showPage(rid) } else { showPage('dashboard') }
 }
 
 function updateNavForUser(profile) {
@@ -1793,7 +1857,20 @@ function toggleAuthMode() {
     ? 'Already have an account? <a onclick="toggleAuthMode()">Sign in</a>'
     : 'Don\'t have an account? <a onclick="toggleAuthMode()">Create one free</a>'
   document.getElementById('auth-alert').style.display = 'none'
+  applyQuick()
 }
+function applyQuick() {
+  const q = !!window.__quick && authMode === 'register', g = id => document.getElementById(id)
+  const grid = document.querySelector('#register-only .form-grid'); if (grid) grid.style.display = q ? 'none' : ''
+  const lic = g('reg-license') && g('reg-license').closest('.form-group'); if (lic) lic.style.display = q ? 'none' : ''
+  const ln = g('reg-licnum-wrap'); if (ln) ln.style.display = q ? 'none' : ''
+  if (q) { const nn = g('reg-nolic-note'); if (nn) nn.style.display = 'none' }
+  const nw = g('reg-nick-wrap'); if (nw) nw.style.display = q ? '' : 'none'
+  const qs = g('quick-switch'); if (qs) qs.style.display = q ? '' : 'none'
+  if (authMode === 'register') g('auth-subtitle').textContent = q ? 'Just an email, a password and a leaderboard name. Free, no payment details.' : 'Start earning CEUs today'
+  if (!q && g('reg-license')) g('reg-license').dispatchEvent(new Event('change', { bubbles: true }))
+}
+function quickSignup() { window.__quick = true; showPage('auth'); if (authMode !== 'register') toggleAuthMode(); applyQuick() }
 
 document.addEventListener('change', function (e) {
   if (!e.target || e.target.id !== 'reg-license') return
@@ -2653,7 +2730,7 @@ function fcMark(ok) { const qm = FCM.mode() !== 'flip'; trk('card', 'fc', { t: '
 function fcReview() { FC.deck = shuffle(FC.again.map((_, i) => i)).map(i => FC.again[i]); FC.i = 0; FC.known = 0; FC.again = []; FC.flipped = false; fcRender() }
 
 // index lookup drill
-const IDX = { ctx: null, cat: 'All', order: [], i: 0, step: 1, kSel: -1, sSel: -1, score: 0, done: 0 }
+const IDX = { ctx: null, cat: 'All', order: [], i: 0, step: 1, kSel: -1, sSel: -1, score: 0, kOk: 0, done: 0 }
 function idxOpen() { IDX.ctx = null; IDX.cat = 'All'; showPage('idx'); document.getElementById('idx-body').innerHTML = '<div class="empty">Loading drills…</div>'; loadData('index-bank.js', 'IDX_BANK', idxStart, 'idx-body') }
 function idxList() { const b = idxBase(); return b.filter(x => IDX.cat === 'All' || x.c === IDX.cat) }
 function idxSetCat(k) { const cats = [...new Set(idxBase().map(x => x.c))]; IDX.cat = k < 0 ? 'All' : cats[k]; idxStart() }
@@ -2662,20 +2739,20 @@ function idxStart() {
   idxCtxBar()
   const cats = [...new Set(idxBase().map(x => x.c))]
   document.getElementById('idx-cats').innerHTML = ['All'].concat(cats).map((c, k) => `<button class="btn-sm cat-chip ${IDX.cat === c ? 'active' : ''}" onclick="idxSetCat(${k - 1})">${esc(c)}</button>`).join('')
-  const l = idxList(); IDX.order = shuffle(l.map((_, i) => i)); IDX.i = 0; IDX.step = 1; IDX.kSel = -1; IDX.sSel = -1; IDX.score = 0; IDX.done = 0
+  const l = idxList(); IDX.order = shuffle(l.map((_, i) => i)); IDX.i = 0; IDX.step = 1; IDX.kSel = -1; IDX.sSel = -1; IDX.score = 0; IDX.kOk = 0; IDX.done = 0
   idxRender()
 }
 function idxRender() {
   const b = document.getElementById('idx-body'), l = idxList()
   if (!l.length) { b.innerHTML = '<div class="empty">No drills in this set.</div>'; return }
-  if (IDX.i >= IDX.order.length) { b.innerHTML = `<div class="card" style="text-align:center"><div class="page-title">${IDX.score} of ${IDX.done} fully correct</div><p class="page-sub">Both the keyword and the section right.</p><button class="btn-primary" style="max-width:220px;margin:0 auto" onclick="idxStart()">Start over</button></div>`; return }
+  if (IDX.i >= IDX.order.length) { b.innerHTML = `<div class="card" style="text-align:center"><div class="page-title">${IDX.score} of ${IDX.done} sections right</div><p class="page-sub">${IDX.kOk} of ${IDX.done} keywords right. The keyword and the section are graded separately.</p><button class="btn-primary" style="max-width:220px;margin:0 auto" onclick="idxStart()">Start over</button></div>`; return }
   const q = l[IDX.order[IDX.i]], fin = IDX.step === 3
   const opts = (arr, sel, ans, stepDone, fn) => arr.map((x, k) => `<button class="opt ${stepDone ? (k === ans ? 'right' : (k === sel ? 'wrong' : '')) : ''}" ${stepDone ? 'disabled' : ''} onclick="${fn}(${k})">${esc(x)}</button>`).join('')
   const idxSay = () => { const L = k => String.fromCharCode(65 + k), ol = a => a.map((x, k) => L(k) + '. ' + x + '.').join(' ')
     if (IDX.step === 1) return { key: 'ix:' + IDX.i + ':1', text: 'Drill ' + (IDX.i + 1) + ' of ' + IDX.order.length + '. ' + q.q + ' Step 1: which word do you look up in the index? ' + ol(q.k) }
     if (IDX.step === 2) return { key: 'ix:' + IDX.i + ':2', text: (IDX.kSel === q.ka ? 'Right keyword. ' : 'The best index word was ' + q.k[q.ka] + '. ') + 'Step 2: which section do you turn to? ' + ol(q.s) }
-    return { key: 'ix:' + IDX.i + ':3', text: (IDX.kSel === q.ka && IDX.sSel === q.sa ? 'Both right. ' : 'Not quite. ') + 'The section is ' + q.s[q.sa] + '. ' + (q.e || '') } }
-  b.innerHTML = `<div class="card"><div style="font-size:12px;color:var(--muted);margin-bottom:8px">Drill ${IDX.i + 1} of ${IDX.order.length} · ${IDX.score} fully correct · ${esc(q.c)}</div>
+    return { key: 'ix:' + IDX.i + ':3', text: (IDX.sSel === q.sa ? 'Right section. ' + (IDX.kSel === q.ka ? '' : 'The best index word was ' + q.k[q.ka] + '. ') : 'Not quite. The section is ' + q.s[q.sa] + '. ') + (q.e || '') } }
+  b.innerHTML = `<div class="card"><div style="font-size:12px;color:var(--muted);margin-bottom:8px">Drill ${IDX.i + 1} of ${IDX.order.length} · ${IDX.score} sections right · ${esc(q.c)}</div>
     ${Speak.card('IDXT', idxRender, idxSay)}
     <div style="font-size:15px;font-weight:500;margin-bottom:12px;line-height:1.55">${esc(q.q)}</div>
     <div class="section-title" style="font-size:13px">Step 1: which word do you look up in the index?</div>
@@ -2684,7 +2761,7 @@ function idxRender() {
     ${fin ? `<div class="expl"><b>${IDX.kSel === q.ka && IDX.sSel === q.sa ? 'Both right.' : (IDX.kSel === q.ka ? 'Right keyword, wrong section.' : (IDX.sSel === q.sa ? 'Right section, but the best index word was different.' : 'Both need another look.'))}</b> ${esc(q.e)}<div style="margin-top:6px;font-size:12px;opacity:.8">Reference: ${esc(q.r)}</div></div><div class="row-btns"><button class="btn-sm" onclick="idxNext()">Next drill →</button></div>` : ''}</div>`
 }
 function idxPickK(k) { IDX.kSel = k; IDX.step = 2; idxRender() }
-function idxPickS(k) { const q = idxList()[IDX.order[IDX.i]]; trk('ans', 'idx', { t: 'idx', c: String(q.c).slice(0, 40), ok: (k === q.sa && IDX.kSel === q.ka) ? 1 : 0 }); IDX.sSel = k; IDX.step = 3; IDX.done++; try { window.AnsFX && AnsFX.play(k === q.sa && IDX.kSel === q.ka) } catch (e) {} if (k === q.sa && IDX.kSel === q.ka) IDX.score++; idxRender() }
+function idxPickS(k) { const q = idxList()[IDX.order[IDX.i]]; trk('ans', 'idx', { t: 'idx', c: String(q.c).slice(0, 40), ok: k === q.sa ? 1 : 0 }); IDX.sSel = k; IDX.step = 3; IDX.done++; try { window.AnsFX && AnsFX.play(k === q.sa) } catch (e) {} if (k === q.sa) IDX.score++; if (IDX.kSel === q.ka) IDX.kOk++; idxRender() }
 function idxNext() { IDX.i++; IDX.step = 1; IDX.kSel = -1; IDX.sSel = -1; idxRender() }
 
 
@@ -3179,12 +3256,17 @@ const LabLoad = (() => {
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=4']) },
     skills() { css('skills.css?v=1'); return seq(['skills.js?v=2']) },
-    boards() { css('skills.css?v=1'); css('boards.css?v=1'); return seq(['boards.js?v=2']) },
-    proc() { css('proc.css?v=1'); return seq(['proc.js?v=2']) },
+    boards() { css('skills.css?v=1'); css('boards.css?v=2'); return seq(['boards.js?v=4']) },
+    calcs() { css('calcs.css?v=1'); return seq(['calcs.js?v=1']) },
+    pdfs() { css('paid.css?v=1'); css('pdfs.css?v=1'); return seq(['pdfs.js?v=2']) },
+    paid() { css('paid.css?v=1'); return seq(['bootcamp-data.js?v=1', 'paid.js?v=1']) },
+    proc() { css('proc.css?v=1'); return seq(['proc.js?v=3']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
     ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
   }
 })()
+function homeBoard() { try { LabLoad.boards().then(() => { const el = document.getElementById('home-board'); if (el && window.Boards) Boards.home(el) }).catch(() => {}) } catch (e) {} }
+window.addEventListener('load', () => setTimeout(() => { if (document.getElementById('page-home')?.classList.contains('active')) homeBoard() }, 400))
 function showPage(id) {
   const cur = (document.querySelector('.page.active')?.id || '').replace('page-', '')
   if (id !== cur && !FX.busy && FX.on && performance.now() - FX.click.t < 80) {
@@ -3207,6 +3289,13 @@ function showPage(id) {
   try { Rail.page(id) } catch (e) {}
   if (id === 'daily') LabLoad.daily().then(() => { Daily.mount(document.getElementById('daily-root')) }).catch(() => { document.getElementById('daily-root').innerHTML = '<div style="padding:40px">Could not load the challenge. Check your connection and reload.</div>' })
   if (id === 'skills') LabLoad.skills().then(() => { Skills.mount(document.getElementById('skills-root')) }).catch(() => { document.getElementById('skills-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
+  if (id === 'home') homeBoard()
+  if (id === 'calcs') LabLoad.calcs().then(() => { Calcs.mount(document.getElementById('calcs-root')) }).catch(() => { document.getElementById('calcs-root').innerHTML = '<div style="padding:40px">Could not load the calculators. Check your connection and reload.</div>' })
+  if (id === 'pdfs') LabLoad.pdfs().then(() => { PdfShop.page(document.getElementById('pdfs-root')) }).catch(() => { document.getElementById('pdfs-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
+  if (id === 'pro') LabLoad.paid().then(() => { Paid.pro(document.getElementById('pro-root')) }).catch(() => { document.getElementById('pro-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
+  if (id === 'bootcamp') LabLoad.paid().then(() => { Paid.bootcamp(document.getElementById('bootcamp-root')) }).catch(() => { document.getElementById('bootcamp-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
+  if (id === 'teams') LabLoad.paid().then(() => { Paid.teams(document.getElementById('teams-root')) }).catch(() => { document.getElementById('teams-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
+  if (id === 'sponsor') LabLoad.paid().then(() => { Paid.sponsor(document.getElementById('sponsor-root')) }).catch(() => { document.getElementById('sponsor-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
   if (id === 'boards') LabLoad.boards().then(() => { Boards.mount(document.getElementById('boards-root')) }).catch(() => { document.getElementById('boards-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
   if (id === 'shop') LabLoad.shop().then(() => { Shop.mount(document.getElementById('shop-root')) }).catch(() => { const r = document.getElementById('shop-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the apparel page. Please refresh.</div>' })
   if (id === 'biz') LabLoad.biz().then(() => { BIZ.mount(document.getElementById('biz-root')) }).catch(() => { const r = document.getElementById('biz-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the business builder. Check your connection and reload.</div>' })
@@ -3219,6 +3308,7 @@ function showPage(id) {
 }
 
 const WHATS_NEW = [
+  ['Dec 16, 2026', 'Can you go 5 for 5?', 'The home page now opens with today\u2019s five questions: free, no sign-up, with answers and explanations. Create a free account to be on the leaderboard and to share your score card. New: VoltCE Pro ($6.99 a month), the 30-day Exam Bootcamp ($29.99 once), team plans for contractors, and sponsor inquiries.'],
   ['Dec 16, 2026', 'Leaderboards', 'Daily, weekly, monthly and yearly leaderboards for most questions answered, plus best percentage for the day, week and month. Create a free account to be on them. Flashcards now also have multiple-choice and type-the-answer modes.'],
   ['Dec 16, 2026', 'Daily Challenge, leaderboard and My skills', 'Five free questions every day with a live leaderboard (a test run now, free study-material prizes for the January 1 to 30 challenge). My skills draws your strengths and weak spots on a graph, trains the topics you miss, and builds a personalized step-by-step study plan for $2.99.'],
   ['Dec 12, 2026', 'Business coaching and more startup steps', 'The Electrical Business Builder now has one-on-one business coaching with the founder at $200 an hour, plus new startup steps on budgeting, bookkeeping and taxes, supply house accounts, permits, contracts and lien notices, safety, and getting reviews online.'],
@@ -3247,8 +3337,10 @@ function renderWhatsNew() {
 // ── ROUTES: one real address per page (voltceu.com/michigan). vercel.json serves index.html for these paths ──
 const UTM_LAND = (() => { try { const p = new URLSearchParams(location.search), o = {}; ['source', 'medium', 'campaign', 'content'].forEach(k => { const v = p.get('utm_' + k); if (v) o[k] = v.slice(0, 60) }); return Object.keys(o).length ? o : null } catch (e) { return null } })()
 const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+try { window.__paid = /[?&]paid=1/.test(location.search); const j = new URLSearchParams(location.search).get('join'); if (j) { sessionStorage.setItem('vc_join', j.replace(/[^a-z0-9]/gi, '').slice(0, 20)); if (location.pathname !== '/teams') setTimeout(() => showPage('teams'), 400) } } catch (e) {}
+window.addEventListener('load', () => { try { if (window.Five) Five.mount(document.getElementById('five-root')) } catch (e) {} })
 const ROUTES = (() => {
-  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
+  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', pdfs: 'study-pdfs', calcs: 'calculators', pro: 'pro', bootcamp: 'bootcamp', teams: 'teams', sponsor: 'sponsor', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
   Object.keys(ST_CFG).forEach(id => { r[id] = slugify(ST_CFG[id].name) })
   return r
 })()
@@ -3277,6 +3369,12 @@ function routeMeta(id) {
   else if (id === 'daily') { t = 'Daily electrician quiz challenge and leaderboard | VoltCE'; d = 'Five free electrician exam questions every day. Score points, climb the monthly leaderboard and win free VoltCE study materials.' }
   else if (id === 'skills') { t = 'My skills: find and train your weak spots | VoltCE'; d = 'See your electrician exam strengths and weak spots on a graph, drill the topics you miss most, and get a step-by-step study plan.' }
   else if (id === 'boards') { t = 'Electrician quiz leaderboards: most answered and best percentage | VoltCE'; d = 'Daily, weekly, monthly and yearly leaderboards for electrician exam practice: most questions answered and best percentage. Free account to join.' }
+  else if (id === 'calcs') { t = 'Electrical calculators: service size, generator sizing and solar | VoltCE'; d = 'Free electrician calculators: service size and conductor, generator sizing with motor starting, and solar array, string voltage and backfeed checks.' }
+  else if (id === 'pdfs') { t = 'Printable electrician exam flashcards and study guides | VoltCE'; d = 'Printable PDF flashcards for the journeyman and master electrician exams: major NEC articles, formulas, 100-question decks and a pocket code finder. Buy once, print at home.' }
+  else if (id === 'pro') { t = 'VoltCE Pro: a personal weekly electrician exam study plan | VoltCE'; d = 'Pro is $6.99 a month: a weekly plan built from your own results, accuracy trends, a missed-question review queue and an exam countdown. Free study tools stay free.' }
+  else if (id === 'bootcamp') { t = '30-day electrician exam bootcamp: a daily study path | VoltCE'; d = 'A one-time $29.99 30-day study path with daily checklists, progress tracking and a completion report. No subscription.' }
+  else if (id === 'teams') { t = 'Electrician exam prep for contractors and crews: team plans | VoltCE'; d = 'Team plans for contractors: assign study work with due dates, see completion and accuracy, and export it. Plans from $99 a month for 10 people.' }
+  else if (id === 'sponsor') { t = 'Sponsor the VoltCE daily electrician challenge | VoltCE'; d = 'A clearly labeled sponsored placement beside the daily electrician exam challenge, with aggregate views and clicks only.' }
   else if (id === 'shop') { t = 'VoltCE apparel: electrician shirts and gear | VoltCE'; d = 'Original electrician apparel designs: funny electrical shirts, VoltCE designs and formula designs like Ohm\'s law.' }
   else if (id === 'proc') { t = 'How to pass the journeyman or master electrician exam: a test-taking process | VoltCE'; d = 'A free test-taking process for the electrician exam: memorize the major NEC articles, master the keyword index, then work the test in three passes and track what you are certain of.' }
   else if (id === 'whatsnew') { t = "What's new on VoltCE"; d = 'Recent additions to VoltCE: new labs, study tools, reminders and the installable app.' }

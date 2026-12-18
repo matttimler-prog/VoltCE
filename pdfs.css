@@ -1,0 +1,17 @@
+.pf-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:0 0 18px}
+@media (max-width:700px){.pf-grid{grid-template-columns:1fr}}
+.pf-card{display:flex;flex-direction:column;margin:0}
+.pf-card h3{font-family:var(--display);font-size:24px;margin:0 0 4px;line-height:1.1}
+.pf-meta{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.pf-blurb{font-size:16px;line-height:1.45;margin:0 0 8px}
+.pf-detail{font-size:14.5px;line-height:1.5;color:var(--muted);margin:0 0 14px;flex:1}
+.pf-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pf-price{font-family:var(--display);font-size:34px;color:var(--blue-dark);line-height:1}
+.pf-buy,.pf-get{display:inline-block;text-decoration:none;text-align:center}
+.pf-owned{font-weight:700;color:var(--green)}
+.pf-feat{border:2px solid var(--blue);margin:0 0 16px}
+.pf-save{display:inline-block;background:var(--green-light);color:var(--green);font-weight:700;font-size:13px;padding:3px 9px;border-radius:999px;margin:0 0 8px}
+.pf-banner{border:2px solid var(--green);margin:0 0 16px}
+.pf-dl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.pf-err{color:var(--red);font-weight:600;margin:8px 0 0}
+.pf-steps{padding-left:20px;line-height:1.6;margin:0 0 12px}

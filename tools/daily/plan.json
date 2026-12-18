@@ -1,0 +1,28 @@
+{
+ "target_core_unique": 10000,
+ "per_day": {"code": 250, "calc": 150, "theory": 100},
+ "note": "Core unique at start (2026-12-17): 6695. 7 daily drops of 500 reach about 10,195. Stop adding once the merge script prints 'core unique questions now' >= 10000 and tell the user the target is reached.",
+ "days": [
+  {"day": 1, "code": ["Art. 430 motors Parts I-VII (conductors, overload, branch-circuit protection, controllers, disconnects)", "Art. 440 HVAC equipment", "Art. 445 generators"],
+              "calc": ["Motors (single) full-load current, conductor and protection sizing", "Motors (multiple) feeder sizing"],
+              "theory": ["Motors: types, synchronous speed, slip, torque, efficiency", "AC theory"]},
+  {"day": 2, "code": ["Art. 430 Parts VIII-XIV (control circuits, grounding, tables, VFDs, motor control centers)", "Art. 409 and 670 industrial control panels and machinery", "Art. 725 Class 1/2/3 remote-control circuits"],
+              "calc": ["Motors (multiple)", "Transformers", "Voltage drop"],
+              "theory": ["Motor control: starters, contactors, overloads, ladder logic, 3-wire control", "Three-phase power"]},
+  {"day": 3, "code": ["Art. 210, 220, 225, 230 feeders services branch circuits", "Art. 240 overcurrent protection", "Art. 250 grounding and bonding"],
+              "calc": ["Conductor sizing", "Dwelling load (standard and optional)", "Commercial loads"],
+              "theory": ["Transformers", "Series and parallel circuits", "Power"]},
+  {"day": 4, "code": ["Art. 300-314 wiring methods and boxes", "Art. 320-362 cable and raceway wiring methods", "Art. 366-392 wireways and trays"],
+              "calc": ["Conduit fill", "Box fill", "Parallel conductors"],
+              "theory": ["Conductors and resistance", "Meters and measurement", "Kirchhoff's laws"]},
+  {"day": 5, "code": ["Art. 404-410 switches receptacles panelboards luminaires", "Art. 422 appliances", "Art. 450 transformers", "Art. 480 batteries"],
+              "calc": ["Transformers", "Branch circuits", "Grounding & bonding"],
+              "theory": ["Ohm's law and power", "Energy and cost", "Circuit components", "Safety basics"]},
+  {"day": 6, "code": ["Art. 500-516 hazardous locations", "Art. 600-690 special equipment (signs, pools, EV, solar)", "Art. 700-708 emergency standby systems"],
+              "calc": ["Voltage drop", "Commercial loads", "Dwelling load (optional)"],
+              "theory": ["Three-phase power", "AC theory (impedance, resonance, power factor)", "Grounding and bonding theory"]},
+  {"day": 7, "code": ["Art. 100 definitions, Art. 110 requirements, Art. 90 introduction", "Art. 725-770 low-voltage and communications", "gaps: any article with fewer than 40 questions in code-bank.js"],
+              "calc": ["Whatever calc category has the fewest questions", "Mixed exam-style multi-step problems"],
+              "theory": ["Whatever theory category has the fewest questions", "Mixed exam-style problems"]}
+ ]
+}

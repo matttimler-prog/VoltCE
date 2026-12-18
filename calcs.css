@@ -1,0 +1,21 @@
+.cx { max-width: 980px; margin: 0 auto; padding: 8px 0 40px; }
+.cx-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 18px; }
+.cx-tab { border: 0; border-radius: 999px; padding: 10px 20px; font: 600 14px 'IBM Plex Sans', sans-serif; cursor: pointer; color: var(--ink); background: linear-gradient(180deg, #fff, #E9EEF5); box-shadow: 0 1px 0 #fff inset, 0 3px 8px -2px rgba(20,32,44,.22), 0 0 0 1px rgba(20,32,44,.09); transition: transform .18s cubic-bezier(.2,1.4,.3,1), box-shadow .2s; }
+.cx-tab:hover { transform: translateY(-2px) scale(1.04); }
+.cx-tab.on { color: #fff; background: linear-gradient(180deg, #3A7BDB, var(--blue)); box-shadow: 0 6px 14px -4px rgba(27,95,192,.55); }
+.cx-card { background: #fff; border: 1px solid rgba(20,32,44,.12); border-radius: 22px; padding: 22px; box-shadow: 0 14px 34px -22px rgba(20,32,44,.45); margin-bottom: 16px; }
+.cx-card h3 { margin: 0 0 4px; font-size: 18px; } .cx-sub { color: var(--muted); font-size: 13.5px; margin-bottom: 14px; }
+.cx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.cx label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.cx input, .cx select { width: 100%; box-sizing: border-box; border: 1px solid rgba(20,32,44,.2); border-radius: 14px; padding: 10px 12px; font: 15px 'IBM Plex Sans', sans-serif; background: #fff; }
+.cx input:focus, .cx select:focus { outline: 3px solid rgba(27,95,192,.35); border-color: var(--blue); }
+.cx-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 16px; }
+.cx-res { border-radius: 18px; padding: 14px 16px; background: linear-gradient(135deg, #EAF2FF, #FFF6DD); border: 1px solid rgba(27,95,192,.18); }
+.cx-res b { display: block; font-size: 24px; font-family: var(--display, inherit); color: var(--ink); } .cx-res span { font-size: 12.5px; color: var(--muted); }
+.cx-note { font-size: 12.5px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+.cx-btn { border: 0; border-radius: 999px; padding: 9px 18px; font: 600 13.5px 'IBM Plex Sans', sans-serif; cursor: pointer; color: #fff; background: linear-gradient(180deg, #3A7BDB, var(--blue)); box-shadow: 0 6px 14px -6px rgba(27,95,192,.6); }
+.cx-btn.ghost { color: var(--ink); background: #EEF2F7; box-shadow: none; }
+.cx-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+@media (max-width: 700px) { .cx-row { grid-template-columns: 1fr 1fr; } }
+.cx-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.cx-warn { color: #9A2B20; font-weight: 600; }
