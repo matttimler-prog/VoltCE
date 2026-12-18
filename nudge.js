@@ -3,8 +3,8 @@
    and are rate-limited with localStorage so returning visitors are not nagged. */
 (function () {
   var CFG = {
-    signupAfterSec: 900,      // total active time on site (across visits) before the first account nudge (15 min)
-    signup2AfterSec: 1800,    // second, firmer account nudge (30 min total)
+    signupAfterSec: 240,      // total active time on site (across visits) before the first account nudge (4 min)
+    signup2AfterSec: 900,     // second, firmer account nudge (15 min total)
     signupCooldownDays: 1,    // after dismissing the first, wait this long before the second
     donateChance: 0.5,        // chance a given session gets a donate nudge at all
     donateMinSec: 420,        // random delay window for the donate nudge (7 to 14 min of active time)
@@ -80,7 +80,7 @@
       'You have spent a while studying here. A free account saves your progress and CEU records across devices, and lets us tell you about new courses and features.',
       'Create free account', 'Not now', go);
     else build('signup', 'Keep your progress: please sign in',
-      'You have studied 30 minutes without an account, so none of it is saved to you. Create a free account (it takes a minute) to keep your progress and hear about new features and specials.',
+      'You have studied 15 minutes without an account, so none of it is saved to you. Create a free account (it takes a minute) to keep your progress and hear about new features and specials.',
       'Create free account', 'Not now', go);
   }
   function showDonate() {
