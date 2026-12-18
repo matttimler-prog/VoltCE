@@ -103,7 +103,7 @@
   /* ── PAGES ── */
   .page { display: none; min-height: calc(100vh - 56px); }
   .page.active { display: block; animation: page-in .22s ease-out; }
-  @keyframes page-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+  @keyframes page-in { from { transform: translateY(6px) } to { transform: none } }
   .container { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
 
   /* ── CARDS ── */
@@ -289,7 +289,7 @@
   #fx-bolt { z-index: 40; } #fx-wire { z-index: 9999; }
   #fx-flash { position:fixed; inset:0; background:#D6E4FF; opacity:0; pointer-events:none; z-index:39; }
   .page.active.wire-in { animation: wire-in .4s ease-out 0s both; }
-  @keyframes wire-in { from { opacity:0; transform: translateY(10px); filter: brightness(1.25) } to { opacity:1; transform:none; filter:none } }
+  @keyframes wire-in { from { transform: translateY(10px) } to { transform:none } }
 
   /* ── COURSE CARDS ── */
   .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
