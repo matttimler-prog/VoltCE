@@ -58,8 +58,8 @@ if '--pages' in sys.argv:
              'courses': ('Electrician continuing education courses | VoltCE', 'Online electrician continuing education courses from VoltCE.'),
              'states': ('Electrician exam prep by state | VoltCE', 'Pick your state for free electrician exam prep, license links and continuing education hours.'),
              'pricing': ('Pricing | VoltCE', 'VoltCE pricing for electrician continuing education courses.'),
-             'wisconsin': ('Wisconsin electrician exam prep | VoltCE', 'Free Wisconsin electrician exam practice questions and flashcards.'),
-             'florida-contractor': ('Florida electrical contractor exam prep | VoltCE', 'Free Florida electrical contractor exam practice questions.')}
+             'wisconsin': ('Free Wisconsin Electrician Practice Test (2023 NEC): Journeyman and Master | VoltCE', 'Free Wisconsin journeyman and master electrician practice test: 2023 NEC code questions, Wisconsin SPS 316 amendments, flashcards and a keyword index. No account needed.'),
+             'florida-contractor': ('Free Florida Electrical Contractor Practice Test: Business and Technical | VoltCE', 'Free Florida unlimited electrical contractor exam practice: business and finance questions plus technical and safety questions, with worked examples. No account needed.')}
     links = open('state-links.js').read(); links = json.loads(links[links.index('=') + 1:].rstrip().rstrip(';'))
     names = {slugify(v[0]): v[0] for v in cfgs.values()}
     allnav = ''.join('<a href="/%s">%s</a> ' % (k, E(v[0])) for k, v in sorted(cfgs.items()))
@@ -67,8 +67,8 @@ if '--pages' in sys.argv:
     for slug in slugs:
         if slug in cfgs:
             name, ed, note = cfgs[slug]
-            t = '%s electrician exam prep%s | VoltCE' % (name, ' (%s)' % ed if ed else '')
-            d = 'Free %s electrician exam practice: state rules questions, %s code questions, flashcards and a keyword index. Study practice by VoltCE, not official exam questions.' % (name, ed or 'NEC')
+            t = 'Free %s Electrician Practice Test%s: Journeyman and Master | VoltCE' % (name, ' (%s)' % ed if ed else '')
+            d = 'Free %s journeyman and master electrician practice test: hundreds of %s code questions, state rules questions, flashcards and a keyword index. No account needed. Study practice by VoltCE, not official exam questions.' % (name, ed or 'NEC')
             body = '<h1>%s electrician exam prep</h1>' % E(name) + ('<p>%s</p>' % E(note) if note else '')
             L = links.get(name) or []
             if L: body += '<h2>Licensing and exam links</h2><ul>' + ''.join('<li><a href="%s">%s</a> (%s)</li>' % (E(x['url']), E(x['title']), E(x['category'])) for x in L[:12]) + '</ul>'
@@ -104,5 +104,18 @@ if '--pages' in sys.argv:
         out = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '<noscript><div style="padding:16px"><h1>%s</h1><p>%s</p></div></noscript>' % (E(ct), E(d)), out, count=1)
         open('course/' + cs + '.html', 'w').write(out)
     print('wrote', len([x for x in os.listdir('course')]), 'course pages')
+    # reviewer access page for state board staff (not in the sitemap, noindex)
+    SUB = ['wisconsin-2023-nec-transition', 'nec-2023-code-update', 'grounding-bonding-nec2023', 'ev-solar-storage-nec2023', 'health-care-hazardous-locations-nec2023']
+    rows = []
+    for f in sorted(os.listdir('courses')):
+        if not f.endswith('.js'): continue
+        cs = f[:-3]; src = open('courses/' + f).read()
+        tm = re.search(r'"title":"([^"]+)"', src); hm = re.search(r'"hours":([\d.]+)', src)
+        rows.append((cs, tm.group(1) if tm else cs, hm.group(1) if hm else '', cs in SUB))
+    rows.sort(key=lambda r: (not r[3], r[1]))
+    def rr(r):
+        return '<tr><td>%s%s</td><td>%s</td><td><a href="/course/%s?review=open">Open</a></td><td><a href="/course/%s?review=timed">Timed</a></td></tr>' % (E(r[1]), ' <b>(submitted to DSPS)</b>' if r[3] else '', r[2], r[0], r[0])
+    open('review.html', 'w').write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Reviewer access | VoltCE</title><style>body{font:16px/1.5 system-ui,Arial,sans-serif;max-width:860px;margin:32px auto;padding:0 16px;color:#16202e}h1{margin:0 0 6px}table{border-collapse:collapse;width:100%%;margin:14px 0}td,th{border-bottom:1px solid #d9dee6;padding:8px;text-align:left}th{font-size:14px}a{color:#0b5cad;font-weight:600}.n{background:#eef4fb;border-radius:10px;padding:12px 14px}</style></head><body><h1>VoltCE reviewer access</h1><p>For Wisconsin DSPS course reviewers. No account or license number is needed, no certificate is issued and nothing is recorded.</p><div class="n"><p><b>Open</b>: every module unlocked, no lesson timers, no still-here checks. Move through lessons and quizzes in any order.</p><p><b>Timed</b>: lesson timers, module minimum times and still-here checks run exactly as they do for a learner, so you see the real timeline.</p></div><table><thead><tr><th>Course</th><th>Hours</th><th>Open</th><th>Timed</th></tr></thead><tbody>' + ''.join(rr(r) for r in rows) + '</tbody></table><p>Questions: help@voltceu.com</p></body></html>\n')
+    print('wrote review.html')
     open('.gitignore', 'w').write('# generated by build_routes.py --pages at deploy\ncourse/\n' + ''.join(x + '.html\n' for x in slugs))
     print('wrote', len(slugs), 'pages')

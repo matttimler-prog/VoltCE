@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>try{var m=location.search.match(/[?&]review=(open|timed|off)/);if(m){if(m[1]==="off")localStorage.removeItem("vc_review");else localStorage.setItem("vc_review",m[1])}}catch(e){}</script>
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VoltCE — Free Electrician Exam Prep &amp; Continuing Education</title>
-<meta name="description" content="Free journeyman electrician exam prep: flashcards and practice questions on the 2023 NEC, grounding and bonding, and electrical safety. Continuing-education courses launching after state approval.">
+<title>VoltCE: Free Electrician Practice Test, NEC Flashcards &amp; Exam Prep by State</title>
+<meta name="description" content="Free journeyman and master electrician practice tests for every state, NEC 2023 and 2026 flashcards, a daily 5-question challenge, circuit and ladder logic labs, and electrician continuing education courses.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
@@ -3252,7 +3253,7 @@ const LabLoad = (() => {
     svc() { css('lab.css?v=4'); css('svc.css?v=4'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=3', 'svc.js?v=5']) },
     n220() { css('lab.css?v=4'); css('nec220.css?v=4'); return seq(['lab-pdf.js?v=1', 'nec220-core.js?v=1', 'nec220-occ-core.js?v=1', 'nec220.js?v=3']) },
     parts() { css('lab.css?v=4'); css('parts.css?v=1'); return seq(['lab-pdf.js?v=1', 'parts-core.js?v=2', 'parts-passives.js?v=1', 'parts-transformers.js?v=1', 'parts-motors.js?v=1', 'parts-semis.js?v=1', 'parts-switching.js?v=1']) },
-    course() { return seq(['course.js?v=2']) },
+    course() { return seq(['course.js?v=3']) },
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=4']) },
     skills() { css('skills.css?v=1'); return seq(['skills.js?v=2']) },
