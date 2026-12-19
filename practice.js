@@ -1,7 +1,8 @@
-/* VoltCE practice quizzes: short, section-based, with scores, explanations and an optional Facebook share.
+/* VoltCE practice quizzes: short, section-based, with scores, explanations and an optional share (system share sheet on phones, Facebook on desktop).
    These are practice only. They are separate from any course exam and earn no CE credit. */
 (function () {
   const SITE = 'https://voltceu.com/';
+  const SHARE_URL = SITE + '?utm_source=share'; /* tagged so the dashboard can count visits that came from a shared score */
   const BANKS = {
     code: { label: 'Code articles', file: 'code-bank.js', glob: 'CODE_BANK', field: 'ar', filter: x => (x.eds || [2023]).includes(window.ED ? ED.cur : 2023) },
     calc: { label: 'Load calculations', file: 'calc-bank.js', glob: 'CALC_BANK', field: 'c' },
@@ -90,10 +91,10 @@
 
   function shareText(pct) {
     const what = Q.section === 'All' ? BANKS[Q.bank].label : Q.section;
-    return `I scored ${pct}% on the ${what} practice quiz at VoltCE, free electrician exam prep and continuing education. Try it: ${SITE}`;
+    return `I scored ${pct}% on the ${what} practice quiz at VoltCE, free electrician exam prep. Think you can beat it? ${SHARE_URL}`;
   }
   function result() {
-    const n = Q.qs.length, pct = Math.round(Q.score / n * 100), ok = pct >= 80;
+    const n = Q.qs.length, pct = Math.round(Q.score / n * 100), ok = pct >= 80, canShare = pct >= 60;
     track('quiz_done', { b: Q.bank, p: pct });
     try { if (n >= 5) coachNudge(pct) } catch (e) {}
     $('pq-body').innerHTML = `<div class="card" style="text-align:center">
@@ -102,7 +103,7 @@
         <div class="row-btns" style="justify-content:center">
           <button class="btn-primary" style="max-width:220px" onclick="PQ.start()">New ${N}-question quiz</button>
           <button class="btn-sm" onclick="PQ.menu()">Pick another section</button>
-          ${ok ? `<button class="btn-sm" id="pq-share" onclick="PQ.share(${pct})">Share my score</button>` : ''}
+          ${canShare ? `<button class="btn-sm" id="pq-share" onclick="PQ.share(${pct})">Challenge a friend</button>` : ''}
         </div>
         <div id="pq-share-note" style="font-size:12.5px;color:var(--muted);margin-top:10px"></div>
       </div>
@@ -112,15 +113,21 @@
         <div class="expl" style="margin-top:8px">${esc(m.q.e)}<div style="margin-top:6px;font-size:12px;opacity:.8">Reference: ${esc(m.q.r)}</div></div></div>`).join('')}</div>` : ''}`;
   }
 
-  /* Share: opens Facebook's own share dialog in a new window. No Facebook login or SDK in the app.
+  /* Share: phones open the system share sheet; other browsers open Facebook's own share dialog in a new window. No Facebook login or SDK in the app.
      Facebook ignores pre-filled text in many cases, so the post text is also copied for pasting. */
   function share(pct) {
     const text = shareText(pct);
     const note = $('pq-share-note');
+    /* Phones: open the system share sheet (Messages, WhatsApp, Facebook, etc.). Must run straight from the tap. */
+    if (navigator.share) {
+      navigator.share({ title: 'VoltCE practice quiz', text: text.replace(' ' + SHARE_URL, ''), url: SHARE_URL })
+        .then(() => track('share_click', { p: pct, via: 'sheet' }), () => {});
+      return;
+    }
     const copy = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).then(() => true, () => false) : Promise.resolve(false);
     const url = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(SITE) + '&quote=' + encodeURIComponent(text) + '&hashtag=' + encodeURIComponent('#VoltCE');
     window.open(url, '_blank', 'noopener,noreferrer,width=640,height=560');
-    track('share_click', { p: pct });
+    track('share_click', { p: pct, via: 'facebook' });
     copy.then(ok => { if (note) note.textContent = ok ? 'Facebook opened in a new window. Your post text was copied: paste it if the box is empty, then post it yourself.' : 'Facebook opened in a new window. Write your post and post it yourself.' });
   }
 
