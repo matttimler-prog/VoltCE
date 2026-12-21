@@ -2521,8 +2521,9 @@ function stInit(id) {
   </div></div>`)
   const pre = c.pre || (c.name + ': '), bankName = id.toUpperCase() + '_BANK'
   const inLvl = (x, l) => l === 'A' || x.l === l || x.l === 'B' || (l === 'C' && x.l === 'M' && x.g !== 'wis')
+  const stYear = Math.min(...((c.ed || '').match(/20\d\d/g) || [2023]).map(Number))  // same rule as sfInfo; edition this state enforces; entries with eds are shown only for it
   const T = makeTrainer({ id, v: 'STT.' + id, page: id, bank: bankName, file: id + '-bank.js', catField: 'c', kind: 'code',
-    extra: x => inLvl(x, T._lvl) && (!T._grp || x.g === T._grp),
+    extra: x => inLvl(x, T._lvl) && (!T._grp || x.g === T._grp) && (!x.eds || x.eds.includes(stYear)),
     onReady: T => { T.S.diff = 0; T.restart() },
     chips: T => {
       const S = T.S, bank = window[bankName] || [], lvl = T._lvl
@@ -2817,7 +2818,7 @@ function sfPool(id, set) {
   const s = sfInfo(id), ed = s.ed, bv = sfBankVar(id), bank = (bv && window[bv]) || [], lvl = s.lvl ? s.lvl() : 'A'
   const fcb = window.FC_BANK || [], major = sfMajor(ed)
   const inL = (x, l) => l === 'A' || x.l === l || x.l === 'B' || (l === 'C' && x.l === 'M' && x.g !== 'wis')
-  const own = g => bank.filter(x => x.g === g && inL(x, lvl)).map(x => ({ c: x.c, f: x.q, b: x.o[x.a], h: x.e, r: x.r || '' }))
+  const own = g => bank.filter(x => x.g === g && inL(x, lvl) && (!x.eds || x.eds.includes(ed))).map(x => ({ c: x.c, f: x.q, b: x.o[x.a], h: x.e, r: x.r || '' }))
   const gen = f => fcb.filter(x => f(x) && !sfStale(ed, x.r + ' ' + x.c)).map(x => ({ c: x.c, f: x.f, b: x.b, h: '', r: x.r }))
   const isMaj = c => major.includes(artNum(c))
   if (set === 'm25') return sfNameCards(ed, true, SF.dir === 'mix' ? 'n2t' : SF.dir)
