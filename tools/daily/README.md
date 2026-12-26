@@ -1,10 +1,10 @@
 # Daily question drop (VoltCE core bank)
 
-Goal: grow the shared core bank (code, calc, theory, master, cycle files; unique questions) from 6,695 to 10,000+, adding about 500 a day (see plan.json).
+Goal: grow the shared core bank (code, calc, theory, master, cycle files; unique questions). Phase 1 took it from 6,695 to 10,010 (done). Phase 2 (from 2026-12-26) targets 15,000 at 1,000 a day (see plan.json phase2_days).
 
 Each run:
-1. `git pull`, then read plan.json. Today's focus = first day entry not yet logged in tools/daily/log.md.
-2. Write the batch to /tmp/batch.json: 250 code + 150 calc + 100 theory in the schema below. Spread difficulty d 1/2/3 about 30/45/25 percent.
+1. `git pull`, then read plan.json. 
+2. Write the batch to /tmp/batch.json: 500 code + 300 calc + 200 theory in the schema below. Spread difficulty d 1/2/3 about 30/45/25 percent. Today's focus = first phase2_days entry not yet logged in log.md.
 3. Dry run: `python3 tools/daily/merge_batch.py /tmp/batch.json --dry` and fix rejects.
 4. Blind check: `python3 tools/daily/blind.py split /tmp/batch.json /tmp/chunks 40`. Every chunk goes to a separate solver (fresh context, no key, no explanation) that answers each question and writes chunk_N.answers.json `{"<idx>": 0-3}`. Calc questions must be computed with Python, not estimated. Then `python3 tools/daily/blind.py compare /tmp/batch.json /tmp/chunks /tmp/clean.json`. Only agreeing questions survive.
 5. Merge: `python3 tools/daily/merge_batch.py /tmp/clean.json`. Check the JS files still parse (`node -e` JSON parse of each bank). Run `python3 build_routes.py --pages` is NOT needed.
