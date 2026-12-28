@@ -1737,9 +1737,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   const hq = document.getElementById('home-q'); if (hq && window.PREP_BANK) hq.textContent = window.PREP_BANK.length
   renderAllCourses()
   renderStates()
+  window._deep = location.pathname !== '/' ? location.pathname : null
   await checkSession()
   handleUrlParams()
   try { if (location.pathname !== '/' && routeOpen(location.pathname)) { const sl = location.pathname.replace(/^\/+|\/+$/g, ''), rid = ROUTE_ID[sl] || (/^course\/[a-z0-9-]+$/.test(sl) ? 'course' : undefined); if (rid !== undefined) routeSync(rid) } } catch (e) {}
+  window._deep = null
 })
 
 async function checkSession() {
@@ -1823,6 +1825,7 @@ async function afterLogin(user, quiet) {
   if (quiet) { if (window.BIZ) BIZ.refresh(); return }
   const rid = back && typeof ROUTE_ID !== 'undefined' ? ROUTE_ID[back.replace(/^\//, '')] : null
   try { window.dispatchEvent(new Event('vc-authed')) } catch (e) {}
+  if (!back && window._deep) { const d = window._deep; window._deep = null; try { routeOpen(d) } catch (e) {} return }
   if (m) { window._courseSlug = m[1]; showPage('course') } else if (back === '/business-builder') { showPage('biz') } else if (rid) { showPage(rid) } else { showPage('dashboard') }
 }
 
