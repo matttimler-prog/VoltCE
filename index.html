@@ -1739,7 +1739,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderStates()
   await checkSession()
   handleUrlParams()
-  try { if (location.pathname !== '/' && routeOpen(location.pathname)) routeSync(ROUTE_ID[location.pathname.replace(/^\/+|\/+$/g, '')]) } catch (e) {}
+  try { if (location.pathname !== '/' && routeOpen(location.pathname)) { const sl = location.pathname.replace(/^\/+|\/+$/g, ''), rid = ROUTE_ID[sl] || (/^course\/[a-z0-9-]+$/.test(sl) ? 'course' : undefined); if (rid !== undefined) routeSync(rid) } } catch (e) {}
 })
 
 async function checkSession() {
