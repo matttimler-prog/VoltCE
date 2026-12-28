@@ -3265,7 +3265,7 @@ const LabLoad = (() => {
     paid() { css('paid.css?v=1'); return seq(['bootcamp-data.js?v=1', 'paid.js?v=1']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=3']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
-    ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4']) }
+    ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); css('lplus.css?v=1'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4', 'ladder-plus.js?v=2', 'ladder-ui.js?v=1']) }
   }
 })()
 function homeBoard() { try { LabLoad.boards().then(() => { const el = document.getElementById('home-board'); if (el && window.Boards) Boards.home(el) }).catch(() => {}) } catch (e) {} }
@@ -3307,7 +3307,7 @@ function showPage(id) {
   if (id === 'svc') LabLoad.svc().then(() => { Svc.mount(document.getElementById('svc-root')); LabLink.apply('svc'); Share.open('svc') }).catch(() => { const r = document.getElementById('svc-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the builder. Check your connection and reload.</div>' })
   if (id === 'parts') LabLoad.parts().then(() => { PARTS.mount(document.getElementById('parts-root')) }).catch(() => { const r = document.getElementById('parts-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the explorer. Check your connection and reload.</div>' })
   if (id === 'n220') LabLoad.n220().then(() => { N220.mount(document.getElementById('n220-root')); LabLink.apply('n220') }).catch(() => { const r = document.getElementById('n220-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the calculator. Check your connection and reload.</div>' })
-  if (id === 'ladder') LabLoad.ladder().then(() => { Ladder.mount(document.getElementById('ladder-root')); LabLink.apply('ladder'); Share.open('ladder') }).catch(() => { const r = document.getElementById('ladder-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the editor. Check your connection and reload.</div>' })
+  if (id === 'ladder') LabLoad.ladder().then(() => { Ladder.mount(document.getElementById('ladder-root')); try { LadderUI.mount(document.getElementById('ladder-root')) } catch (e) {}; LabLink.apply('ladder'); Share.open('ladder') }).catch(() => { const r = document.getElementById('ladder-root'); if (r) r.innerHTML = '<div style="padding:40px">Could not load the editor. Check your connection and reload.</div>' })
 }
 
 const WHATS_NEW = [
