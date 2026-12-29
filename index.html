@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="symbols.js"></script>
-<script src="practice.js"></script>
+<script src="practice.js?v=2"></script>
 <script defer src="art-names.js"></script>
 <script src="reviews.js"></script>
 <script src="stats.js"></script>
@@ -32,7 +32,7 @@
 <script src="fcmodes.js?v=1"></script>
 <script src="skills-core.js?v=4"></script>
 <link rel="stylesheet" href="funnel.css?v=1">
-<script src="funnel.js?v=2"></script>
+<script src="funnel.js?v=3"></script>
 <link rel="stylesheet" href="fxhover.css">
 <script src="fxhover.js" defer></script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -109,7 +109,7 @@
   .dd-menu { top: 100%; left: 0; margin-top: 6px; }
   .dd-submenu { top: -8px; right: 100%; left: auto; margin-right: -2px; }
   .dd.open > .dd-menu, .dd-sub.open > .dd-submenu { display: block; }
-  @media (hover: hover) and (min-width: 601px) { .dd:hover > .dd-menu, .dd-sub:hover > .dd-submenu { display: block; } .dd::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px; } }
+  @media (hover: hover) and (min-width: 1121px) { .dd:hover > .dd-menu, .dd-sub:hover > .dd-submenu { display: block; } .dd::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px; } }
   .dd-sub { position: relative; }
   /* the state list is long: scroll inside the menu and open each state's levels in place instead of flying out sideways */
   .dd-menu:has(> .dd-sub) { max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; min-width: 260px; }
@@ -409,12 +409,14 @@
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
   :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 </style>
+<link rel="stylesheet" href="glow.css?v=1">
 </head>
 <body>
 
 <!-- ── NAV ─────────────────────────────────────────────── -->
 <nav class="nav">
   <div class="nav-logo" onclick="showPage('home')" role="link" tabindex="0" aria-label="VoltCE home" onkeydown="if(event.key==='Enter')showPage('home')"><img src="/brand/voltce-logo-light-bg.svg" alt="VoltCE" height="54"></div>
+  <button type="button" class="gl-find" onclick="Glow.find()" aria-label="Search VoltCE"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Search</span><kbd>/</kbd></button>
   <button class="nav-toggle" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">Menu</button>
   <div class="nav-links">
     <div class="dd">
@@ -936,15 +938,16 @@
           <div class="spine" aria-hidden="true"></div>
           <button class="row l r1" style="--ph:var(--phase-a)" data-go="fcOpen()"><span class="tx">Flashcards<i>900+ cards</i></span><span class="brkr"><span class="slot"><span class="handle"></span></span><span class="amp">15</span></span></button>
           <button class="row r r2" style="--ph:var(--phase-a)" data-go="chgOpen()"><span class="tx">Edition changes<i>2017 to 2026</i></span><span class="brkr"><span class="slot"><span class="handle"></span></span><span class="amp">15</span></span></button>
-          <button class="row l r3" style="--ph:var(--phase-b)" data-go="codeOpen()"><span class="tx">Code articles<i>2,700+ questions</i></span><span class="brkr"><span class="slot"><span class="handle"></span></span><span class="amp">20</span></span></button>
+          <button class="row l r3" style="--ph:var(--phase-b)" data-go="codeOpen()"><span class="tx">Code articles<i>6,300+ questions</i></span><span class="brkr"><span class="slot"><span class="handle"></span></span><span class="amp">20</span></span></button>
           <button class="row r r4" style="--ph:var(--phase-b)" data-go="idxOpen()"><span class="tx">Index drill<i>find it in the book</i></span><span class="brkr"><span class="slot"><span class="handle"></span></span><span class="amp">20</span></span></button>
-          <button class="row l r5" style="--ph:var(--phase-c)" data-go="calcOpen()"><span class="tx">Load calcs<i>2,800+ problems</i></span><span class="brkr"><span class="slot"><span class="handle"></span></span><span class="amp">30</span></span></button>
+          <button class="row l r5" style="--ph:var(--phase-c)" data-go="calcOpen()"><span class="tx">Load calcs<i>4,900+ problems</i></span><span class="brkr"><span class="slot"><span class="handle"></span></span><span class="amp">30</span></span></button>
           <button class="row r r6" style="--ph:var(--phase-c)" data-go="theoryOpen()"><span class="tx">Theory<i>worked math</i></span><span class="brkr"><span class="slot"><span class="handle"></span></span><span class="amp">30</span></span></button>
         </div>
         <div class="panel-key"><span style="--c:var(--phase-a)">Memorize</span><span style="--c:var(--phase-b)">Look it up</span><span style="--c:var(--phase-c)">Calculate</span></div>
       </div>
     </div>
   </div>
+  <section id="gl-launch" class="gl-launch" aria-label="Tools"></section>
   <section id="home-board" class="hb" aria-label="Leaderboards"></section>
   <div id="tally" class="tally" aria-live="polite"></div>
   <section class="donate-band" aria-label="Support free classes">
@@ -3079,7 +3082,7 @@ const FX = (function () {
   function size() { const d = Math.min(window.devicePixelRatio || 1, 2); [bolt, wire].forEach(c => { c.width = innerWidth * d; c.height = innerHeight * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0) }) }
   size(); addEventListener('resize', size)
   document.addEventListener('click', e => { F.click = { t: performance.now(), x: e.clientX, y: e.clientY } }, true)
-  const label = () => { const b = document.getElementById('fx-toggle'); if (b) b.textContent = 'Effects: ' + (F.on ? 'on' : 'off') }
+  const label = () => { const b = document.getElementById('fx-toggle'); if (b) b.textContent = 'Effects: ' + (F.on ? 'on' : 'off'); document.documentElement.classList.toggle('fx-off', !F.on) }
   F.toggle = () => { F.on = !F.on; try { localStorage.setItem('vc_fx', F.on ? '1' : '0') } catch (e) {} label(); if (!F.on) { bc.clearRect(0, 0, innerWidth, innerHeight); flash.style.opacity = 0 } else strike() }
   label()
 
@@ -3290,6 +3293,8 @@ function showPage(id) {
   if (id === 'lab') LabLoad.lab().then(() => { Lab.mount(document.getElementById('lab-root')); Lab.refresh(); LabLink.apply('lab'); Share.open('lab') }).catch(() => { document.getElementById('lab-root').innerHTML = '<div style="padding:40px">Could not load the lab. Check your connection and reload.</div>' })
   if (id === 'whatsnew') renderWhatsNew()
   try { Rail.page(id) } catch (e) {}
+  try { Glow.page(id) } catch (e) {}
+  if (id === 'practice') { try { if (!document.getElementById('pq-body').children.length) PQ.setBank(PQ.Q.bank) } catch (e) {} }
   if (id === 'daily') LabLoad.daily().then(() => { Daily.mount(document.getElementById('daily-root')) }).catch(() => { document.getElementById('daily-root').innerHTML = '<div style="padding:40px">Could not load the challenge. Check your connection and reload.</div>' })
   if (id === 'skills') LabLoad.skills().then(() => { Skills.mount(document.getElementById('skills-root')) }).catch(() => { document.getElementById('skills-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
   if (id === 'home') homeBoard()
@@ -3311,6 +3316,8 @@ function showPage(id) {
 }
 
 const WHATS_NEW = [
+  ['Dec 29, 2026', 'Find anything faster', 'New site search: press / or tap the search button to jump to any tool, state exam or course. The home page now has a tool launcher and a button that takes you back to where you left off, and the 5 for 5 lights show how your run is going.'],
+  ['Dec 28, 2026', 'Ladder Logic helper and lessons', 'Describe a circuit in plain words and it builds the rungs. Plus ready-made presets, a troubleshooter, free lessons and $2.99 deep dives.'],
   ['Dec 16, 2026', 'Can you go 5 for 5?', 'The home page now opens with today\u2019s five questions: free, no sign-up, with answers and explanations. Create a free account to be on the leaderboard and to share your score card. New: VoltCE Pro ($6.99 a month), the 30-day Exam Bootcamp ($29.99 once), team plans for contractors, and sponsor inquiries.'],
   ['Dec 16, 2026', 'Leaderboards', 'Daily, weekly, monthly and yearly leaderboards for most questions answered, plus best percentage for the day, week and month. Create a free account to be on them. Flashcards now also have multiple-choice and type-the-answer modes.'],
   ['Dec 16, 2026', 'Daily Challenge, leaderboard and My skills', 'Five free questions every day with a live leaderboard (a test run now, free study-material prizes for the January 1 to 30 challenge). My skills draws your strengths and weak spots on a graph, trains the topics you miss, and builds a personalized step-by-step study plan for $2.99.'],
@@ -3343,7 +3350,7 @@ const slugify = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace
 try { window.__paid = /[?&]paid=1/.test(location.search); const j = new URLSearchParams(location.search).get('join'); if (j) { sessionStorage.setItem('vc_join', j.replace(/[^a-z0-9]/gi, '').slice(0, 20)); if (location.pathname !== '/teams') setTimeout(() => showPage('teams'), 400) } } catch (e) {}
 window.addEventListener('load', () => { try { if (window.Five) Five.mount(document.getElementById('five-root')) } catch (e) {} })
 const ROUTES = (() => {
-  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', pdfs: 'study-pdfs', calcs: 'calculators', pro: 'pro', bootcamp: 'bootcamp', teams: 'teams', sponsor: 'sponsor', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
+  const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', practice: 'practice-quizzes', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', pdfs: 'study-pdfs', calcs: 'calculators', pro: 'pro', bootcamp: 'bootcamp', teams: 'teams', sponsor: 'sponsor', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
   Object.keys(ST_CFG).forEach(id => { r[id] = slugify(ST_CFG[id].name) })
   return r
 })()
@@ -3362,6 +3369,7 @@ function routeMeta(id) {
   else if (id === 'courses') { t = 'Electrician continuing education courses | VoltCE' }
   else if (id === 'states') { t = 'Electrician exam prep by state | VoltCE'; d = 'Pick your state for free electrician exam prep, license links and continuing education hours.' }
   else if (id === 'pricing') { t = 'Pricing | VoltCE' }
+  else if (id === 'practice') { t = 'Free electrician practice quizzes by topic | VoltCE'; d = 'Free ten-question electrician practice quizzes by NEC article, load calculations, theory and master prep, with an explanation for every answer.' }
   else if (id === 'lab') { t = 'Circuit Lab: free electrical circuit simulator | VoltCE'; d = 'Build circuits with motors, transformers, relays, breakers and fuses. Wire them right and they work; wire them wrong and they trip, burn or blow up. Free.' }
   else if (id === 'svc') { t = 'Service and panel builder: sizing, voltage drop, fault current | VoltCE'; d = 'Free electrical service and panel builder. Design a one-line from utility to panels and transformers, size breakers and wire, and see voltage drop and fault current explained.' }
   else if (id === 'parts') { t = 'Electrical component explorer: transformers, motors, resistors, capacitors and more | VoltCE'; d = 'Free interactive lab that takes electrical components apart: labeled exploded illustrations, live formulas, guided walkthroughs and field tips.' }
@@ -3453,5 +3461,6 @@ function showAlert(id, msg) {
 <script src="lablink.js?v=1" defer></script>
 <script src="pwa.js?v=1" defer></script>
 <script src="share.js?v=1" defer></script>
+<script src="glow.js?v=1" defer></script>
 </body>
 </html>
