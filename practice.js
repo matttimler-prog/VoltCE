@@ -65,6 +65,9 @@
     });
   }
 
+  // the same questions you just missed, reshuffled
+  function retry() { const m = Q.missed.map(x => x.q); if (!m.length) return start(); Q.qs = shuf(m); Q.i = 0; Q.sel = -1; Q.answered = false; Q.qStart = 0; Q.score = 0; Q.missed = []; track('quiz_retry', { b: Q.bank }); render(); window.scrollTo(0, 0) }
+
   function render() {
     const body = $('pq-body');
     if (Q.i >= Q.qs.length) return result();
@@ -98,10 +101,11 @@
     try { if (n >= 5) coachNudge(pct) } catch (e) {}
     if (ok) { try { Glow.sparks() } catch (e) {} }
     $('pq-body').innerHTML = `<div class="card" style="text-align:center">
-        <div class="page-title" style="margin-bottom:4px">${Q.score} of ${n} correct</div>
+        ${window.Glow ? Glow.gauge(pct) : ''}<div class="page-title" style="margin-bottom:4px">${Q.score} of ${n} correct</div>
         <p class="page-sub" style="margin-bottom:14px">${pct}% · ${ok ? 'Nice work.' : 'Review the explanations below and try again.'}</p>
         <div class="row-btns" style="justify-content:center">
           <button class="btn-primary" style="max-width:220px" onclick="PQ.start()">New ${N}-question quiz</button>
+          ${Q.missed.length ? `<button class="btn-outline" style="width:auto" onclick="PQ.retry()">Retry the ${Q.missed.length} I missed</button>` : ''}
           <button class="btn-sm" onclick="PQ.menu()">Pick another section</button>
           ${ok ? `<button class="btn-sm" id="pq-share" onclick="PQ.share(${pct})">Share my score</button>` : ''}
         </div>
@@ -126,6 +130,6 @@
   }
 
   function pickSec(k) { Q.section = k; document.querySelectorAll('#pq-secs .sec-chip').forEach(b => b.classList.toggle('on', (b.dataset.s || 'All') === k)); setCorner('practice', k === 'All' ? 'Practice quiz' : k) }
-  window.PQ = { pickSec, Q, menu, start, pick, next, share, section: 'All', setBank(b) { Q.bank = b; Q.section = 'All'; menu() }, open() { showPage('practice'); menu() } };
+  window.PQ = { retry, pickSec, Q, menu, start, pick, next, share, section: 'All', setBank(b) { Q.bank = b; Q.section = 'All'; menu() }, open() { showPage('practice'); menu() } };
   Object.defineProperty(window.PQ, 'section', { get: () => Q.section, set: v => { Q.section = v } });
 })();

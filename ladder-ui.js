@@ -115,7 +115,8 @@
     panel.querySelector('#lp-re').onclick = pTrouble
     panel.querySelector('#lp-why').onclick = function () {
       var t = panel.querySelector('#lp-out').value, w = LP.why(Ladder.model(), Ladder.runtime(), t)
-      panel.querySelector('#lp-whyout').innerHTML = '<div class="lp-ok">' + esc(w.msg) + '</div>'; if (w.node) { try { Ladder.select(w.node) } catch (e) {} }
+      var rt = document.querySelector('#ladder-root .lad-run .lt'), idle = !!rt && rt.textContent.trim() === 'RUN'
+      panel.querySelector('#lp-whyout').innerHTML = '<div class="lp-ok">' + (idle ? 'The program is not running, so this reads the last state. Press RUN first. ' : '') + esc(w.msg) + '</div>'; if (w.node) { try { Ladder.select(w.node) } catch (e) {} }
     }
   }
 

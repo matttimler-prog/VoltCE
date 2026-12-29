@@ -117,3 +117,22 @@ body.gl-nopill #vc-pill{display:none!important}
 #gl-sparks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2500}
 /* signed in as admin with the install button showing, the bar carries three more items */
 @media (min-width:1121px) and (max-width:1360px){.nav{padding:0 14px}.nav-links{gap:5px}.nav-link.bub,.nav-link.btn{padding:7px 11px}.nav-link{padding:6px 8px}#nav-user-name{display:none!important}}
+
+/* ---- small fixes from the site crawl ---- */
+.auth-link{font:inherit;color:var(--blue);background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px 4px}
+.btn-sm.active{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.pr-n{color:var(--blue)!important}
+.lad-x,.sv-x{color:#5b6875!important}
+[role=button]:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (max-width:640px){.corner-sym{position:relative!important;float:right;top:auto!important;right:auto!important;margin:0 0 6px 12px}.corner-sym ~ .page-title,.corner-sym ~ .page-sub{max-width:none!important}}
+@media (pointer:coarse){.btn-sm,.tab,.lab-bar button,.lab-bar select,.lp-chip,select.form-select{min-height:40px}}
+.gl-tally{display:inline-block;font-variant-numeric:tabular-nums}
+
+/* ---- score meter ---- */
+.gl-gauge{display:block;width:min(250px,76%);margin:0 auto 6px;fill:none}
+.gg-arc{stroke:#D5DCE3;stroke-width:7}.gg-ok{stroke:var(--green);stroke-width:7}
+.gg-t{stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.gg-n{transform-origin:100px 100px;transform:rotate(var(--a));animation:ggSwing 1.25s cubic-bezier(.3,1.45,.5,1) .15s both}
+.gg-n path{stroke:var(--red);stroke-width:3.4;stroke-linecap:round}
+.gl-gauge circle{fill:var(--ink)}.gl-gauge text{fill:var(--muted);font-size:11px}
+@keyframes ggSwing{from{transform:rotate(-90deg)}to{transform:rotate(var(--a))}}
