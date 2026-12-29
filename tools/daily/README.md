@@ -19,3 +19,11 @@ Rules for the writer:
 - Calc questions: show the worked steps in `e` and compute the numbers with Python before writing the key.
 - Never copy NEC text verbatim (copyright). Paraphrase.
 - Nothing about the NEC table values you are not sure of. Skip rather than guess.
+
+Known traps (each of these reached the bank once; `node tests/banktest.js` must pass before the merge):
+- Non-dwelling lighting: 2023 Table 220.42(A) values (office 1.3, retail 1.9, school 1.5, warehouse 1.2 VA/sq ft). The 125 percent is already included. The old Table 220.12 values (3.5, 3, 1/4) are 2017 and earlier: use them only with "Using the 2017 NEC" in the question and "eds":[2017].
+- 2023 numbering in Article 220: 220.41 dwelling lighting, 220.42 non-dwelling lighting, 220.45 lighting demand, 220.46 show window and track, 220.47 receptacle demand. Hospitals left the lighting demand table in 2020; hotels are 60/50/35 percent.
+- 220.53 (75 percent) only counts appliances of 1/4 hp or 500 W and up.
+- 230.71: six disconnects in one enclosure ended with the 2017 edition.
+- 240.21(C): no 240.4(B) next-size-up for transformer secondary conductors.
+- Rigid metal conduit, 40 percent areas: 3/4 0.220, 1 0.355, 1-1/4 0.610, 1-1/2 0.829, 2 1.363, 2-1/2 1.946, 3 3.000, 3-1/2 4.004, 4 5.153. Table 1 Note 7: same-size conductors, a decimal of 0.8 or more rounds up.
