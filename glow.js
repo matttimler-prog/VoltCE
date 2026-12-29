@@ -178,6 +178,8 @@
     add('Flashcards', 'Study', function () { fcOpen() }, 'cards memorize')
     add('Code articles', 'Study', function () { codeOpen() }, 'nec article questions')
     add('Index drill', 'Study', function () { idxOpen() }, 'keyword index lookup')
+    add('GFCI and AFCI questions', 'Study', function () { article('210').go() }, 'gfci afci ground fault arc fault receptacle bathroom kitchen 210.8 210.12')
+    add('Refund or order help', 'Help', function () { showPage('feedback') }, 'refund return cancel order receipt problem contact email privacy')
     add('Load calculation problems', 'Study', function () { calcOpen() }, 'calcs math')
     add('Electrical theory', 'Study', function () { theoryOpen() }, 'ohms law math')
     add('Sign in or create an account', 'Account', function () { showPage('auth') }, 'login log in register password')
@@ -212,7 +214,7 @@
     }).filter(Boolean).sort(function (a, b) { return a.n - b.n }).slice(0, 40).map(function (r) { return r.e })
   }
   // typing an article number offers that article's questions
-  function article(q) { var m = q.trim().match(/^(?:nec |art(?:icle)?\.? ?)?(\d{2,3})(?:\.\d+.*)?$/i); return m ? { t: 'Article ' + m[1] + ' questions', g: 'Study', go: function () { codeOpen(); var n = 0, t = setInterval(function () { var i = document.querySelector('#page-code input[type=search],#page-code input[type=text]'); if (i) { i.value = m[1]; i.dispatchEvent(new Event('input', { bubbles: true })) } if (i || n++ > 40) clearInterval(t) }, 150) } } : null }
+  function article(q) { var m = q.trim().match(/^(?:nec |art(?:icle)?\.? ?)?(\d{2,3})(?:\.\d+.*)?$/i); return m ? { t: 'Article ' + m[1] + ' questions', g: 'Study', go: function () { codeOpen(); var n = 0, t = setInterval(function () { var i = document.getElementById('code-search'), ready = i && document.querySelectorAll('#code-groups .rec').length; if (!ready) { if (n++ > 60) clearInterval(t); return }; if (i) { i.value = m[1]; i.dispatchEvent(new Event('input', { bubbles: true })) } if (i || n++ > 40) clearInterval(t) }, 150) } } : null }
   function paint() {
     var r = dlg.querySelector('.gl-res'), inp = dlg.querySelector('input')
     hits = search(inp.value); sel = 0; var art = article(inp.value); if (art) hits.unshift(art)
