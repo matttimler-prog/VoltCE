@@ -23,14 +23,14 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="symbols.js"></script>
-<script src="practice.js?v=2"></script>
+<script src="practice.js?v=3"></script>
 <script defer src="art-names.js"></script>
 <script src="reviews.js"></script>
 <script src="stats.js"></script>
 <script src="tts.js?v=1"></script>
 <script src="licenses.js?v=1"></script>
 <script src="fcmodes.js?v=1"></script>
-<script src="skills-core.js?v=4"></script>
+<script src="skills-core.js?v=5"></script>
 <link rel="stylesheet" href="funnel.css?v=1">
 <script src="funnel.js?v=3"></script>
 <link rel="stylesheet" href="fxhover.css">
@@ -409,7 +409,7 @@
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
   :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 </style>
-<link rel="stylesheet" href="glow.css?v=1">
+<link rel="stylesheet" href="glow.css?v=2">
 </head>
 <body>
 
@@ -1462,10 +1462,13 @@
         <div id="reg-nolic-note" style="display:none;font-size:12px;color:var(--muted);margin:-6px 0 14px">No license yet is fine for the Business Builder and study tools. You can add your license number later, before you take a CE course for credit.</div>
         <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin:0 0 14px"><input type="checkbox" id="reg-optin" style="margin-top:3px"> <span>Email me about new courses, features and specials (optional, unsubscribe any time).</span></label>
       </div>
-      <div class="form-group"><label class="form-label">Email address</label><input class="form-input" type="email" id="auth-email" placeholder="you@email.com"></div>
-      <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="auth-pass" placeholder="••••••••"></div>
-      <button class="btn-primary" id="auth-btn" onclick="handleAuth()">Sign in</button>
-      <div class="auth-toggle" id="auth-toggle">Don't have an account? <a onclick="toggleAuthMode()">Create one free</a></div>
+      <form id="auth-form" onsubmit="event.preventDefault();handleAuth()" novalidate>
+      <div class="form-group" id="auth-email-wrap"><label class="form-label" for="auth-email">Email address</label><input class="form-input" type="email" id="auth-email" placeholder="you@email.com" autocomplete="email"></div>
+      <div class="form-group" id="auth-pass-wrap"><label class="form-label" for="auth-pass" id="auth-pass-label">Password</label><input class="form-input" type="password" id="auth-pass" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn-primary" id="auth-btn" type="submit">Sign in</button>
+      </form>
+      <div class="auth-toggle" id="auth-forgot"><button type="button" class="auth-link" onclick="setAuthMode('forgot')">Forgot your password?</button></div>
+      <div class="auth-toggle" id="auth-toggle">Don't have an account? <button type="button" class="auth-link" onclick="toggleAuthMode()">Create one free</button></div>
     </div>
     <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px">Your data is encrypted and secured by Supabase Auth</p>
   </div>
@@ -1652,6 +1655,8 @@ const ADMIN_EMAIL = 'matttimler@gmail.com'
 const STRIPE_DONATE_LINK = 'https://buy.stripe.com/cNi4gygEN3Mle666XY14402'
 // ============================================================
 
+// a password-reset email lands here with its result in the address hash; read it before the library clears it
+window._recovery = /type=recovery/.test(location.hash) ? 'ok' : /error_code=otp_expired|error=access_denied/.test(location.hash) ? 'expired' : null
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
 const COURSES = [
@@ -1744,6 +1749,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   handleUrlParams()
   try { if (location.pathname !== '/' && routeOpen(location.pathname)) { const sl = location.pathname.replace(/^\/+|\/+$/g, ''), rid = ROUTE_ID[sl] || (/^course\/[a-z0-9-]+$/.test(sl) ? 'course' : undefined); if (rid !== undefined) routeSync(rid) } } catch (e) {}
   window._deep = null
+  if (window._recovery) {
+    showPage('auth'); setAuthMode(window._recovery === 'ok' && currentUser ? 'reset' : 'forgot')
+    if (authMode === 'forgot') showAlert('auth-alert', 'That link has expired or was already used. Enter your email for a new one.')
+    try { history.replaceState({}, '', location.pathname) } catch (e) {}
+  }
 })
 
 async function checkSession() {
@@ -1768,6 +1778,23 @@ async function handleAuth() {
   const btn = document.getElementById('auth-btn')
   const alert = document.getElementById('auth-alert')
 
+  if (authMode === 'forgot') {
+    if (!/^\S+@\S+\.\S+$/.test(email)) { showAlert('auth-alert', 'Enter the email address you signed up with.'); return }
+    btn.disabled = true; btn.textContent = 'Sending...'
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' })
+    btn.disabled = false; btn.textContent = AUTH_TXT.forgot[2]
+    if (error) { showAlert('auth-alert', error.message); return }
+    document.getElementById('auth-subtitle').textContent = 'If that email has an account, a reset link is on its way. Check your spam folder too. The link opens this site so you can choose a new password.'
+    alert.style.display = 'none'; return
+  }
+  if (authMode === 'reset') {
+    if (pass.length < 6) { showAlert('auth-alert', 'Password must be at least 6 characters.'); return }
+    btn.disabled = true; btn.textContent = 'Saving...'
+    const { error } = await supabaseClient.auth.updateUser({ password: pass })
+    btn.disabled = false; btn.textContent = AUTH_TXT.reset[2]
+    if (error) { showAlert('auth-alert', error.message); return }
+    document.getElementById('auth-pass').value = ''; window._recovery = null; setAuthMode('login'); showPage('dashboard'); return
+  }
   if (!email || !pass) { showAlert('auth-alert', 'Please fill in all fields.'); return }
   if (pass.length < 6) { showAlert('auth-alert', 'Password must be at least 6 characters.'); return }
 
@@ -1803,7 +1830,7 @@ async function handleAuth() {
     showAlert('auth-alert', err.message)
   } finally {
     btn.disabled = false
-    btn.textContent = authMode === 'login' ? 'Sign in' : 'Create account'
+    btn.textContent = AUTH_TXT[authMode][2]
   }
 }
 
@@ -1852,17 +1879,28 @@ async function logout() {
   showPage('home')
 }
 
-function toggleAuthMode() {
-  authMode = authMode === 'login' ? 'register' : 'login'
-  const isReg = authMode === 'register'
-  document.getElementById('register-only').style.display = isReg ? 'block' : 'none'
-  document.getElementById('auth-title').textContent = isReg ? 'Create your account' : 'Sign in to VoltCE'
-  document.getElementById('auth-subtitle').textContent = isReg ? 'Start earning CEUs today' : 'Access your courses and CEU records'
-  document.getElementById('auth-btn').textContent = isReg ? 'Create account' : 'Sign in'
-  document.getElementById('auth-toggle').innerHTML = isReg
-    ? 'Already have an account? <a onclick="toggleAuthMode()">Sign in</a>'
-    : 'Don\'t have an account? <a onclick="toggleAuthMode()">Create one free</a>'
-  document.getElementById('auth-alert').style.display = 'none'
+function toggleAuthMode() { setAuthMode(authMode === 'login' ? 'register' : 'login') }
+// login, register, forgot (ask for a reset email) or reset (arrived from that email: choose a new password)
+const AUTH_TXT = {
+  login: ['Sign in to VoltCE', 'Access your courses and CEU records', 'Sign in'],
+  register: ['Create your account', 'Start earning CEUs today', 'Create account'],
+  forgot: ['Reset your password', 'Enter your account email and we will send you a link to choose a new password.', 'Email me a reset link'],
+  reset: ['Choose a new password', 'Use at least 6 characters.', 'Save new password']
+}
+function setAuthMode(m) {
+  authMode = m
+  const g = id => document.getElementById(id), T = AUTH_TXT[m]
+  g('register-only').style.display = m === 'register' ? 'block' : 'none'
+  g('auth-title').textContent = T[0]; g('auth-subtitle').textContent = T[1]; g('auth-btn').textContent = T[2]
+  g('auth-email-wrap').style.display = m === 'reset' ? 'none' : ''
+  g('auth-pass-wrap').style.display = m === 'forgot' ? 'none' : ''
+  g('auth-pass').autocomplete = m === 'login' ? 'current-password' : 'new-password'
+  g('auth-pass-label').textContent = m === 'reset' ? 'New password' : 'Password'
+  g('auth-forgot').style.display = m === 'login' ? '' : 'none'
+  g('auth-toggle').innerHTML = m === 'login' ? 'Don\'t have an account? <button type="button" class="auth-link" onclick="toggleAuthMode()">Create one free</button>'
+    : m === 'register' ? 'Already have an account? <button type="button" class="auth-link" onclick="toggleAuthMode()">Sign in</button>'
+    : '<button type="button" class="auth-link" onclick="setAuthMode(\'login\')">Back to sign in</button>'
+  g('auth-alert').style.display = 'none'
   applyQuick()
 }
 function applyQuick() {
@@ -2556,6 +2594,10 @@ function stRefsHtml(c) {
   return '<div class="card-sm" style="margin-bottom:8px"><b style="font-size:14px">Reference books for this exam</b><ol style="margin:8px 0 0 18px;font-size:13px">' + c.refs.map(r => '<li style="margin-top:4px">' + esc(r) + '</li>').join('') + '</ol><div style="margin-top:8px;font-size:12px;color:var(--muted)">Check the current PSI candidate bulletin for the exact editions allowed in the exam room.</div></div>'
 }
 function stLinksHtml(name) {
+  if (!window.ST_LINKS) {   // 450 KB of board links: fetched the first time a state page opens
+    if (!window._stl) { window._stl = 1; const s = document.createElement('script'); s.src = '/state-links.js'; s.onload = () => document.querySelectorAll('[data-stl]').forEach(e => { e.outerHTML = stLinksHtml(e.dataset.stl) }); s.onerror = () => { window._stl = 0 }; document.head.appendChild(s) }
+    return '<div data-stl="' + esc(name) + '"><div class="empty">Loading links…</div></div>'
+  }
   const L = (window.ST_LINKS || {})[name] || []
   if (!L.length) return '<div class="empty">Links coming soon.</div>'
   const by = {}; L.forEach(x => { (by[x.category] = by[x.category] || []).push(x) })
@@ -2622,7 +2664,7 @@ function codeList() {
   CODE_UI.arts.forEach((a, i) => { if (q && !a.toLowerCase().includes(q)) return; (groups[artGroup(artNum(a))] = groups[artGroup(artNum(a))] || []).push([a, i]) })
   CODE_UI.groups = Object.keys(groups).sort((a, b) => CH_NAMES.indexOf(a) - CH_NAMES.indexOf(b))
   document.getElementById('code-total').textContent = bank.length.toLocaleString() + ' questions across ' + CODE_UI.arts.length + ' article groups'
-  document.getElementById('code-groups').innerHTML = CODE_UI.groups.map(g => [g, groups[g]]).map(([g, items], gi) => `<details class="card-sm" style="margin-top:12px" ${q ? 'open' : ''}><summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${esc(g)} <small style="font-weight:400;color:var(--muted)">· ${items.length} articles</small></b><button class="btn-sm" onclick="event.preventDefault();event.stopPropagation();codeStartGroup(${gi})">Random mix of this group</button></summary>
+  document.getElementById('code-groups').innerHTML = !CODE_UI.groups.length && q ? '<div class="empty">No articles match “' + esc(q) + '”. Try an article number or a word such as pool or motor.</div>' : CODE_UI.groups.map(g => [g, groups[g]]).map(([g, items], gi) => `<details class="card-sm" style="margin-top:12px" ${q ? 'open' : ''}><summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${esc(g)} <small style="font-weight:400;color:var(--muted)">· ${items.length} articles</small></b><button class="btn-sm" onclick="event.preventDefault();event.stopPropagation();codeStartGroup(${gi})">Random mix of this group</button></summary>
     <div class="rec-grid" style="margin-top:12px">${items.map(([a, i]) => `<div class="rec" style="cursor:pointer" onclick="codeStartArt(${i})"><h4>${esc(a)}</h4><p style="margin:0">${counts[a]} questions</p></div>`).join('')}</div></details>`).join('')
 }
 function codeShowSession(title) {
@@ -3251,7 +3293,7 @@ const LabLoad = (() => {
   const seq = list => list.reduce((p, s) => p.then(() => js(s)), Promise.resolve())
   return {
     lab() { css('lab.css?v=4'); return seq(['lab-pdf.js?v=1', 'sim-core.js?v=1', 'lab-sym.js?v=1', 'lab.js?v=4', 'lab-examples.js?v=2', 'lab-export.js?v=2', 'lab-assist.js?v=1', 'lab-assist-ui.js?v=1']) },
-    svc() { css('lab.css?v=4'); css('svc.css?v=4'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=3', 'svc.js?v=5']) },
+    svc() { css('lab.css?v=4'); css('svc.css?v=5'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=3', 'svc.js?v=5']) },
     n220() { css('lab.css?v=4'); css('nec220.css?v=5'); return seq(['lab-pdf.js?v=1', 'nec220-core.js?v=1', 'nec220-occ-core.js?v=2', 'nec220.js?v=3']) },
     parts() { css('lab.css?v=4'); css('parts.css?v=1'); return seq(['lab-pdf.js?v=1', 'parts-core.js?v=2', 'parts-passives.js?v=1', 'parts-transformers.js?v=1', 'parts-motors.js?v=1', 'parts-semis.js?v=1', 'parts-switching.js?v=1']) },
     course() { return seq(['course.js?v=4']) },
@@ -3264,7 +3306,7 @@ const LabLoad = (() => {
     paid() { css('paid.css?v=1'); return seq(['bootcamp-data.js?v=1', 'paid.js?v=1']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=3']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
-    ladder() { css('lab.css?v=4'); css('ladder.css?v=3'); css('lplus.css?v=1'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4', 'ladder-plus.js?v=3', 'ladder-ui.js?v=1']) }
+    ladder() { css('lab.css?v=4'); css('ladder.css?v=4'); css('lplus.css?v=1'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4', 'ladder-plus.js?v=3', 'ladder-ui.js?v=2']) }
   }
 })()
 function homeBoard() { try { LabLoad.boards().then(() => { const el = document.getElementById('home-board'); if (el && window.Boards) Boards.home(el) }).catch(() => {}) } catch (e) {} }
@@ -3456,13 +3498,12 @@ function showAlert(id, msg) {
   el.style.display = 'block'
 }
 </script>
-<script src="state-links.js" defer></script>
 <script src="answer-fx.js" defer></script>
 <script src="nudge.js?v=3" defer></script>
 <script src="goals.js?v=4" defer></script>
 <script src="lablink.js?v=1" defer></script>
 <script src="pwa.js?v=1" defer></script>
 <script src="share.js?v=2" defer></script>
-<script src="glow.js?v=2" defer></script>
+<script src="glow.js?v=3" defer></script>
 </body>
 </html>

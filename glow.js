@@ -75,6 +75,30 @@
     })(t0)
   }
 
+  /* ---------- score meter: a panel meter whose needle swings to your score ---------- */
+  function gauge(pct) {
+    var p = Math.max(0, Math.min(100, pct)), a = -90 + p * 1.8, t = ''
+    for (var i = 0; i <= 10; i++) { var r = (-180 + i * 18) * Math.PI / 180, r1 = i % 5 ? 78 : 73; t += '<path d="M' + (100 + r1 * Math.cos(r)).toFixed(1) + ' ' + (100 + r1 * Math.sin(r)).toFixed(1) + 'L' + (100 + 85 * Math.cos(r)).toFixed(1) + ' ' + (100 + 85 * Math.sin(r)).toFixed(1) + '"/>' }
+    return '<svg class="gl-gauge" viewBox="0 0 200 122" role="img" aria-label="Score ' + p + ' percent"><path class="gg-arc" d="M8 100A92 92 0 0 1 192 100"/><path class="gg-ok" d="M174.4 45.9A92 92 0 0 1 192 100"/><g class="gg-t">' + t + '</g>' +
+      '<g class="gg-n" style="--a:' + a + 'deg"><path d="M100 100V28"/></g><circle cx="100" cy="100" r="9"/><text x="8" y="118">0</text><text x="192" y="118" text-anchor="end">100</text></svg>'
+  }
+
+  /* ---------- keyboard and screen reader help, applied to every page ---------- */
+  function access(root) {
+    (root || document).querySelectorAll('div[onclick]:not([role]),span[onclick]:not([role]),a[onclick]:not([href]):not([role])').forEach(function (e) { if (e.classList.contains('page')) return; e.setAttribute('role', 'button'); e.tabIndex = 0 })
+    ;(root || document).querySelectorAll('label:not([for])').forEach(function (l) { if (l.querySelector('input,select,textarea')) return; var f = l.nextElementSibling; if (f && !/^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName)) f = f.querySelector && f.querySelector('input,select,textarea'); if (f && f.id) l.htmlFor = f.id })
+  }
+  document.addEventListener('keydown', function (e) {
+    var t = e.target
+    if ((e.key === 'Enter' || e.key === ' ') && t.getAttribute && t.getAttribute('role') === 'button' && t.tagName !== 'BUTTON' && t.hasAttribute('onclick') && !t.hasAttribute('onkeydown')) { e.preventDefault(); t.click() }
+    if (e.key === 'Tab') {   // keep Tab inside an open dialog
+      var m = document.querySelector('[aria-modal="true"]'); if (!m || m.closest('dialog')) return
+      var f = [].filter.call(m.querySelectorAll('button,a[href],input,select,textarea'), function (n) { return !n.disabled && n.offsetParent }); if (!f.length) return
+      var first = f[0], last = f[f.length - 1]
+      if (!m.contains(t)) { e.preventDefault(); first.focus() } else if (e.shiftKey && t === first) { e.preventDefault(); last.focus() } else if (!e.shiftKey && t === last) { e.preventDefault(); first.focus() }
+    }
+  })
+
   /* ---------- launcher ---------- */
   var ART = {
     lab: '<path class="w" d="M40 88H240V30H186M40 88V30H92"/><path class="w sw" d="M92 30H132"/><path class="w" d="M132 30H164"/><path class="f" d="M40 88V30H164M186 30H240V88H40"/><circle class="lit" cx="175" cy="30" r="26" fill="#FFC857" fill-opacity=".28"/><circle class="w" cx="175" cy="30" r="11" style="fill:#101B26"/><circle class="lit" cx="175" cy="30" r="9" fill="#FFE3A0"/><path class="w" d="M34 82H46M30 88H50"/>',
@@ -110,7 +134,13 @@
         tiles.forEach(function (b, i) { setTimeout(function () { b.classList.add('go'); setTimeout(function () { if (!b.matches(':hover,:focus')) b.classList.remove('go') }, 1700) }, 200 + i * 230) })
       }, { threshold: .35 }); io.observe(host.querySelector('.gl-grid'))
     }
-    resume()
+    resume(); myState()
+  }
+  // once you have opened a state, its tile goes straight there
+  function myState() {
+    var b = document.querySelector('.gl-tile[data-t="3"]'), id = get('vc_state'), n = id === 'wi' ? 'Wisconsin' : (ST_CFG[id] || {}).name; if (!b || !n) return
+    b.querySelector('b').textContent = n + ' exam'; b.querySelector('.gl-tx span').textContent = 'Your state. Use States at the top for another one.'
+    b.onclick = function () { if (id === 'wi') WIT.open(); else navST(id, STT[id]._lvl || ST_CFG[id].lvl || 'J') }
   }
   function resume() {
     var el = document.getElementById('gl-resume'), k = get('vc_last'), s = k && k.split('|'); if (!el) return
@@ -124,7 +154,9 @@
   function page(id) {
     document.body.classList.toggle('gl-nopill', !!NOPILL[id])
     if (NAMES[id] && !(id === 'course' && !window._courseSlug)) set('vc_last', id + (id === 'course' ? '|' + window._courseSlug : ''))
-    if (id === 'home') { resume(); setTimeout(drawLights, 0) }
+    if (id === 'wi' || ST_CFG[id]) set('vc_state', id)
+    setTimeout(access, 60); setTimeout(access, 1500)
+    if (id === 'home') { resume(); myState(); setTimeout(drawLights, 0) }
   }
 
   /* ---------- finder ---------- */
@@ -245,7 +277,7 @@
     f.insertBefore(n, f.firstChild)
   }
 
-  window.Glow = { lamps: lamps, sparks: sparks, page: page, find: finder }
+  window.Glow = { gauge: gauge, lamps: lamps, sparks: sparks, page: page, find: finder }
   function init() {
     [drawLights, launcher, stateFilter, footer].forEach(function (fn) { try { fn() } catch (e) { console.error(e) } })
     paintLights()
