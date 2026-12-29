@@ -3292,8 +3292,8 @@ const LabLoad = (() => {
   const js = src => cache[src] || (cache[src] = new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(e) }))
   const seq = list => list.reduce((p, s) => p.then(() => js(s)), Promise.resolve())
   return {
-    lab() { css('lab.css?v=4'); return seq(['lab-pdf.js?v=1', 'sim-core.js?v=1', 'lab-sym.js?v=1', 'lab.js?v=4', 'lab-examples.js?v=2', 'lab-export.js?v=2', 'lab-assist.js?v=1', 'lab-assist-ui.js?v=1']) },
-    svc() { css('lab.css?v=4'); css('svc.css?v=5'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=3', 'svc.js?v=5']) },
+    lab() { css('lab.css?v=4'); return seq(['lab-pdf.js?v=1', 'sim-core.js?v=1', 'lab-sym.js?v=1', 'lab.js?v=5', 'lab-examples.js?v=2', 'lab-export.js?v=2', 'lab-assist.js?v=1', 'lab-assist-ui.js?v=1']) },
+    svc() { css('lab.css?v=4'); css('svc.css?v=5'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=4', 'svc.js?v=5']) },
     n220() { css('lab.css?v=4'); css('nec220.css?v=5'); return seq(['lab-pdf.js?v=1', 'nec220-core.js?v=1', 'nec220-occ-core.js?v=2', 'nec220.js?v=3']) },
     parts() { css('lab.css?v=4'); css('parts.css?v=1'); return seq(['lab-pdf.js?v=1', 'parts-core.js?v=2', 'parts-passives.js?v=1', 'parts-transformers.js?v=1', 'parts-motors.js?v=1', 'parts-semis.js?v=1', 'parts-switching.js?v=1']) },
     course() { return seq(['course.js?v=5']) },
@@ -3503,7 +3503,7 @@ function showAlert(id, msg) {
 <script src="goals.js?v=4" defer></script>
 <script src="lablink.js?v=1" defer></script>
 <script src="pwa.js?v=1" defer></script>
-<script src="share.js?v=2" defer></script>
+<script src="share.js?v=3" defer></script>
 <script src="glow.js?v=3" defer></script>
 </body>
 </html>

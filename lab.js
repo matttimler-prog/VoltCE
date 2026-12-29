@@ -404,7 +404,7 @@
       if (t.id === 'lab-ex') { if (t.value !== '') { Lab.loadExample(t.value) } t.value = ''; return }
       if (t.id === 'lab-ch') { if (t.value !== '') { Lab.startChallenge(t.value) } t.value = ''; return }
       if (t.id === 'lab-exp') { var v = t.value; t.value = ''; if (v === 'import') $('#lab-file', host).click(); else if (v && root.LabExport) root.LabExport.run(v, Lab); return }
-      if (t.id === 'lab-file') { var f = t.files && t.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { try { Lab.load(JSON.parse(rd.result)) } catch (e) { banner('That file is not a saved circuit.', 'warn') } }; rd.readAsText(f); t.value = ''; return }
+      if (t.id === 'lab-file') { var f = t.files && t.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { try { var j = JSON.parse(rd.result); if (!j || !Array.isArray(j.comps) || j.comps.some(function (c) { return !c || !c.type })) throw 0; Lab.load(j) } catch (e) { banner('That file is not a saved circuit.', 'warn') } }; rd.readAsText(f); t.value = ''; return }
       var pk = t.getAttribute && t.getAttribute('data-prop'); if (pk && sel && sel.kind === 'comp') {
         var c = find(sel.id); if (!c) return
         var val = t.type === 'checkbox' ? t.checked : t.value
