@@ -96,6 +96,7 @@
     const n = Q.qs.length, pct = Math.round(Q.score / n * 100), ok = pct >= 80;
     track('quiz_done', { b: Q.bank, p: pct });
     try { if (n >= 5) coachNudge(pct) } catch (e) {}
+    if (ok) { try { Glow.sparks() } catch (e) {} }
     $('pq-body').innerHTML = `<div class="card" style="text-align:center">
         <div class="page-title" style="margin-bottom:4px">${Q.score} of ${n} correct</div>
         <p class="page-sub" style="margin-bottom:14px">${pct}% · ${ok ? 'Nice work.' : 'Review the explanations below and try again.'}</p>

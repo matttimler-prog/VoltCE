@@ -5,7 +5,7 @@ h = open('index.html').read()
 slugify = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 import subprocess
 TRACKED = set(subprocess.run(['git', 'ls-files'], capture_output=True, text=True).stdout.split()) if os.path.isdir('.git') else set()
-slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'leaderboards', 'study-pdfs', 'calculators', 'pro', 'bootcamp', 'teams', 'sponsor', 'course', 'wisconsin', 'florida-contractor']
+slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'practice-quizzes', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'leaderboards', 'study-pdfs', 'calculators', 'pro', 'bootcamp', 'teams', 'sponsor', 'course', 'wisconsin', 'florida-contractor']
 for m in re.finditer(r"^  (\w+): \{ name: ['\"]([^'\"]+)['\"], ed: '", h, re.M):
     s = slugify(m.group(2))
     if s not in slugs: slugs.append(s)
@@ -34,7 +34,8 @@ if '--pages' in sys.argv:
     for m in re.finditer(r"^  (\w+): \{ name: ['\"]([^'\"]+)['\"], ed: '([^']*)'(.*)$", h, re.M):
         nm = re.search(r'note: "([^"]*)"', m.group(4))
         cfgs[slugify(m.group(2))] = (m.group(2), m.group(3), nm.group(1) if nm else '')
-    other = {'circuit-lab': ('Circuit Lab: build and simulate electrical circuits | VoltCE', 'Free circuit constructor for motors, transformers and control circuits. Wire it right and watch it run, wire it wrong and watch it fail. Export a wiring diagram.'),
+    other = {'practice-quizzes': ('Free electrician practice quizzes by topic | VoltCE', 'Free ten-question electrician practice quizzes by NEC article, load calculations, theory and master prep, with an explanation for every answer.'),
+             'circuit-lab': ('Circuit Lab: build and simulate electrical circuits | VoltCE', 'Free circuit constructor for motors, transformers and control circuits. Wire it right and watch it run, wire it wrong and watch it fail. Export a wiring diagram.'),
              'ladder-logic': ('Ladder logic editor and simulator | VoltCE', 'Free ladder logic editor with a live PLC simulation. Build rungs with contacts, coils, timers and counters, then export Structured Text.'),
              'calculators': ('Electrical calculators: service size, generator sizing and solar | VoltCE', 'Free electrician calculators: service size and conductor, generator sizing with motor starting, and solar array, string voltage and backfeed checks.'),
              'nec-220-load-calculator': ('NEC 220 load calculation lab | VoltCE', 'Free NEC 220 load calculation lab for houses, offices, stores, schools, hospitals, hotels, warehouses and multi-family buildings, with the code section beside every step.'),
