@@ -43,7 +43,7 @@
     el.querySelectorAll('[data-deep]').forEach(function (b) { b.onclick = function () { openDeep(el, cfg, b.dataset.deep, cat, mine) } })
     el.querySelectorAll('[data-buy]').forEach(function (b) {
       b.onclick = function () {
-        if (!user()) { try { sessionStorage.setItem('vc_after_auth', 'lesson') } catch (e) {} try { showPage('auth') } catch (e) {} return }
+        if (!user()) { try { sessionStorage.setItem('vc_return', location.pathname) } catch (e) {} try { showPage('auth') } catch (e) {} return }
         var l = cat.filter(function (x) { return x.slug === b.dataset.buy })[0]; window.open(buyUrl(l.stripe_link_url), '_blank', 'noopener')
       }
     })

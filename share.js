@@ -43,12 +43,12 @@ var Share = (function () {
   function mountButtons() {
     Object.keys(KINDS).forEach(function (kind) {
       var pg = document.getElementById(KINDS[kind].page); if (!pg) return
-      var row = pg.querySelector('.lab-disc'); if (!row || row.querySelector('.sh-btn')) return
-      var b = document.createElement('button'); b.className = 'sh-btn'; b.textContent = 'Copy share link'; b.onclick = function () { copy(kind) }
+      var row = pg.querySelector('.lab-disc'); if (!row || row.querySelector('.share-btn')) return
+      var b = document.createElement('button'); b.className = 'share-btn'; b.textContent = 'Copy share link'; b.onclick = function () { copy(kind) }
       row.appendChild(b)
     })
   }
-  var css = document.createElement('style'); css.textContent = '.lab-disc{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.sh-btn{font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--blue);background:#fff;color:var(--blue-dark);border-radius:6px;padding:4px 10px}.sh-btn:hover{background:var(--blue-light)}'
+  var css = document.createElement('style'); css.textContent = '.lab-disc{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.share-btn{font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--blue);background:#fff;color:var(--blue-dark);border-radius:6px;padding:4px 10px}.share-btn:hover{background:var(--blue-light)}'
   document.head.appendChild(css)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountButtons); else mountButtons()
   return { encode: encode, decode: decode, link: link, copy: copy, open: open }

@@ -23,10 +23,13 @@
       '<div class="cx-note">Conductors use the 75 C column of Table 310.16 (check terminal ratings). The 83 percent rule is NEC 310.12 for dwelling services and feeders rated 100 to 400 A. Enter the load from your NEC 220 calculation. Always confirm with the Code book and the AHJ.</div></div>'
     wireUp(r, function () {
       var sys = $(r, 's-sys').value.split('-'), V = +sys[0], ph = +sys[1], u = $(r, 's-unit').value, L = num(r, 's-load')
-      var amps = u === 'A' ? L : (u === 'kVA' ? L * 1000 : L) / (ph === 3 ? 1.732 * V : V)
-      var size = up(amps), dw = $(r, 's-dw').value === '1' && V === 240 && ph === 1 && size >= 100 && size <= 400
+      var amps0 = null, amps = u === 'A' ? L : (u === 'kVA' ? L * 1000 : L) / (ph === 3 ? 1.732 * V : V)
+      if (!(L > 0)) { $(r, 's-out').innerHTML = '<div class="cx-res"><b>Enter a load</b><span>Type a calculated load greater than zero.</span></div>'; return }
+      var dwell = $(r, 's-dw').value === '1' && V === 240 && ph === 1
+      if (dwell && amps < 100) amps0 = amps; else amps0 = null
+      var size = up(dwell ? Math.max(100, amps) : amps), dw = $(r, 's-dw').value === '1' && V === 240 && ph === 1 && size >= 100 && size <= 400
       var need = size ? (dw ? size * 0.83 : size) : 0, w = size ? wire(need, $(r, 's-mat').value === 'cu' ? CU : AL) : null
-      $(r, 's-out').innerHTML = res(amps.toFixed(1) + ' A', 'Calculated demand current') + res(size ? size + ' A' : 'Over 2000 A', 'Minimum standard service rating') +
+      $(r, 's-out').innerHTML = res(amps.toFixed(1) + ' A', 'Calculated demand current') + res(size ? size + ' A' : 'Over 2000 A', amps0 ? 'One-family dwelling minimum, NEC 230.79(C)' : 'Minimum standard service rating') +
         res(w ? w[0] + (w[0].indexOf('k') < 0 ? ' AWG' : '') : 'n/a', 'Conductor (' + need.toFixed(0) + ' A needed' + (dw ? ', 83% rule' : '') + ')') + res(w ? w[1] + ' A' : 'n/a', 'Table 310.16 ampacity, 75 C')
     })
   }
@@ -64,9 +67,10 @@
       '<h3 style="margin-top:20px">Inverter and panel backfeed</h3><div class="cx-grid">' + fld('p-acw', 'Inverter AC output (W)', 7600) + sel('p-acv', 'AC voltage', [['240', '240 V single-phase'], ['208', '208 V single-phase']], '240') + fld('p-bus', 'Panel busbar rating (A)', 200) + fld('p-main', 'Main breaker (A)', 200) + '</div><div class="cx-out" id="p-out"></div>' +
       '<div class="cx-note">Planning estimate. DC rules: NEC 690.7 (maximum voltage), 690.8 (circuit sizing, 125 percent factors). Panel backfeed: NEC 705.12(B)(3), the 120 percent busbar rule. Use the module and inverter datasheets, and check the edition adopted where you work.</div></div>'
     wireUp(r, function () {
-      var kwh = num(r, 'p-kwh'), sun = num(r, 'p-sun') || 1, der = num(r, 'p-der') || .8, w = num(r, 'p-w') || 1
+      var kwh = num(r, 'p-kwh'), sun = num(r, 'p-sun'), der = num(r, 'p-der'), w = num(r, 'p-w')
+      if (!(kwh > 0 && sun > 0 && der > 0 && w > 0 && num(r, 'p-voc') > 0 && num(r, 'p-acv') > 0)) { $(r, 'p-out').innerHTML = '<div class="cx-res"><b>Check the inputs</b><span>Monthly use, sun hours, losses factor, panel watts and Voc must all be greater than zero.</span></div>'; return }
       var kw = kwh / 30 / (sun * der), n = Math.ceil(kw * 1000 / w), arr = n * w / 1000, yr = arr * sun * der * 365
-      var voc = num(r, 'p-voc'), isc = num(r, 'p-isc'), tc = num(r, 'p-tc') / 100, tmin = num(r, 'p-tmin'), vmax = num(r, 'p-vmax'), vmin = num(r, 'p-vmin')
+      var voc = num(r, 'p-voc'), isc = num(r, 'p-isc'), tc = -Math.abs(num(r, 'p-tc')) / 100, tmin = num(r, 'p-tmin'), vmax = num(r, 'p-vmax'), vmin = num(r, 'p-vmin')
       var vcold = voc * (1 + tc * (tmin - 25)), maxS = vcold > 0 ? Math.floor(vmax / vcold) : 0, minS = voc > 0 ? Math.ceil(vmin / (voc * .8)) : 0
       var ac = num(r, 'p-acw') / num(r, 'p-acv'), ocpd = up(ac * 1.25), bus = num(r, 'p-bus'), main = num(r, 'p-main'), maxBF = bus * 1.2 - main
       var ok = ocpd != null && ocpd <= maxBF + 1e-9

@@ -28,9 +28,11 @@
     if (sh.status !== 'ok') return '<div class="fv-ref"><b>That shared score is no longer available.</b> It may have expired or been turned off. Try today\u2019s five instead.</div>'
     return '<div class="fv-ref"><b>A friend scored ' + sh.correct + '/5 in ' + dur(sh.elapsed_ms) + '.</b> Think you can beat it?' + (sh.is_today ? '' : ' This was an earlier day\u2019s five, so your replay will be unranked.') + '</div>'
   }
+  function lamps(m, now, done) { try { Glow.lamps(m, now, done) } catch (e) {} }
   function promise() { return 'Five real electrician exam questions. Free, no sign-up, answers and explanations included.' }
 
   function drawIntro() {
+    lamps(null)
     var sh = S.shared, label = (sh && sh.status === 'ok') ? 'Beat this score' : 'Start today\u2019s five'
     put('<div class="fv-in">' + refBanner() +
       '<h1 class="fv-h">Can you go 5 for 5?</h1>' +
@@ -44,6 +46,8 @@
   function drawQ() {
     var q = S.qs[S.idx]; if (!q) return drawResultLoad()
     var fb = S.fb, opts = q.options || []
+    if (fb) S.marks[S.idx] = !!fb.correct
+    lamps(S.marks, S.idx)
     var h = '<div class="fv-in"><div class="fv-top"><span class="fv-step">Question ' + (S.idx + 1) + ' of 5</span><span class="fv-time" id="fv-time" aria-hidden="true">' + timerText() + '</span></div>' +
       '<div class="fv-bar" aria-hidden="true"><i style="width:' + ((S.idx + (fb ? 1 : 0)) * 20) + '%"></i></div>' +
       '<p class="fv-topic">' + esc(q.topic || '') + '</p><h2 class="fv-q" id="fv-q" tabindex="-1" data-focus>' + esc(q.q) + '</h2>' +
@@ -86,6 +90,7 @@
     h += '<div class="fv-more"><button class="fv-link" onclick="Five.again()">Play again as practice</button><button class="fv-link" onclick="showPage(\'boards\')">See the leaderboards</button></div>'
     h += leadBox() + note() + '</div>'
     put(h)
+    lamps((r.review || []).map(function (q) { return !!q.correct }), -1, S.lit !== S.attempt); S.lit = S.attempt
     live('You scored ' + done + ' out of 5 in ' + dur(ms) + '.')
   }
   function reviewHtml(r) {
@@ -106,7 +111,7 @@
     var saved = ls(KEY), args = { p_day: S.replay || null, p_resume: (resume && saved && saved.attempt) || null }
     return rpc('five_start', args).then(function (d) {
       S.attempt = d.attempt; S.ranked = d.ranked; S.qs = d.questions || []; S.day = d.day; S.answered = d.answered || {}
-      S.idx = Object.keys(S.answered).length; S.fb = null; S.started = new Date(d.started_at).getTime(); S.res = null; S.review = false
+      S.idx = Object.keys(S.answered).length; S.marks = []; for (var mi = 0; mi < S.idx; mi++) S.marks[mi] = null; S.fb = null; S.started = new Date(d.started_at).getTime(); S.res = null; S.review = false
       ls(KEY, { day: d.day, attempt: d.attempt, done: false })
       S.busy = false; drawQ(); startTimer()
     }).catch(function (e) { S.busy = false; S.msg = 'Could not load the questions. ' + (e && e.message ? e.message : 'Check your connection and try again.'); drawIntro() })
