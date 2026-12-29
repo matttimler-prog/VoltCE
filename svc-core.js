@@ -21,6 +21,10 @@
   var X_OHM = 0.045
   function ampacity(size, mat) { var i = SIZES.indexOf(String(size)); if (i < 0) return 0; var a = (mat === 'Al' ? AMP_AL : AMP_CU)[i]; return a }
   function resist(size, mat) { var i = SIZES.indexOf(String(size)); return i < 0 ? 0 : (mat === 'Al' ? R_AL : R_CU)[i] }
+  /* 240.4(D): largest breaker allowed on small conductors, no matter what the ampacity table says (motor and A/C circuits have their own rules) */
+  var SMALL = { Cu: { 14: 15, 12: 20, 10: 30 }, Al: { 12: 15, 10: 25 } }
+  function maxBreaker(size, mat) { var t = SMALL[mat === 'Al' ? 'Al' : 'Cu'][size]; return t || ampacity(size, mat) }
+  function wireForBreaker(brk, mat, sets) { for (var i = 0; i < SIZES.length; i++) { var a = maxBreaker(SIZES[i], mat); if (a && a * (sets || 1) >= brk && ((sets || 1) === 1 || i >= 10)) return SIZES[i] } return SIZES[SIZES.length - 1] }
   function nextOCPD(a) { for (var i = 0; i < OCPD.length; i++) if (OCPD[i] >= a - 1e-9) return OCPD[i]; return OCPD[OCPD.length - 1] }
   function sizeFor(amps, mat, sets) { sets = sets || 1; var per = amps / sets; for (var i = 0; i < SIZES.length; i++) { var a = ampacity(SIZES[i], mat); if (a && a >= per && (sets === 1 || i >= 10)) return SIZES[i] } return SIZES[SIZES.length - 1] }
   /* NEC 430.248 / 430.250 full-load current (A) */
@@ -53,7 +57,21 @@
     if (c.motor || c.kind === 'motor') { var hp = +c.hp || 1, v = c.v === '120' ? 115 : c.v === '240' ? 230 : c.v === '208' ? 208 : 460, ph = (c.v === '3P') || c.v === '208' || c.v === '480' ? 3 : 1; var fla = c.fla || motorFLA(hp, v, ph); return ph === 3 ? S3 * v * fla : v * fla }
     return +c.va || 0
   }
-  function loadVoltageClass(c, sys) { var s = SYSTEMS[sys]; if (c.kind === 'motor' || c.motor) { return c.v === '3P' || c.v === '208' || c.v === '480' ? '3P' : (c.v === '120' ? '120' : '240') } return c.v === '3P' ? '3P' : (c.v === '240' || c.v === '208' || c.v === '480') ? 'LL' : 'LN' }
+  function loadVoltageClass(c, sys) { var s = SYSTEMS[sys]; if (c.kind === 'motor' || c.motor) { return c.v === '3P' || c.v === '208' || c.v === '480' ? '3P' : (c.v === '120' ? 'LN' : 'LL') } return c.v === '3P' ? '3P' : (c.v === '240' || c.v === '208' || c.v === '480') ? 'LL' : 'LN' }
+
+  /* amps of one circuit on a given system. Motors use the NEC 430.248 / 430.250 table current itself (430.6(A)), never VA divided by the system voltage */
+  function loadAmps(c, sys) {
+    var sy = SYSTEMS[sys], cl = loadVoltageClass(c, sys)
+    if (c.motor || c.kind === 'motor') {
+      if (+c.fla) return +c.fla
+      var hp = +c.hp || 1
+      if (cl === '3P') return motorFLA(hp, sy.vll >= 400 ? 460 : 208, 3)
+      if (cl === 'LL') return motorFLA(hp, 230, 1) * (sy.vll === 208 ? 1.1 : sy.vll >= 400 ? 0.5 : 1)
+      return motorFLA(hp, 115, 1)
+    }
+    var va = circuitVA(c); return cl === '3P' ? va / (S3 * sy.vll) : cl === 'LL' ? va / sy.vll : va / sy.vln
+  }
+  function loadVA(c, sys) { if (!(c.motor || c.kind === 'motor')) return circuitVA(c); var sy = SYSTEMS[sys], cl = loadVoltageClass(c, sys), a = loadAmps(c, sys); return cl === '3P' ? a * S3 * sy.vll : cl === 'LL' ? a * sy.vll : a * sy.vln }
 
   /* ---------- calculation ---------- */
   function calc(model) {
@@ -69,8 +87,8 @@
       }
       var spaceLoads = []
       ;(n.circuits || []).forEach(function (c) {
-        var va = circuitVA(c), kd = KINDS[c.kind] || KINDS.general, cl = loadVoltageClass(c, sys), cont = c.cont !== undefined ? c.cont : kd.cont
-        var amps = cl === '3P' ? va / (S3 * sy.vll) : cl === 'LL' ? va / sy.vll : va / sy.vln
+        var va = loadVA(c, sys), kd = KINDS[c.kind] || KINDS.general, cl = loadVoltageClass(c, sys), cont = c.cont !== undefined ? c.cont : kd.cont
+        var amps = loadAmps(c, sys)
         spaceLoads.push({ amps: amps, cl: cl, cont: cont, va: va, motor: !!(c.motor || kd.motor), c: c })
       })
       spaceLoads.forEach(function (l) { l.mult = l.cont ? 1.25 : 1 })
@@ -99,14 +117,15 @@
         if (k.type === 'load') { }
       })
       if (n.type === 'load') {
-        var c = n.props, va = circuitVA(c), cl2 = loadVoltageClass(c, sys), cont = c.cont !== undefined ? c.cont : (KINDS[c.kind] || KINDS.general).cont
-        var am = cl2 === '3P' ? va / (S3 * sy.vll) : cl2 === 'LL' ? va / sy.vll : va / sy.vln
+        var c = n.props, va = loadVA(c, sys), cl2 = loadVoltageClass(c, sys), cont = c.cont !== undefined ? c.cont : (KINDS[c.kind] || KINDS.general).cont
+        var am = loadAmps(c, sys)
         for (var q = 0; q < np; q++) { if (cl2 === '3P' || (cl2 === 'LL' && (np === 2 || q < 2)) || (cl2 === 'LN' && q === 0)) { I[q] += am; Is[q] += am * (cont ? 1.25 : 1); if (cl2 === 'LN') ln[q] += am } }
         S += va; if (c.motor || c.kind === 'motor') bigRaw = Math.max(bigRaw, am)
       }
       var Imax = Math.max(I[0], I[1], I[2]), Imaxs = Math.max(Is[0], Is[1], Is[2]) + 0.25 * bigRaw
       var dem = n.type === 'panel' && n.props.demand ? n.props.demand / 100 : 1
       var nI = 0; if (sy.ph === 1) nI = Math.abs(ln[0] - ln[1]); else if (!sy.noN) nI = Math.sqrt(Math.max(0, ln[0] * ln[0] + ln[1] * ln[1] + ln[2] * ln[2] - ln[0] * ln[1] - ln[1] * ln[2] - ln[0] * ln[2]))
+      if (dem !== 1) { var dm = function (x) { return x * dem }; I = I.map(dm); Is = Is.map(dm); ln = ln.map(dm); Imax *= dem; Imaxs *= dem; nI *= dem }   // a demand factor lowers amps as well as VA
       return { I: I, Is: Is, ln: ln, S: S * dem, Imax: Imax, Imaxs: Imaxs, bigRaw: bigRaw, neutral: nI, sys: sys }
     }
     /* determine systems top-down, then compute loads bottom-up (post-order) */
@@ -148,12 +167,13 @@
         if (isMot) { need = pI * 1.25 }
         if (isMot) {
           if (ampz < need - 0.01) W.push({ lvl: 'bad', msg: n.name + ': ' + fd.size + ' ' + fd.mat + ' (' + ampz + ' A) is too small. Motor conductors must carry 125% of full-load current, ' + fmt(need) + ' A.' })
-          if (n.ocpd > pI * 2.5 + 0.01) W.push({ lvl: 'bad', msg: n.name + ': the ' + n.ocpd + ' A breaker is more than 250% of the motor full-load current (' + fmt(pI) + ' A). Too large to protect the motor circuit.' })
+          if (n.ocpd > nextOCPD(pI * 2.5) + 0.01) W.push({ lvl: 'bad', msg: n.name + ': the ' + n.ocpd + ' A breaker is more than 250% of the motor full-load current (' + fmt(pI) + ' A). Too large to protect the motor circuit.' })
           else if (n.ocpd < pI * 1.25 - 0.01) W.push({ lvl: 'bad', msg: n.name + ': the ' + n.ocpd + ' A breaker is too small. The motor draws about 6 times its running current at start and would trip it.' })
         } else if (n.ocpd < need - 0.01 && n.type !== 'load') W.push({ lvl: 'bad', msg: n.name + ': the ' + n.ocpd + ' A breaker is smaller than the ' + fmt(need) + ' A this feeder must carry (continuous loads count at 125%). It would trip under normal load.' })
         if (n.type === 'load' && !isMot && n.ocpd < pI * 1.0 - 0.01) W.push({ lvl: 'bad', msg: n.name + ': the ' + n.ocpd + ' A breaker is smaller than the ' + fmt(pI) + ' A load.' })
         if (isMot) { } else if (ampz < need - 0.01) W.push({ lvl: 'bad', msg: n.name + ': ' + fd.size + (sets > 1 ? ' x' + sets : '') + ' ' + fd.mat + ' carries ' + ampz + ' A but the load needs ' + fmt(need) + ' A. The wire would overheat. Use a bigger conductor.' })
-        else if (isMot) { } else if (ampz < n.ocpd - 0.01 && !(n.ocpd <= 800 && ampz >= prevStd(n.ocpd))) W.push({ lvl: 'bad', msg: n.name + ': the ' + n.ocpd + ' A breaker is larger than the ' + ampz + ' A wire. A fault or overload could heat the wire before the breaker trips.' })
+        else if (isMot) { } else if (SMALL[fd.mat === 'Al' ? 'Al' : 'Cu'][fd.size] && n.props.kind !== 'hvac' && n.ocpd > maxBreaker(fd.size, fd.mat) * sets) W.push({ lvl: 'bad', msg: n.name + ': ' + fd.size + ' AWG ' + fd.mat + ' may not be protected above ' + maxBreaker(fd.size, fd.mat) + ' A (NEC 240.4(D)), but the breaker is ' + n.ocpd + ' A.' })
+        else if (ampz < n.ocpd - 0.01 && !(n.ocpd <= 800 && ampz >= prevStd(n.ocpd))) W.push({ lvl: 'bad', msg: n.name + ': the ' + n.ocpd + ' A breaker is larger than the ' + ampz + ' A wire. A fault or overload could heat the wire before the breaker trips.' })
         else if (ampz < n.ocpd - 0.01) W.push({ lvl: 'info', msg: n.name + ': the wire (' + ampz + ' A) is between breaker sizes, so the next breaker size up is permitted (NEC 240.4(B)) on feeders and non-multioutlet circuits.' })
         if (r.dropPct > 3) W.push({ lvl: 'warn', msg: n.name + ': voltage drop is ' + fmt(r.dropPct) + '% on this feeder. Keep a feeder or branch circuit near 3% or less.' })
         if (r.cumDrop > 5) W.push({ lvl: 'warn', msg: n.name + ': total voltage drop from the service is ' + fmt(r.cumDrop) + '%. Recommended maximum is about 5%.' })
@@ -170,13 +190,15 @@
         // 120 V imbalance
         if (SYSTEMS[sys].ph === 1 && r.Imax > 5) { var imb = Math.abs(r.I[0] - r.I[1]) / Math.max(r.I[0], r.I[1]) * 100; if (imb > 25) W.push({ lvl: 'warn', msg: n.name + ': the two legs are ' + fmt(imb) + '% out of balance. Move some 120 V circuits to the lighter leg; the neutral carries the difference.' }) }
         ;(n.circuits || []).forEach(function (c) {
-          var va = circuitVA(c), cl = loadVoltageClass(c, sys), amps = cl === '3P' ? va / (S3 * SYSTEMS[sys].vll) : cl === 'LL' ? va / SYSTEMS[sys].vll : va / SYSTEMS[sys].vln, cont = c.cont !== undefined ? c.cont : (KINDS[c.kind] || KINDS.general).cont
+          var amps = loadAmps(c, sys), cont = c.cont !== undefined ? c.cont : (KINDS[c.kind] || KINDS.general).cont
           var need2 = amps * (cont ? 1.25 : 1) + ((c.motor || c.kind === 'motor') ? amps * 0.25 : 0)
           c._amps = amps; c._need = need2
           var cMot = !!(c.motor || c.kind === 'motor')
-          if (cMot) { if (c.breaker > amps * 2.5 + 0.01) W.push({ lvl: 'bad', msg: n.name + ' / ' + c.name + ': breaker is over 250% of motor current.' }); if (c.breaker < amps * 1.25 - 0.01) W.push({ lvl: 'bad', msg: n.name + ' / ' + c.name + ': ' + c.breaker + ' A breaker is too small for a motor drawing ' + fmt(amps) + ' A.' }) }
+          if (cMot) { if (c.breaker > nextOCPD(amps * 2.5) + 0.01) W.push({ lvl: 'bad', msg: n.name + ' / ' + c.name + ': breaker is over 250% of motor current.' }); if (c.breaker < amps * 1.25 - 0.01) W.push({ lvl: 'bad', msg: n.name + ' / ' + c.name + ': ' + c.breaker + ' A breaker is too small for a motor drawing ' + fmt(amps) + ' A.' }) }
           else if (c.breaker < need2 - 0.01) W.push({ lvl: 'bad', msg: n.name + ' / ' + c.name + ': ' + c.breaker + ' A breaker for ' + fmt(need2) + ' A of load. It will trip.' })
           var cw = c.wire ? ampacity(c.wire, c.mat || 'Cu') : 0
+          if (cw && !cMot && c.kind !== 'hvac' && cw >= c.breaker && c.breaker > maxBreaker(c.wire, c.mat || 'Cu')) W.push({ lvl: 'bad', msg: n.name + ' / ' + c.name + ': ' + c.wire + ' AWG ' + (c.mat || 'Cu') + ' may not be protected above ' + maxBreaker(c.wire, c.mat || 'Cu') + ' A (NEC 240.4(D)), but the breaker is ' + c.breaker + ' A.' })
+          if (cw && cMot && cw < amps * 1.25 - 0.01) W.push({ lvl: 'bad', msg: n.name + ' / ' + c.name + ': ' + c.wire + ' ' + (c.mat || 'Cu') + ' (' + cw + ' A) is too small. Motor conductors must carry 125% of full-load current, ' + fmt(amps * 1.25) + ' A.' })
           if (cw && !cMot && cw < c.breaker - 0.01) W.push({ lvl: 'bad', msg: n.name + ' / ' + c.name + ': ' + c.wire + ' ' + (c.mat || 'Cu') + ' is only good for ' + cw + ' A but the breaker is ' + c.breaker + ' A.' })
         })
       }
@@ -241,10 +263,11 @@
     var R = calc(model)
     walk(model.root, function (n, p) {
       if (n.type === 'utility' || !R[n.id]) return
-      var r = R[n.id], need = r.need || r.Imaxs
+      var r = R[n.id], need = r.need || r.Imaxs, mot = n.type === 'load' && (n.props.motor || n.props.kind === 'motor')
       if (n.type === 'xfmr') { var fp = r.flaP; need = Math.max(r.need || 0, 0); n.ocpd = nextOCPD(Math.min(Math.max(need, fp * 1.0), fp * 1.25 || need)); if (n.ocpd < need) n.ocpd = nextOCPD(need) }
+      else if (mot) { need = r.feederI * 1.25; n.ocpd = nextOCPD(Math.max(15, r.feederI * 1.75)) }   // room to start: 430.52 allows up to 250% for an inverse-time breaker
       else n.ocpd = nextOCPD(need)
-      var sets = n.feeder.sets || 1; n.feeder.size = sizeFor(n.ocpd, n.feeder.mat, sets)
+      var sets = n.feeder.sets || 1; n.feeder.size = mot ? sizeFor(need, n.feeder.mat, sets) : wireForBreaker(n.ocpd, n.feeder.mat, sets)
       if (n.type === 'ats') {
         var sy2 = SYSTEMS[r.sys], ld = r.S / 1000, GK = [10, 15, 20, 22, 25, 30, 35, 45, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500, 600], gkk = GK.filter(function (g) { return g >= ld / 0.8 })[0] || GK[GK.length - 1]
         if (!(+n.props.genKva) || +n.props.genKva * 1 < ld / 0.8) n.props.genKva = gkk
@@ -252,8 +275,16 @@
         n.props.genWire = sizeFor(Math.ceil(gf * 1.15), 'Cu', 1)
       }
       if (n.type === 'panel') { n.props.bus = Math.max(n.props.bus || 100, [100, 125, 150, 200, 225, 400, 600, 800, 1200].filter(function (b) { return b >= n.ocpd })[0] || n.ocpd) }
-      ;(n.circuits || []).forEach(function (c) { var amps = c._amps; if (amps === undefined) return; var cont = c.cont !== undefined ? c.cont : (KINDS[c.kind] || KINDS.general).cont; var nd = amps * (cont ? 1.25 : 1); c.breaker = nextOCPD(Math.max(15, nd)); c.wire = sizeFor(c.breaker, c.mat || 'Cu', 1); if (+c.wire.split('/')[0] > 12 && c.breaker <= 20) c.wire = '12' })
+      ;(n.circuits || []).forEach(function (c) { var amps = c._amps; if (amps === undefined) return; var cont = c.cont !== undefined ? c.cont : (KINDS[c.kind] || KINDS.general).cont; var nd = amps * (cont ? 1.25 : 1), cm = !!(c.motor || c.kind === 'motor'); c.breaker = nextOCPD(Math.max(15, cm ? amps * 1.75 : nd)); c.wire = cm ? sizeFor(amps * 1.25, c.mat || 'Cu', 1) : wireForBreaker(c.breaker, c.mat || 'Cu', 1); if (+c.wire.split('/')[0] > 12 && c.breaker <= 20) c.wire = '12' })
     })
+    // long runs: step the conductor up until the run is within 3% and the total within 5%
+    for (var pass = 0; pass < 60; pass++) {
+      var Rv = calc(model), worst = null
+      walk(model.root, function (n) { var rv = Rv[n.id]; if (n.type === 'utility' || !rv || SIZES.indexOf(String(n.feeder.size)) >= SIZES.length - 1) return; if (rv.dropPct > 3 && (!worst || rv.dropPct > Rv[worst.id].dropPct)) worst = n })
+      if (!worst) walk(model.root, function (n) { if (worst || !Rv[n.id] || !(Rv[n.id].cumDrop > 5)) return; var q = n, best = null; while (q && q.type !== 'utility') { if (SIZES.indexOf(String(q.feeder.size)) < SIZES.length - 1 && (!best || Rv[q.id].dropPct > Rv[best.id].dropPct)) best = q; q = (find(model, q.id) || {}).parent } worst = best })
+      if (!worst) break
+      worst.feeder.size = SIZES[SIZES.indexOf(String(worst.feeder.size)) + 1]
+    }
     var R2 = calc(model), AIC = [10, 14, 22, 25, 35, 42, 65, 100, 200]
     walk(model.root, function (n) { if (n.type === 'utility' || !R2[n.id]) return; var kA = R2[n.id].iscIn / 1000; n.aic = AIC.filter(function (a) { return a >= kA })[0] || 200 })
     return calc(model)
@@ -287,9 +318,10 @@
     out.push(TYPE_TEXT[n.type])
     if (n.type === 'utility') out.push('Here: ' + sys.label + ', available fault current ' + (n.props.isc || 10) + ' kA at the service. That is how hard a short circuit at the meter could push; every breaker downstream must be rated to stop at least this much where it sits.')
     if (n.type !== 'utility') {
+      var isM = n.type === 'load' && (n.props.motor || n.props.kind === 'motor')
       var pS = f.parent ? SYSTEMS[R[f.parent.id].sys] : sys
-      out.push('Fed from "' + f.parent.name + '" through a ' + n.ocpd + ' A breaker and ' + n.feeder.size + (n.feeder.sets > 1 ? ' x' + n.feeder.sets : '') + ' ' + n.feeder.mat + ' conductors, ' + n.feeder.len + ' ft. The wire carries up to ' + r.ampacity + ' A; the breaker is there so the wire never exceeds that.')
-      out.push('It carries about ' + fmt(r.feederI) + ' A (' + fmt(r.need) + ' A for sizing, since continuous loads count at 125%). That is ' + fmt(r.need / n.ocpd * 100) + '% of the breaker.')
+      out.push('Fed from "' + f.parent.name + '" through a ' + n.ocpd + ' A breaker and ' + n.feeder.size + (n.feeder.sets > 1 ? ' x' + n.feeder.sets : '') + ' ' + n.feeder.mat + ' conductors, ' + n.feeder.len + ' ft. The wire carries up to ' + r.ampacity + ' A' + (isM ? '. The breaker may be larger than the wire on a motor circuit: it covers short circuits and lets the motor start, while the overload relay protects the wire and motor from running too hot.' : '; the breaker is there so the wire never exceeds that.'))
+      out.push('It carries about ' + fmt(r.feederI) + ' A (' + fmt(r.need) + ' A for sizing, since ' + (isM ? 'motor conductors' : 'continuous loads') + ' count at 125%). That is ' + fmt(r.need / n.ocpd * 100) + '% of the breaker.')
       out.push('Voltage drop on this run is ' + fmt(r.drop) + ' V (' + fmt(r.dropPct) + '%). Voltage at the end is about ' + fmt(r.vEnd) + ' V. A fault at this point could reach about ' + fmt(r.iscIn / 1000) + ' kA' + (n.aic ? ' against a ' + n.aic + ' kA breaker rating.' : '.'))
     }
     if (n.type === 'xfmr') {
