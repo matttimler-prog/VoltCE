@@ -3296,7 +3296,7 @@ const LabLoad = (() => {
     svc() { css('lab.css?v=4'); css('svc.css?v=5'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=3', 'svc.js?v=5']) },
     n220() { css('lab.css?v=4'); css('nec220.css?v=5'); return seq(['lab-pdf.js?v=1', 'nec220-core.js?v=1', 'nec220-occ-core.js?v=2', 'nec220.js?v=3']) },
     parts() { css('lab.css?v=4'); css('parts.css?v=1'); return seq(['lab-pdf.js?v=1', 'parts-core.js?v=2', 'parts-passives.js?v=1', 'parts-transformers.js?v=1', 'parts-motors.js?v=1', 'parts-semis.js?v=1', 'parts-switching.js?v=1']) },
-    course() { return seq(['course.js?v=4']) },
+    course() { return seq(['course.js?v=5']) },
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=4']) },
     skills() { css('skills.css?v=1'); return seq(['skills.js?v=2']) },
@@ -3306,7 +3306,7 @@ const LabLoad = (() => {
     paid() { css('paid.css?v=1'); return seq(['bootcamp-data.js?v=1', 'paid.js?v=1']) },
     proc() { css('proc.css?v=1'); return seq(['proc.js?v=3']) },
     biz() { css('biz.css?v=5'); return seq(['biz.js?v=5']) },
-    ladder() { css('lab.css?v=4'); css('ladder.css?v=4'); css('lplus.css?v=1'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4', 'ladder-plus.js?v=3', 'ladder-ui.js?v=2']) }
+    ladder() { css('lab.css?v=4'); css('ladder.css?v=4'); css('lplus.css?v=1'); return seq(['lab-pdf.js?v=1', 'ladder-core.js?v=3', 'ladder.js?v=4', 'ladder-plus.js?v=4', 'ladder-ui.js?v=2']) }
   }
 })()
 function homeBoard() { try { LabLoad.boards().then(() => { const el = document.getElementById('home-board'); if (el && window.Boards) Boards.home(el) }).catch(() => {}) } catch (e) {} }
@@ -3390,14 +3390,14 @@ try { window.__paid = /[?&]paid=1/.test(location.search); const j = new URLSearc
 window.addEventListener('load', () => { try { if (window.Five) Five.mount(document.getElementById('five-root')) } catch (e) {} })
 const ROUTES = (() => {
   const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', practice: 'practice-quizzes', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', pdfs: 'study-pdfs', calcs: 'calculators', pro: 'pro', bootcamp: 'bootcamp', teams: 'teams', sponsor: 'sponsor', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
-  Object.assign(r, { study: 'study-tools', prep: 'free-exam-prep', fc: 'flashcards', code: 'code-articles', calc: 'load-calculation-practice', theory: 'electrical-theory', chg: 'nec-edition-changes', master: 'master-electrician-prep', cyc: 'code-cycles', stats: 'my-progress', support: 'support', feedback: 'feedback' })
+  Object.assign(r, { study: 'study-tools', prep: 'free-exam-prep', fc: 'flashcards', code: 'code-articles', calc: 'load-calculation-practice', theory: 'electrical-theory', chg: 'nec-edition-changes', master: 'master-electrician-prep', cyc: 'code-cycles', stats: 'my-progress', idx: 'keyword-index-drill', support: 'support', feedback: 'feedback' })
   Object.keys(ST_CFG).forEach(id => { r[id] = slugify(ST_CFG[id].name) })
   return r
 })()
 const ROUTE_ID = Object.fromEntries(Object.entries(ROUTES).map(([id, s]) => [s, id]))
 const ROUTE_SUB = { stfc: 1, idx: 1 }
-const ROUTE_OPEN = { fc: () => fcOpen(), code: () => codeOpen(), calc: () => calcOpen(), theory: () => theoryOpen(), chg: () => chgOpen(), master: () => MASTT.open(), cyc: () => CYCT.open(), stats: () => Stats.open() }
-const ROUTE_META = { study: ['Electrician study tools', 'Free flashcards, code articles, load calculations, theory and index drills for the electrician exam.'], prep: ['Free electrician exam prep', 'Free flashcards and quizzes on the 2023 NEC, grounding and bonding, and electrical safety.'], fc: ['Free electrician flashcards', 'Free electrician flashcards: flip, multiple choice or type the answer.'], code: ['NEC practice questions by article', 'Free NEC practice questions organized by code article, with references and explanations.'], calc: ['Load calculation practice problems', 'Free electrical load calculation problems with worked solutions.'], theory: ['Electrical theory practice', 'Free electrical theory questions with the math worked out.'], chg: ['NEC changes by edition, 2017 to 2026', 'What changed between NEC editions, as flashcards and questions.'], master: ['Master electrician exam prep', 'Free harder practice for the master electrician exam.'], cyc: ['NEC code cycles', 'Practice questions on how the NEC changed between code cycles.'], stats: ['My progress', 'Your VoltCE study progress.'], support: ['Support VoltCE', 'Help keep VoltCE free for apprentices and journeymen.'], feedback: ['Suggest a feature or report a problem', 'Send VoltCE a suggestion or report a problem.'] }   // sub-screens keep the address of the page they came from
+const ROUTE_OPEN = { idx: () => idxOpen(), fc: () => fcOpen(), code: () => codeOpen(), calc: () => calcOpen(), theory: () => theoryOpen(), chg: () => chgOpen(), master: () => MASTT.open(), cyc: () => CYCT.open(), stats: () => Stats.open() }
+const ROUTE_META = { idx: ['NEC keyword index drill', 'Practice finding answers in the NEC keyword index, the fastest skill to gain before an open-book exam.'], study: ['Electrician study tools', 'Free flashcards, code articles, load calculations, theory and index drills for the electrician exam.'], prep: ['Free electrician exam prep', 'Free flashcards and quizzes on the 2023 NEC, grounding and bonding, and electrical safety.'], fc: ['Free electrician flashcards', 'Free electrician flashcards: flip, multiple choice or type the answer.'], code: ['NEC practice questions by article', 'Free NEC practice questions organized by code article, with references and explanations.'], calc: ['Load calculation practice problems', 'Free electrical load calculation problems with worked solutions.'], theory: ['Electrical theory practice', 'Free electrical theory questions with the math worked out.'], chg: ['NEC changes by edition, 2017 to 2026', 'What changed between NEC editions, as flashcards and questions.'], master: ['Master electrician exam prep', 'Free harder practice for the master electrician exam.'], cyc: ['NEC code cycles', 'Practice questions on how the NEC changed between code cycles.'], stats: ['My progress', 'Your VoltCE study progress.'], support: ['Support VoltCE', 'Help keep VoltCE free for apprentices and journeymen.'], feedback: ['Suggest a feature or report a problem', 'Send VoltCE a suggestion or report a problem.'] }   // sub-screens keep the address of the page they came from
 let _routing = false
 function routeMeta(id) {
   const c = typeof ST_CFG !== 'undefined' && ST_CFG[id]
@@ -3437,7 +3437,7 @@ function routeMeta(id) {
   return { t, d }
 }
 function routeSync(id) {
-  if (ROUTE_SUB[id]) return
+  if (ROUTE_SUB[id] && !(id === 'idx' && !IDX.ctx)) return   // a state's own index drill keeps the state's address
   const slug = ROUTES[id]
   const path = id === 'course' && window._courseSlug ? '/course/' + window._courseSlug : (slug === undefined ? '/' : '/' + slug)
   if (!_routing && location.pathname !== path) history.pushState({ id }, '', path)
