@@ -132,7 +132,7 @@
     'Service, generator and solar calculators': 'calculator voltage drop wire size conductor ampacity backup pv photovoltaic load',
     'Service & Panel Builder': 'calculator one-line voltage drop fault current feeder transformer breaker wire size',
     'NEC 220 Load Calculation Lab': 'calculator dwelling house commercial demand article 220 range',
-    'Circuit Lab': 'simulator wiring three-way switch motor relay schematic', 'Ladder Logic': 'plc simulator timer counter motor control seal-in',
+    'Circuit Lab': 'simulator wiring three-way 3way 4way switch motor relay schematic', 'Ladder Logic': 'plc simulator timer counter motor control seal-in',
     'Run ladder on a real PLC': 'openplc raspberry pi', 'Component Explorer': 'transformer motor resistor capacitor relay parts',
     'Printable flashcards': 'pdf print download', 'Printable flashcards and study guides': 'pdf print download book', 'Apparel': 'shirt hoodie hat merch clothes',
     '1-on-1 help': 'tutor coach session private', 'Pricing': 'cost price', 'Pro': 'subscription plan membership', 'Practice quizzes': 'test exam questions quiz',
@@ -148,6 +148,8 @@
     add('Index drill', 'Study', function () { idxOpen() }, 'keyword index lookup')
     add('Load calculation problems', 'Study', function () { calcOpen() }, 'calcs math')
     add('Electrical theory', 'Study', function () { theoryOpen() }, 'ohms law math')
+    add('Sign in or create an account', 'Account', function () { showPage('auth') }, 'login log in register password')
+    add('Dashboard', 'Account', function () { showPage(currentUser ? 'dashboard' : 'auth') }, 'account profile certificates goals renewal')
     add('NEC edition changes', 'Study', function () { chgOpen() }, '2017 2020 2023 2026 code update')
     ;[['Grounding and bonding cards', 'Grounding & bonding', 'ground bond'], ['NEC 2023 changes cards', 'NEC 2023 changes', 'code update'], ['Electrical safety and OSHA cards', 'Electrical safety & OSHA', 'ppe arc flash lockout']].forEach(function (x) { add(x[0], 'Study', function () { showPage('prep'); setCat(x[1]) }, x[2]) })
     document.querySelectorAll('.nav-links > .dd').forEach(function (dd) {
@@ -162,20 +164,28 @@
     return out
   }
   function search(q) {
-    var w = q.toLowerCase().split(/[^a-z0-9&]+/).filter(Boolean)
+    var w = q.toLowerCase().replace(/(\d)-way/g, '$1way').split(/[^a-z0-9&]+/).filter(Boolean)
     if (!w.length && mode === 'state') return idx.filter(function (e) { return e.g === 'State exam' })
     if (!w.length) return POP.map(function (p) { return idx.find(function (e) { return e.t === p }) }).filter(Boolean)
+    var r = rank(w); if (r.length || w.length < 2) return r
+    // nothing has every word: fall back to the first word that finds something (a state with no such license, for example)
+    for (var i = 0; i < w.length; i++) if (w[i].length > 2) { r = rank([w[i]]); if (r.length && r.length < 30) return r }
+    return []
+  }
+  function rank(w) {
     return idx.map(function (e) {
       var t = e.t.toLowerCase(), n = 0
       for (var i = 0; i < w.length; i++) { var at = (' ' + e.s).search(new RegExp('[^a-z0-9]' + w[i])); if (at < 0) return null; n += t.indexOf(w[i]) === 0 ? 0 : (' ' + t).search(new RegExp('[^a-z0-9]' + w[i])) >= 0 ? 1 : 3 }
       return { e: e, n: n }
     }).filter(Boolean).sort(function (a, b) { return a.n - b.n }).slice(0, 40).map(function (r) { return r.e })
   }
+  // typing an article number offers that article's questions
+  function article(q) { var m = q.trim().match(/^(?:nec |art(?:icle)?\.? ?)?(\d{2,3})(?:\.\d+.*)?$/i); return m ? { t: 'Article ' + m[1] + ' questions', g: 'Study', go: function () { codeOpen(); var n = 0, t = setInterval(function () { var i = document.querySelector('#page-code input[type=search],#page-code input[type=text]'); if (i) { i.value = m[1]; i.dispatchEvent(new Event('input', { bubbles: true })) } if (i || n++ > 40) clearInterval(t) }, 150) } } : null }
   function paint() {
     var r = dlg.querySelector('.gl-res'), inp = dlg.querySelector('input')
-    hits = search(inp.value); sel = 0
+    hits = search(inp.value); sel = 0; var art = article(inp.value); if (art) hits.unshift(art)
     r.innerHTML = hits.length ? hits.map(function (e, i) { return '<button type="button" role="option" id="gl-h' + i + '" class="gl-hit' + (i ? '' : ' sel') + '" aria-selected="' + !i + '" tabindex="-1" data-i="' + i + '"><b>' + esc(e.t) + '</b><span>' + esc(e.g) + '</span></button>' }).join('')
-      : '<p class="gl-none">Nothing matches that. Try a tool, a state or a topic, such as “generator” or “Ohio master”.</p>'
+      : '<p class="gl-none">Nothing matches that. Try a tool, a state or a topic, such as “generator” or “Texas master”.</p>'
     inp.setAttribute('aria-activedescendant', hits.length ? 'gl-h0' : '')
   }
   function move(d) {
@@ -210,6 +220,7 @@
     var menu = sub.parentElement, box = document.createElement('div'); box.className = 'gl-sf'
     box.innerHTML = '<input type="text" placeholder="Find your state" aria-label="Find your state" autocomplete="off"><p hidden>No state matches that.</p>'
     menu.insertBefore(box, menu.firstChild)
+    menu.addEventListener('click', function (e) { if (e.target.closest('.dd-submenu .dd-item')) { inp.value = ''; subs.forEach(function (s) { s.style.display = '' }); box.lastChild.hidden = true } })
     var inp = box.firstChild, subs = [].slice.call(menu.querySelectorAll(':scope > .dd-sub'))
     inp.onfocus = function () { menu.parentElement.classList.add('open') }
     inp.oninput = function () {
@@ -230,7 +241,7 @@
     var f = document.querySelector('.site-foot'); if (!f) return
     var n = document.createElement('nav'); n.className = 'gl-map'; n.setAttribute('aria-label', 'Site map')
     n.innerHTML = MAP.map(function (g) { return '<div><h3>' + g[0] + '</h3>' + g[1].map(function (l) { return '<a href="/' + (ROUTES[l[0]] || '') + '" data-p="' + l[0] + '">' + l[1] + '</a>' }).join('') + '</div>' }).join('')
-    n.onclick = function (e) { var a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); a.dataset.p === 'practice' ? PQ.open() : showPage(a.dataset.p) }
+    n.onclick = function (e) { var a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); showPage(a.dataset.p) }
     f.insertBefore(n, f.firstChild)
   }
 
@@ -242,6 +253,7 @@
     var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(drawLights, 150) })
     document.addEventListener('keydown', function (e) {
       var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) || e.target.isContentEditable
+      if (document.querySelector('[aria-modal="true"]')) return
       if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey)) { e.preventDefault(); finder() }
     })
   }
