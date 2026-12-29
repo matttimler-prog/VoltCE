@@ -1640,7 +1640,7 @@
 
 <footer class="site-foot"><div class="sf-in"><span>Every donation helps us keep free classes free for everyone who cannot afford large courses.</span><span style="display:flex;gap:10px;align-items:center"><button class="sf-fx" id="fx-toggle" onclick="FX.toggle()">Effects: on</button><button class="sf-don" onclick="donate()">Donate</button></span></div></footer>
 <div id="fx-flash"></div><canvas id="fx-bolt"></canvas><canvas id="fx-wire"></canvas>
-<script src="exam-prep-data.js"></script>
+<script src="exam-prep-data.js?v=2"></script>
 <script>
 // ============================================================
 // CONFIGURATION — REPLACE THESE WITH YOUR REAL VALUES
@@ -2815,7 +2815,7 @@ function idxNext() { IDX.i++; IDX.step = 1; IDX.kSel = -1; IDX.sSel = -1; idxRen
 // General cards (fc-bank, index-bank) are written to the 2023 NEC, so they are dropped when the state's
 // edition differs and the cited section changed between the two editions (per the edition-change bank).
 const SF_SRC = { wi: { name: 'Wisconsin', ed: 2023, bank: 'WI_BANK', file: 'wi-bank.js', lvl: () => WIT._lvl, back: () => navWI(WIT._lvl) },
-  fl: { name: 'Florida', ed: 2020, back: () => navFL(null) } }
+  fl: { name: 'Florida', ed: 2023, back: () => navFL(null) } }
 const SF_GONE = { 2026: [220], 2017: [242] }
 const SF_SETS = { mix: 'Randomized mix (all cards)', m25: '36 major article names', names: 'All article names', cmajor: 'Code cards: 36 major articles', call: 'Code cards: all articles', calc: 'Calculation cards', formula: 'Formula cards', theory: 'Electrical theory cards', rules: 'State rules cards' }
 const SF = { id: null, set: 'mix', cat: 'All', dir: 'mix', deck: [], i: 0, flipped: false, known: 0, again: [], ready: false }
@@ -3292,11 +3292,11 @@ const LabLoad = (() => {
   const js = src => cache[src] || (cache[src] = new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(e) }))
   const seq = list => list.reduce((p, s) => p.then(() => js(s)), Promise.resolve())
   return {
-    lab() { css('lab.css?v=4'); return seq(['lab-pdf.js?v=1', 'sim-core.js?v=1', 'lab-sym.js?v=1', 'lab.js?v=5', 'lab-examples.js?v=2', 'lab-export.js?v=2', 'lab-assist.js?v=1', 'lab-assist-ui.js?v=1']) },
+    lab() { css('lab.css?v=4'); return seq(['lab-pdf.js?v=1', 'sim-core.js?v=2', 'lab-sym.js?v=1', 'lab.js?v=5', 'lab-examples.js?v=3', 'lab-export.js?v=2', 'lab-assist.js?v=1', 'lab-assist-ui.js?v=1']) },
     svc() { css('lab.css?v=4'); css('svc.css?v=5'); return seq(['lab-pdf.js?v=1', 'svc-core.js?v=4', 'svc.js?v=5']) },
     n220() { css('lab.css?v=4'); css('nec220.css?v=5'); return seq(['lab-pdf.js?v=1', 'nec220-core.js?v=1', 'nec220-occ-core.js?v=2', 'nec220.js?v=3']) },
     parts() { css('lab.css?v=4'); css('parts.css?v=1'); return seq(['lab-pdf.js?v=1', 'parts-core.js?v=2', 'parts-passives.js?v=1', 'parts-transformers.js?v=1', 'parts-motors.js?v=1', 'parts-semis.js?v=1', 'parts-switching.js?v=1']) },
-    course() { return seq(['course.js?v=5']) },
+    course() { return seq(['course.js?v=6']) },
     shop() { css('shop.css?v=3'); return seq(['shop-data.js?v=1', 'shop-photos.js?v=1', 'shop.js?v=3']) },
     daily() { css('skills.css?v=1'); return seq(['daily.js?v=4']) },
     skills() { css('skills.css?v=1'); return seq(['skills.js?v=2']) },
