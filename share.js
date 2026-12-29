@@ -6,7 +6,7 @@ var Share = (function () {
     ladder: { page: 'page-ladder', path: 'ladder-logic', get: function () { return Ladder.model() }, set: function (m) { Ladder.load(m) } } }
   function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }
   function unb64(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u }
-  async function pipe(u8, S) { var cs = new S('deflate-raw'), w = cs.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()) }
+  async function pipe(u8, S) { var cs = new S('deflate-raw'), w = cs.writable.getWriter(); w.write(u8).catch(function () {}); w.close().catch(function () {}); return new Uint8Array(await new Response(cs.readable).arrayBuffer()) }
   async function encode(obj) {
     var raw = new TextEncoder().encode(JSON.stringify(obj))
     if (typeof CompressionStream !== 'undefined') { try { return 'z' + b64(await pipe(raw, CompressionStream)) } catch (e) {} }

@@ -24,7 +24,7 @@
     return mk([P('src1', 'V1', 0, 0, 3), P('sw2', 'S1', 180, 20, 3, { pos: 1 }), P('sw2', 'S2', 380, 20, 1, { pos: 1 }), P('lamp', 'LP1', 520, 20, 3)],
       [W('V1.L', 'S1.c'), W('S1.t2', 'S2.t1'), W('S1.t1', 'S2.t2'), W('S2.c', 'LP1.a'), W('LP1.b', 'V1.N')])
   })
-  ex('heater', '5. Heater on a fuse', 'A 240 V, 4500 W heater draws 18.75 A. The 20 A fuse is fine; a 15 A fuse is not. The ammeter shows the current.', 'Select the fuse, change its rating to 15, and run it.', function () {
+  ex('heater', '5. Heater on a fuse', 'A 240 V, 4500 W heater draws 18.75 A. The 20 A fuse holds here; a 15 A fuse runs 25% over its rating and opens after a while. On a real job, the NEC sizes heating circuits at 125%: 18.75 x 1.25 = 23.4 A, so this heater would get a 25 or 30 A circuit.', 'Select the fuse, change its rating to 15, and run it.', function () {
     return mk([P('src2', 'V1', 0, 0, 3), P('fuse', 'F1', 160, 20, 3, { amps: 20 }), P('sw', 'S1', 280, 20, 3, { on: true }), P('am', 'A1', 400, 20, 3), P('heater', 'HT1', 520, 20, 3, { volts: 240, watts: 4500 })],
       [W('V1.L1', 'F1.a'), W('F1.b', 'S1.a'), W('S1.b', 'A1.a'), W('A1.b', 'HT1.a'), W('HT1.b', 'V1.L2', [[580, 20], [580, -100], [80, -100], [80, -40]])])
   })

@@ -67,7 +67,7 @@
     root = el; ensureCss()
     root.innerHTML = '<div class="cs-wrap"><p class="cs-muted">Loading course...</p></div>'
     try {
-      if (!window.CourseData || !window.CourseData[slug]) await loadScript('/courses/' + encodeURIComponent(slug) + '.js?v=2')
+      if (!window.CourseData || !window.CourseData[slug]) await loadScript('/courses/' + encodeURIComponent(slug) + '.js?v=3')
     } catch (e) { root.innerHTML = '<div class="cs-wrap"><div class="cs-card"><h2>Course not found</h2><p>That course address is not available. <a href="/courses" onclick="event.preventDefault();showPage(\'courses\')">See all courses</a>.</p></div></div>'; return }
     D = window.CourseData[slug]; R = reviewMode(); S = fresh(); serverSec = 0; blocked = false; finishing = false
     restoreLocal(); await restoreServer()
@@ -87,7 +87,10 @@
     if (act) {
       S.total += CFG.step
       var m = S.mods[S.mod]; if (m) m.active += CFG.step
-      if (S.phase === 'slides' && S.slideLeft > 0) S.slideLeft = Math.max(0, S.slideLeft - CFG.step)
+      if (S.phase === 'slides' && S.slideLeft > 0) {
+        S.slideLeft = Math.max(0, S.slideLeft - CFG.step)
+        if (m) { var sk = String(S.slide); m.left = m.left || {}; if (S.slideLeft > 0) m.left[sk] = S.slideLeft; else { m.seen[sk] = true; delete m.left[sk] } }
+      }
       if (S.total >= presenceAt && R !== 'open') askPresence()
     }
     ticks++
@@ -296,8 +299,8 @@
     }).join('') + '</div>' + (p != null ? '<div class="cs-expl" role="status"><b>' + (p === q.correct ? 'Correct.' : 'Not quite.') + '</b> ' + esc(q.explain || '') + '</div><div class="cs-row"><button class="cs-btn cs-primary" id="cs-qnext" type="button">' + (qz.qi + 1 >= m.quiz.length ? 'See results' : 'Next question') + '</button></div>' : '') + '</div>'
   }
   function resultsView(m) {
-    var ms_ = S.mods[S.mod], pct = ms_.score, pass = pct >= CFG.pass, timeOK = ms_.active >= modNeed(S.mod), correct = Math.round(pct / 100 * m.quiz.length)
-    var h = '<div class="cs-card cs-results"><div class="cs-score ' + (pass ? 'pass' : 'fail') + '">' + pct + '%</div><p>' + correct + ' of ' + m.quiz.length + ' correct. ' + (pass ? 'You passed this module quiz.' : 'You need ' + CFG.pass + '% to pass.') + '</p>'
+    var ms_ = S.mods[S.mod], now = S.quiz && S.quiz.pct != null, pct = now ? S.quiz.pct : ms_.score, okNow = pct >= CFG.pass, pass = okNow || ms_.passed, timeOK = ms_.active >= modNeed(S.mod), correct = now ? S.quiz.score : Math.round(pct / 100 * m.quiz.length)
+    var h = '<div class="cs-card cs-results"><div class="cs-score ' + (okNow ? 'pass' : 'fail') + '">' + pct + '%</div><p>' + correct + ' of ' + m.quiz.length + ' correct. ' + (okNow ? 'You passed this module quiz.' : pass ? 'That try was below ' + CFG.pass + '%, but you already passed this module, so your best score of ' + ms_.score + '% stands.' : 'You need ' + CFG.pass + '% to pass.') + '</p>'
     if (!pass) h += '<div class="cs-row"><button class="cs-btn" id="cs-review" type="button">Review the lessons</button><button class="cs-btn cs-primary" id="cs-retake" type="button" data-focus>Retake the quiz</button>' + (R === 'open' && S.mod < D.modules.length - 1 ? '<button class="cs-btn" id="cs-nextmod" type="button">Go to module ' + (S.mod + 2) + ' anyway</button>' : '') + '</div>'
     else if (!timeOK) { S.phase = 'results'; h += '<div class="cs-warn" id="cs-wait" aria-live="polite"></div><p class="cs-muted">Each module has a minimum time. Keep reviewing the lessons while the timer runs. Your progress is saved.</p><div class="cs-row"><button class="cs-btn" id="cs-review" type="button" data-focus>Review the lessons</button></div>' }
     else if (S.mod < D.modules.length - 1) h += '<div class="cs-row"><button class="cs-btn cs-primary" id="cs-nextmod" type="button" data-focus>Start module ' + (S.mod + 2) + '</button></div>'
@@ -353,11 +356,11 @@
   function enterSlide() {
     var m = S.mods[S.mod], k = String(S.slide)
     if (m.seen[k] || R === 'open') S.slideLeft = 0
-    else { m.seen[k] = true; S.slideLeft = slideSecs(S.mod) }
+    else S.slideLeft = Math.min((m.left && m.left[k]) || Infinity, slideSecs(S.mod))   // time still owed on this lesson carries over when you leave and come back
   }
   function finishQuiz() {
-    var m = D.modules[S.mod], qz = S.quiz, pct = Math.round(qz.score / m.quiz.length * 100), ms_ = S.mods[S.mod]
-    ms_.score = pct; ms_.passed = pct >= CFG.pass
+    var m = D.modules[S.mod], qz = S.quiz, pct = Math.floor(qz.score / m.quiz.length * 100 + 1e-9), ms_ = S.mods[S.mod]
+    qz.pct = pct; ms_.score = Math.max(ms_.score || 0, pct); ms_.passed = ms_.passed || pct >= CFG.pass   // a retake never takes away a pass
     try { trk('course_quiz', D.slug, { m: S.mod, pct: pct, tries: ms_.tries }) } catch (e) {}
     S.phase = 'results'; save(); sync(true); render()
   }

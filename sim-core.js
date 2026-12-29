@@ -448,7 +448,7 @@
           case 'brk': if (p.on && !s.tripped) { var r = o.i / p.amps; if (r > 1.05) s.heat += dt * (r * r - 1); else s.heat = Math.max(0, s.heat - dt * 0.6)
             if (s.heat > 10) { s.tripped = true; changedDiscrete = true; ev('trip', c.id, 'Breaker tripped: it carried ' + fmtA(o.i) + ' on a ' + p.amps + ' A breaker for too long (overload).', { amps: o.i }) } }
             else if (s.tripped) s.heat = Math.max(0, s.heat - dt * 1.2); break
-          case 'fuse': if (!s.blown) { var rf = o.i / p.amps; if (rf > 1.35) s.heat += dt * (rf * rf - 1); else s.heat = Math.max(0, s.heat - dt * 0.3)
+          case 'fuse': if (!s.blown) { var rf = o.i / p.amps; if (rf > 1.2) s.heat += dt * (rf * rf - 1); else s.heat = Math.max(0, s.heat - dt * 0.3)
             if (s.heat > 12) { s.blown = true; changedDiscrete = true; ev('blow', c.id, 'Fuse blown: ' + fmtA(o.i) + ' through a ' + p.amps + ' A fuse.', { amps: o.i }) } } break
           case 'ol': { var ro = o.i / p.amps; if (ro > 1.0) s.heat += dt * (ro * ro - 1); else s.heat = Math.max(0, s.heat - dt * 0.4)
             if (s.heat > 15 && !s.tripped) { s.tripped = true; changedDiscrete = true; ev('oltrip', c.id, 'Overload relay tripped at ' + fmtA(o.i) + ' (set to ' + p.amps + ' A). Find the cause, then press reset.', { amps: o.i }) } break }

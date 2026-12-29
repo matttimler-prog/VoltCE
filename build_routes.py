@@ -5,7 +5,7 @@ h = open('index.html').read()
 slugify = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 import subprocess
 TRACKED = set(subprocess.run(['git', 'ls-files'], capture_output=True, text=True).stdout.split()) if os.path.isdir('.git') else set()
-slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'practice-quizzes', 'study-tools', 'free-exam-prep', 'flashcards', 'code-articles', 'load-calculation-practice', 'electrical-theory', 'nec-edition-changes', 'master-electrician-prep', 'code-cycles', 'my-progress', 'support', 'feedback', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'leaderboards', 'study-pdfs', 'calculators', 'pro', 'bootcamp', 'teams', 'sponsor', 'course', 'wisconsin', 'florida-contractor']
+slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'practice-quizzes', 'study-tools', 'free-exam-prep', 'flashcards', 'code-articles', 'load-calculation-practice', 'electrical-theory', 'nec-edition-changes', 'master-electrician-prep', 'code-cycles', 'my-progress', 'keyword-index-drill', 'support', 'feedback', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'leaderboards', 'study-pdfs', 'calculators', 'pro', 'bootcamp', 'teams', 'sponsor', 'course', 'wisconsin', 'florida-contractor']
 for m in re.finditer(r"^  (\w+): \{ name: ['\"]([^'\"]+)['\"], ed: '", h, re.M):
     s = slugify(m.group(2))
     if s not in slugs: slugs.append(s)
