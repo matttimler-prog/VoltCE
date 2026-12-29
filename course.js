@@ -67,7 +67,7 @@
     root = el; ensureCss()
     root.innerHTML = '<div class="cs-wrap"><p class="cs-muted">Loading course...</p></div>'
     try {
-      if (!window.CourseData || !window.CourseData[slug]) await loadScript('/courses/' + encodeURIComponent(slug) + '.js?v=1')
+      if (!window.CourseData || !window.CourseData[slug]) await loadScript('/courses/' + encodeURIComponent(slug) + '.js?v=2')
     } catch (e) { root.innerHTML = '<div class="cs-wrap"><div class="cs-card"><h2>Course not found</h2><p>That course address is not available. <a href="/courses" onclick="event.preventDefault();showPage(\'courses\')">See all courses</a>.</p></div></div>'; return }
     D = window.CourseData[slug]; R = reviewMode(); S = fresh(); serverSec = 0; blocked = false; finishing = false
     restoreLocal(); await restoreServer()
@@ -76,10 +76,10 @@
     clearInterval(timer); timer = setInterval(tick, CFG.tickMs)
     render()
   }
-  function unmount() { clearInterval(timer); timer = null; if (S) save(); S = null; D = null }
+  function unmount() { clearInterval(timer); timer = null; if (S) save(); S = null; D = null; blocked = false; var pr = document.getElementById('cs-presence'); if (pr) pr.remove() }
 
   // ---------- time ----------
-  function isActive() { return !document.hidden && !blocked && (Date.now() - lastInput) < CFG.idleSec * 1000 && S && (S.phase === 'slides' || S.phase === 'quiz' || S.phase === 'results' || S.phase === 'wait') }
+  function isActive() { return !document.hidden && root && root.offsetParent !== null && !blocked && (Date.now() - lastInput) < CFG.idleSec * 1000 && S && (S.phase === 'slides' || S.phase === 'quiz' || S.phase === 'results' || S.phase === 'wait') }
   function schedulePresence() { presenceAt = (S ? S.total : 0) + CFG.presenceMin + Math.floor(Math.random() * (CFG.presenceMax - CFG.presenceMin)) }
   function tick() {
     if (!S || !D) return

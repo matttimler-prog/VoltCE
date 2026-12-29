@@ -5,7 +5,7 @@ h = open('index.html').read()
 slugify = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 import subprocess
 TRACKED = set(subprocess.run(['git', 'ls-files'], capture_output=True, text=True).stdout.split()) if os.path.isdir('.git') else set()
-slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'practice-quizzes', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'leaderboards', 'study-pdfs', 'calculators', 'pro', 'bootcamp', 'teams', 'sponsor', 'course', 'wisconsin', 'florida-contractor']
+slugs = ['courses', 'states', 'pricing', 'circuit-lab', 'ladder-logic', 'service-panel-builder', 'nec-220-load-calculator', 'practice-quizzes', 'study-tools', 'free-exam-prep', 'flashcards', 'code-articles', 'load-calculation-practice', 'electrical-theory', 'nec-edition-changes', 'master-electrician-prep', 'code-cycles', 'my-progress', 'support', 'feedback', 'electrical-component-explorer', 'run-ladder-logic-on-a-plc', 'whats-new', 'test-taking-process', 'business-builder', 'apparel', 'private-session', 'daily-challenge', 'my-skills', 'leaderboards', 'study-pdfs', 'calculators', 'pro', 'bootcamp', 'teams', 'sponsor', 'course', 'wisconsin', 'florida-contractor']
 for m in re.finditer(r"^  (\w+): \{ name: ['\"]([^'\"]+)['\"], ed: '", h, re.M):
     s = slugify(m.group(2))
     if s not in slugs: slugs.append(s)
@@ -34,6 +34,9 @@ if '--pages' in sys.argv:
     for m in re.finditer(r"^  (\w+): \{ name: ['\"]([^'\"]+)['\"], ed: '([^']*)'(.*)$", h, re.M):
         nm = re.search(r'note: "([^"]*)"', m.group(4))
         cfgs[slugify(m.group(2))] = (m.group(2), m.group(3), nm.group(1) if nm else '')
+    _m = h[h.index('const ROUTE_META = {'):]; _m = _m[:_m.index('\n')]
+    _r = h[h.index("Object.assign(r, { study:"):]; _r = dict(re.findall(r"(\w+): '([^']+)'", _r[:_r.index('\n')]))
+    meta_pages = {_r[k]: (t + ' | VoltCE', d) for k, t, d in re.findall(r"(\w+): \['([^']*)', '([^']*)'\]", _m)}
     other = {'practice-quizzes': ('Free electrician practice quizzes by topic | VoltCE', 'Free ten-question electrician practice quizzes by NEC article, load calculations, theory and master prep, with an explanation for every answer.'),
              'circuit-lab': ('Circuit Lab: build and simulate electrical circuits | VoltCE', 'Free circuit constructor for motors, transformers and control circuits. Wire it right and watch it run, wire it wrong and watch it fail. Export a wiring diagram.'),
              'ladder-logic': ('Ladder logic editor and simulator | VoltCE', 'Free ladder logic editor with a live PLC simulation. Build rungs with contacts, coils, timers and counters, then export Structured Text.'),
@@ -74,7 +77,7 @@ if '--pages' in sys.argv:
             L = links.get(name) or []
             if L: body += '<h2>Licensing and exam links</h2><ul>' + ''.join('<li><a href="%s">%s</a> (%s)</li>' % (E(x['url']), E(x['title']), E(x['category'])) for x in L[:12]) + '</ul>'
         else:
-            t, d = other[slug]
+            t, d = (other.get(slug) or meta_pages[slug])
             body = '<h1>%s</h1><p>%s</p>' % (E(t.split(' | ')[0]), E(d))
         url = 'https://voltceu.com/' + slug
         ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": t, "description": d, "url": url,

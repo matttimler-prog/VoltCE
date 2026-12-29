@@ -26,6 +26,7 @@
     if (o.estop) { stops.push('E_STOP'); tags.push(sw('E_STOP', 'Emergency stop (on = pressed)')) }
     if (o.ovl) { stops.push('OL_TRIP'); tags.push(sw('OL_TRIP', 'Overload relay tripped (on = tripped)')) }
     if (o.runfor) { extra.push(xio('T_RUN.DN')) }
+    if (o.permit) { tags.push(sw(o.permit, o.permit.replace('_', ' ').toLowerCase() + ' (must be on to run)')); extra.push(xic(o.permit)) }
     var run = o.delay ? 'RUN_CALL' : name
     if (o.delay) {
       tags.push(outT('RUN_CALL', 'Run request (seals in)')); tags.push(outT(name, name + ' output'))
@@ -170,15 +171,26 @@
   ]
   var BUILTIN = [['seal', 'Motor control', 'Start / stop (seal-in)'], ['fwdrev', 'Motor control', 'Forward / reverse with interlock'], ['startup', 'Motor control', 'Motor 2 starts 5 s after motor 1'], ['ondelay', 'Timers', 'On-delay: light 3 s after switch'], ['flasher', 'Timers', 'Flasher (two timers)'], ['counter', 'Conveyors and counting', 'Batch counter (5 parts)'], ['latch', 'Safety', 'Latch and unlatch (alarm)']]
 
+  function gLogic(out, n, or) {
+    var tags = [], c = []
+    for (var i = 1; i <= n; i++) { tags.push(sw('SW' + i, 'Switch ' + i)); c.push('SW' + i) }
+    tags.push(outT(out, out)); return prog((or ? 'Either switch runs ' : 'All switches needed for ') + out.toLowerCase(), tags, [Rg((or ? [alt(c)] : c.map(xic)).concat([ote(out)]), or ? 'Contacts in parallel: any switch turns it on' : 'Contacts in series: every switch must be on')])
+  }
   /* ---------- describe-it parser ---------- */
   var THINGS = ['motor', 'pump', 'fan', 'compressor', 'conveyor', 'heater', 'valve', 'lamp', 'light', 'horn', 'alarm', 'door', 'gate', 'mixer', 'blower', 'press', 'drill', 'saw', 'crane', 'hoist', 'furnace', 'boiler', 'agitator', 'feeder', 'elevator', 'siren', 'solenoid']
   function secsOf(t) { var out = [], re = /(\d+(?:\.\d+)?)\s*(seconds?|secs?|s\b|minutes?|mins?|m\b|hours?|hrs?)/g, m; while ((m = re.exec(t))) { var v = +m[1], u = m[2][0]; out.push(u === 'm' ? v * 60 : u === 'h' ? v * 3600 : v) } return out }
-  function thingNames(t) { var out = [], re = new RegExp('\\b(' + THINGS.join('|') + ')s?\\s*(?:#|no\\.?|number)?\\s*(\\d+(?!\\s*(?:seconds?|secs?|s\\b|minutes?|mins?|hours?|hrs?|%))|[a-d]\\b)?', 'g'), m; while ((m = re.exec(t))) { var n = m[1].toUpperCase() + (m[2] ? m[2].toUpperCase() : ''); if (out.indexOf(n) < 0) out.push(n) } return out }
+  function thingNames(t) { var out = [], re = new RegExp('\\b(' + THINGS.join('|') + ')s?\\s*(?:#|no\\.?|number)?\\s*(\\d+(?!\\d|\\s*(?:seconds?|secs?|s\\b|minutes?|mins?|hours?|hrs?|%))|[a-d]\\b)?', 'g'), m; while ((m = re.exec(t))) { var n = m[1].toUpperCase() + (m[2] ? m[2].toUpperCase() : ''); if (out.indexOf(n) < 0) out.push(n) } return out }
   function words(s) { return s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 2 }) }
   function describe(text) {
     var raw = String(text || '').trim(), t = ' ' + raw.toLowerCase().replace(/[,;.]/g, ' , ').replace(/\s+/g, ' ') + ' '
     if (raw.length < 4) return { fail: true, msg: 'Describe what you want in a sentence, for example "start and stop a pump with an overload and a run light".', suggestions: [] }
     t = t.replace(/\b(two|three|four|five|six)\s+(motors|pumps|fans|conveyors|compressors)/g, function (_, w, th) { return ({ two: 2, three: 3, four: 4, five: 5, six: 6 })[w] + ' ' + th })
+    t = t.replace(/\b(a |one )?half (a |of a )?(second|minute)/g, function (_, a, b, u) { return '0.5 ' + u + 's' }).replace(/\b(a|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|sixty) (seconds?|minutes?|hours?)/g, function (_, w, u) { return ({ a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30, sixty: 60 })[w] + ' ' + u })
+      .replace(/\bpress(es|ed|ing)? (the |a |on )?(start|stop|button|pushbutton|it)/g, '$3').replace(/\b(i|you|we|someone|is|are) press(es|ed)?\b/g, 'push')
+    var U = '(\\d+(?:\\.\\d+)?)\\s*(seconds?|secs?|s\\b|minutes?|mins?|hours?|hrs?)', toS = function (m) { return +m[1] * (m[2][0] === 'm' ? 60 : m[2][0] === 'h' ? 3600 : 1) }
+    var offAfter = t.match(new RegExp('\\b(?:stop|shut|turn|switch|goe?|drop)(?:s|es|ing)?\\b(?:(?! after| when| if).){0,28}? after ' + U)), runFor = t.match(new RegExp('\\b(?:run|on|operate|start)(?:s|ning)?\\b(?:(?! after| when| then).){0,28}? (?:for|only) ' + U))
+    if (offAfter && /\b(turns?|go(es)?|comes?|switch(es)?) on\b/.test(offAfter[0])) offAfter = null
+    var stayOn = /\b(stay|keep|remain|leave|continue)s?\b/.test(t) && /after|once/.test(t) && !/then/.test(t), startDelay = t.match(new RegExp('delay(?:s|ed)?\\b.{0,30}\\bstart.{0,30}?(?:by|for|of)? ' + U)) || t.match(new RegExp('\\bstarts?\\b.{0,20}? ' + U + ' after .{0,12}(?:start|button|push)'))
     var secs = secsOf(t), names = thingNames(t), say = [], p = null, has = function (re) { return re.test(t) }
     var first = names[0] || 'MOTOR'
     if (has(/star.?delta|wye.?delta|\by.?delta/)) { p = gStarDelta(secs[0] || 5); say.push('Star-delta starter with a ' + (secs[0] || 5) + ' s star time.') }
@@ -195,23 +207,32 @@
     else if (has(/gate|door|garage|open.*clos/) && has(/open/) && has(/clos/)) { p = gGarage(); say.push('Open and close with limit switches and an interlock.') }
     else if (has(/purge|burner|igniter|ignition/)) { p = gPurge(); say.push('Blower, pre-purge, igniter, trial and gas sequence. Teaching circuit only.') }
     else if ((has(/cool.?down|run.?on|keeps? running after/) || (has(/stays? on|keeps? running|continues?/) && has(/heater|furnace|burner|heat/))) && has(/fan|blower/)) { p = gCooldown(/FAN|BLOWER/.test(names[0] || '') ? names[0] : 'FAN', secs[0] || 30); say.push('The fan keeps running ' + (secs[0] || 30) + ' s after the heater drops out.') }
-    else if (names.length >= 2 && has(/then|after|followed|next|sequence/)) { p = gSequence(names.slice(0, 6), secs.length ? secs : [5]); say.push('Sequence start: ' + names.slice(0, 6).join(' then ') + ', delays ' + (secs.length ? secs.join(', ') : '5') + ' s.') }
+    else if (has(/(both|two|2|three|3|all|either|any) (of the )?(switches|sensors|inputs|contacts)|either switch/) && !has(/start.*stop/)) { var or = has(/either|any/), ns = has(/three|\b3\b/) ? 3 : 2; p = gLogic(names[0] || 'LAMP', ns, or); say.push((names[0] || 'LAMP') + (or ? ' comes on when any one of ' + ns + ' switches is on.' : ' comes on only when all ' + ns + ' switches are on.')) }
+    else if (names.length >= 2 && !stayOn && has(/then|after|followed|next|sequence|apart|stagger/)) { if (names.length === 2 && /\bafter (the )?[a-z]+/.test(t) && !/then|, after|after \d/.test(t)) names.reverse(); p = gSequence(names.slice(0, 6), secs.length ? secs : [5]); say.push('Sequence start: ' + names.slice(0, 6).join(' then ') + ', delays ' + (secs.length ? secs.join(', ') : '5') + ' s.') }
     else if (has(/(\d+)\s*(motors|pumps|fans|conveyors)/) && has(/sequence|one after|in order|staggered|apart|seconds? (after|later|between)|delay/)) { var k = Math.min(6, +(t.match(/(\d+)\s*(motors|pumps|fans|conveyors)/)[1])), base = (t.match(/(motor|pump|fan|conveyor)s/) || [0, 'motor'])[1].toUpperCase(), arr = []; for (var i = 1; i <= k; i++) arr.push(base + i); p = gSequence(arr, secs.length ? secs : [5]); say.push('Sequence start of ' + k + ' ' + base.toLowerCase() + 's, ' + (secs[0] || 5) + ' s apart.') }
-    else if (has(/stays? on|keeps? running|turns? off (after|late)|off.?delay|delay(ed)? off/) && secs.length) { p = gOffDelay(has(/sensor|eye/) ? 'SENSOR' : 'SW', names.filter(function (x) { return x }).slice(-1)[0] || 'LAMP', secs[0]); say.push('The output stays on ' + secs[0] + ' s after the input turns off.') }
-    else if (has(/(turns? on|starts?|comes? on|energi[sz]es?).*(after|delay)|on.?delay|delay(ed)? on|after \d+/) && secs.length && !has(/start.*stop|stop.*start|(stop|stops|shut|shuts|off) (off )?after/)) { p = gOnDelay(has(/sensor|eye/) ? 'SENSOR' : 'SW', names[0] || 'LAMP', secs[0]); say.push((names[0] || 'LAMP') + ' turns on ' + secs[0] + ' s after the input turns on.') }
+    else if ((has(/stays? on|keeps? running|off.?delay|delay(ed)? off/) || stayOn) && secs.length) { p = gOffDelay(has(/sensor|eye/) ? 'SENSOR' : 'SW', names.filter(function (x) { return x }).slice(-1)[0] || 'LAMP', secs[0]); say.push('The output stays on ' + secs[0] + ' s after the input turns off.') }
+    else if (has(/(turns? on|starts?|comes? on|energi[sz]es?).*(after|delay)|on.?delay|delay(ed)? on|after \d+/) && secs.length && !offAfter && !startDelay && !has(/start.*stop|stop.*start|(stop|stops|shut|shuts|off) (off )?after/)) { p = gOnDelay(has(/sensor|eye/) ? 'SENSOR' : 'SW', names[0] || 'LAMP', secs[0]); say.push((names[0] || 'LAMP') + ' turns on ' + secs[0] + ' s after the input turns on.') }
     else if (has(/alarm|horn|siren/) && has(/latch|ack|acknowledge|stay on|reset/)) { p = prog('Latching alarm', [sw('FAULT', 'Fault input'), pb('ACK', 'Acknowledge'), outT('ALARM', 'Alarm')], [Rg([xic('FAULT'), E('OTL', 'ALARM')], 'Latch the alarm on'), Rg([xic('ACK'), xio('FAULT'), E('OTU', 'ALARM')], 'Clear only when acknowledged and the fault is gone')]); say.push('Alarm that latches on a fault and clears only after acknowledge with the fault gone.') }
     else if (has(/start|stop|run|turn on|control|motor|pump|fan|compressor|conveyor/)) {
-      var o = { name: first, starts: has(/two (start|station)|2 (start|station)|both stations|multiple|from two|from 2/) ? 2 : 1, stops: has(/two (stop|station)|2 (stop|station)|both stations|multiple|from two|from 2/) ? 2 : 1, ovl: has(/overload|thermal|\bol\b|trip/), estop: has(/e.?stop|emergency/), light: has(/light|lamp|indicator|pilot/) && has(/run|on|indicator|pilot/) }
+      var o = { name: first, starts: has(/two (start|station)|2 (start|station)|both stations|multiple|from two|from 2/) ? 2 : 1, stops: has(/two (stop|station)|2 (stop|station)|both stations|multiple|from two|from 2/) ? 2 : 1, ovl: has(/overload|thermal|\bol\b|trip/), estop: has(/e.?stop|emergency/), light: !/LIGHT|LAMP/.test(first) && has(/light|lamp|indicator|pilot/) && has(/run|on|indicator|pilot/) }
       var dm = t.match(/(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s)\s*(?:after|delay)|(?:after|delay(?:ed)?(?: of| by)?)\s*(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s\b)/)
-      if (dm && has(/delay|after/) && !has(/run (for|only)|for \d+|stop after|shut.*after/)) o.delay = +(dm[1] || dm[2])
-      var fm = t.match(/(?:run|runs|running|on)\s+(?:for|only)\s+(\d+(?:\.\d+)?)\s*(seconds?|secs?|s\b|minutes?|mins?)|(?:stops?|shut(?:s)?(?: off)?|turn(?:s)? off)\s+after\s+(\d+(?:\.\d+)?)\s*(seconds?|secs?|s\b|minutes?|mins?)/)
-      if (fm) { var v = +(fm[1] || fm[3]), u = (fm[2] || fm[4] || 's')[0]; o.runfor = u === 'm' ? v * 60 : v }
+      if (startDelay) o.delay = toS(startDelay)
+      else if (dm && !offAfter && has(/delay|after/) && !has(/run (for|only)|for \d+|stop after|shut.*after/)) o.delay = +(dm[1] || dm[2])
+      var fm = offAfter || runFor
+      if (fm) o.runfor = toS(fm)
+      var pm = t.match(/\b(?:if|when|unless|while|until) (?:the |a |its )?(guard|door|gate|cover|lid|low water|pressure|temperature|flow|level)\b/)
+      if (pm) o.permit = pm[1].toUpperCase().replace(' ', '_') + '_OK'
       p = gStartStop(o); say.push('Start and stop for ' + first + ' with a seal-in' + (o.starts > 1 ? ', two start buttons in parallel' : '') + (o.stops > 1 ? ', two stop buttons in series' : '') + (o.ovl ? ', an overload trip' : '') + (o.estop ? ', an emergency stop' : '') + (o.light ? ', a run light' : '') + (o.delay ? ', a ' + o.delay + ' s start delay' : '') + (o.runfor ? ', a ' + o.runfor + ' s run limit' : '') + '.')
+      if (o.permit) say.push('It runs only while ' + o.permit + ' is on, and drops out when that contact opens.')
+      if (has(/\d+ (motors|pumps|fans|conveyors|compressors)/)) say.push('Check this: you mentioned more than one, and I built one. For several, say how far apart they start, like "two pumps start 5 seconds apart".')
     }
     if (!p) {
       var w = words(raw), score = PRESETS.map(function (x) { var hay = words(x.title + ' ' + x.kw), n = 0; w.forEach(function (a) { if (hay.indexOf(a) >= 0) n++ }); return { x: x, n: n } }).filter(function (s) { return s.n }).sort(function (a, b) { return b.n - a.n }).slice(0, 3).map(function (s) { return s.x })
       return { fail: true, msg: 'I could not tell what circuit that is. Try naming the thing and the behaviour, like "pump with high and low float" or "three conveyors start 5 seconds apart".', suggestions: score }
     }
+    // be honest about times that did not make it into the program
+    var used = JSON.stringify(p), lost = secs.filter(function (s) { return used.indexOf('"preset":' + s) < 0 })
+    if (lost.length) say.push('Not used: I could not place the time of ' + lost.join(' s and ') + ' s. Add a timer for it, or reword that part.')
     return { prog: p, say: say, name: p.name }
   }
 
