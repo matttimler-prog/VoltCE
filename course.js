@@ -67,7 +67,7 @@
     root = el; ensureCss()
     root.innerHTML = '<div class="cs-wrap"><p class="cs-muted">Loading course...</p></div>'
     try {
-      if (!window.CourseData || !window.CourseData[slug]) await loadScript('/courses/' + encodeURIComponent(slug) + '.js?v=3')
+      if (!window.CourseData || !window.CourseData[slug]) await loadScript('/courses/' + encodeURIComponent(slug) + '.js?v=4')
     } catch (e) { root.innerHTML = '<div class="cs-wrap"><div class="cs-card"><h2>Course not found</h2><p>That course address is not available. <a href="/courses" onclick="event.preventDefault();showPage(\'courses\')">See all courses</a>.</p></div></div>'; return }
     D = window.CourseData[slug]; R = reviewMode(); S = fresh(); serverSec = 0; blocked = false; finishing = false
     restoreLocal(); await restoreServer()
