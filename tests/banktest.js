@@ -17,8 +17,13 @@ for (const f of fs.readdirSync(root).filter(x => /bank.*\.js$/.test(x) || x === 
     const rm = /^(?:In|A|What)/.test(q.q) && q.e && String(q.e).match(/RMC\) (\S+) in\. at 40% = (\d*\.\d+)/)
     if (rm) { fill++; if (Math.abs(FILL.RMC[TS.indexOf(rm[1])] - rm[2]) > .0011) say(f, 'RMC 40% area', q.q, rm[2]) }
     const md = String(q.e).match(/÷ \d*\.\d+ = (\d+)\.(\d)\d*; round down/); if (md && +md[2] >= 8) say(f, 'Table 1 Note 7 rounds 0.8 up', q.q)
-    const sv = /in²/.test(q.e || '') && solve(q.q)
+    const sv = /in²/.test(q.e || '') && solve(q.q.replace(/three 3\/0/, '3 3/0'))
     if (sv) { fill++; const key = String(q.o[q.a]); if (!(sv.kind === 'max' ? parseInt(key) === sv.ans : sv.kind === 'pct' ? Math.abs(parseFloat(key) - sv.ans) < .11 : sz(key) === sv.ans)) say(f, 'conduit fill key', q.q, key, 'should be', sv.ans) }
+    if (/^(tx|mn|co|ar|ma|me|orr|wy)-bank/.test(f) && /^Dwelling load/.test(q.c) && !/20\d\d NEC/.test(q.q) && !/NEC 2026/.test(q.q)) say(f, '2023 house-load method in a 2026 state (run tools/dwelling2026.js)', q.q)
+    if (/220\.18\(B\)/.test(q.r) && /125%|continuous/.test(q.q + q.e)) say(f, '125% cited to 220.18(B)', q.q)
+    if (/2017 NEC/.test(q.q) && /220\.4[157]\b/.test(q.r) && !/2023/.test(q.r)) say(f, '2023 numbers on a 2017 question', q.q)
+    const ed = /^Dwelling load/.test(q.c) && /standard service rating/.test(q.q) && String(q.e).match(/= (\d+)\.([1-4]) A\./)
+    if (ed && +ed[1] >= 100 && q.o.includes(ed[1] + ' A') && parseInt(q.o[q.a]) !== +ed[1]) say(f, 'a fraction under 0.5 A may be dropped', q.q)
     if (/112\.5-kVA/.test(q.q) && /240\.4\(B\) allowed/.test(q.q)) say(f, '240.21(C) bars 240.4(B)', q.q)
     if (/Table 220\.12 gives (1\/4|0\.25|3-1\/2|3\.5)/.test(q.e) && !/2017/.test(q.q)) say(f, 'pre-2020 lighting load without an edition', q.q)
   })

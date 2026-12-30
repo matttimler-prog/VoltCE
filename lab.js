@@ -524,12 +524,20 @@
   }
 
   /* ---------------- public API ---------------- */
+  function check(m) {
+    if (!m || !Array.isArray(m.comps)) throw new Error('not a circuit')
+    m.comps.forEach(function (c) { if (!c || !c.id || !Object.prototype.hasOwnProperty.call(SC.TYPES, c.type) || !isFinite(c.x) || !isFinite(c.y) || c.x === null || c.y === null) throw new Error('unknown part') })
+    var ids = {}; m.comps.forEach(function (c) { ids[c.id] = 1 })
+    m.wires = (Array.isArray(m.wires) ? m.wires : []).filter(function (w) { return w && typeof w.a === 'string' && typeof w.b === 'string' && ids[splitKey(w.a)[0]] && ids[splitKey(w.b)[0]] })
+  }
   Lab.load = function (m, keepChallenge) {
+    check(m)
     if (running) power(false)
     M = { comps: (m.comps || []).map(function (c) { return { id: c.id, type: c.type, x: c.x, y: c.y, rot: c.rot || 0, props: c.props || {}, label: c.label } }), wires: (m.wires || []).map(function (w, i) { var o = { id: w.id || 'w' + (i + 1), a: w.a, b: w.b }; if (w.via) o.via = w.via; return o }), nid: 1 }
     M.comps.forEach(function (c) { if (c.label === undefined) delete c.label })
     M.nid = M.wires.length + 100; sel = null; events = []; if (!keepChallenge) { challenge = null; el.goal.hidden = true }
-    hist = []; histI = -1; snapshot(); renderAll(); fit(); inspector()
+    if (keepChallenge) { hist = []; histI = -1 }
+    snapshot(); renderAll(); fit(); inspector()
   }
   Lab.loadExample = function (id) { var e = root.LabEx.examples.filter(function (x) { return x.id === id })[0]; if (!e) return; Lab.load(e.build()); el.goal.hidden = false; el.goal.className = 'lab-goal info'; el.goal.innerHTML = '<b>' + esc(e.title) + '.</b> ' + esc(e.text) + (e.try ? ' <i>Try this: ' + esc(e.try) + '</i>' : '') }
   Lab.startChallenge = function (id) {
@@ -556,7 +564,9 @@
     build(host); mounted = host; applyView()
     var saved = null; try { saved = JSON.parse(localStorage.getItem('voltce_lab_v1') || 'null') } catch (e) {}
     fillExamples(); fillChallenges()
-    if (saved && saved.comps && saved.comps.length) Lab.load(saved)
+    var opened = false
+    if (saved && saved.comps && saved.comps.length) { try { Lab.load(saved); opened = true } catch (e) { try { localStorage.removeItem('voltce_lab_v1') } catch (x) {} hist = []; histI = -1 } }
+    if (opened) { }
     else if (root.LabEx) { Lab.loadExample('lamp') } else { snapshot(); renderAll() }
     inspector(); updateButtons()
     if (root.LabAssist && root.LabAssist.attach) root.LabAssist.attach(host)
