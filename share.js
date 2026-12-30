@@ -31,13 +31,46 @@ var Share = (function () {
       try { trk('share_copy', kind) } catch (e) {}
     } catch (e) { toast('Could not make a link for this design.') }
   }
+  /* A shared design never replaces the visitor's own: the own one is parked in <key>_mine and stays one click away. */
+  var STORE = { lab: 'voltce_lab_v1', svc: 'voltce_svc_v1', ladder: 'voltce_ladder_v1' }
+  var had = {}
+  function get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+  function put(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} }
+  Object.keys(STORE).forEach(function (k) { had[k] = get(STORE[k]) != null })   // before any lab saves its starter example
+  function bar(kind, msg, label, act, label2, act2) {
+    var pg = document.getElementById(KINDS[kind].page); if (!pg) return
+    var old = pg.querySelector('.share-bar'); if (old) old.remove()
+    var d = document.createElement('div'); d.className = 'share-bar'; d.setAttribute('role', 'status')
+    var s = document.createElement('span'); s.textContent = msg; d.appendChild(s)
+    ;[[label, act], [label2, act2]].forEach(function (x) { if (!x[0]) return; var b = document.createElement('button'); b.className = 'share-btn'; b.textContent = x[0]; b.onclick = function () { d.remove(); if (x[1]) x[1]() }; d.appendChild(b) })
+    var at = pg.querySelector('.lab-disc'); if (at) at.after(d); else pg.prepend(d)
+  }
+  function openMine(kind) {
+    var K0 = STORE[kind], raw = get(K0 + '_mine'); if (!raw) return
+    try { var m = JSON.parse(raw); if (kind === 'ladder') Ladder.load(m.prog, m.name); else KINDS[kind].set(m); put(K0, raw); put(K0 + '_mine', null); toast('Your own design is open again.') } catch (e) { toast('Your saved design could not be opened.') }
+  }
+  window.addEventListener('storage', function (e) {
+    Object.keys(STORE).forEach(function (kind) {
+      if (e.key !== STORE[kind] || !e.newValue) return
+      var pg = document.getElementById(KINDS[kind].page); if (!pg || !pg.classList.contains('active')) return
+      bar(kind, 'This design was just changed in another tab. If you keep working here, this tab replaces it.', 'Load the other version', function () { try { var m = JSON.parse(get(STORE[kind])); if (kind === 'ladder') Ladder.load(m.prog, m.name); else KINDS[kind].set(m) } catch (x) {} }, 'Keep this one')
+    })
+  })
   // called after a lab mounts: open a shared design if the page was opened from a share link
   async function open(kind) {
-    if (used || !/^#s=/.test(initial)) return false
     var k = KINDS[kind]; if (!k) return false
+    var K0 = STORE[kind], offer = function (msg) { bar(kind, msg, 'Open my own work', function () { openMine(kind) }, 'Discard it', function () { put(K0 + '_mine', null) }) }
+    if (used || !/^#s=/.test(initial)) {
+      var parked = get(K0 + '_mine'); if (parked && parked === get(K0)) put(K0 + '_mine', null); else if (parked && !used) offer('Your own design from before you opened a shared one is still saved.')
+      return false
+    }
     if (location.pathname.replace(/^\//, '') !== k.path && document.getElementById(k.page) && !document.getElementById(k.page).classList.contains('active')) return false
     used = true
-    try { var m = await decode(initial.slice(3)); k.set(m); toast('Opened a shared design. Your own saved work is untouched until you change something.'); try { trk('share_open', kind) } catch (e) {} return true }
+    try { var m = await decode(initial.slice(3)); 
+      var own = had[kind] ? get(K0) : null, parkedNow = !!own && !get(K0 + '_mine'); if (parkedNow) put(K0 + '_mine', own)
+      try { k.set(m) } catch (x) { if (parkedNow) put(K0 + '_mine', null); throw x }
+      if (own) { put(K0, own); offer('This is a shared design. Your own work is saved.') } else toast('Opened a shared design.')
+      try { trk('share_open', kind) } catch (e) {} return true }
     catch (e) { toast('That share link could not be read.'); return false }
   }
   function mountButtons() {
@@ -48,7 +81,7 @@ var Share = (function () {
       row.appendChild(b)
     })
   }
-  var css = document.createElement('style'); css.textContent = '.lab-disc{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.share-btn{font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--blue);background:#fff;color:var(--blue-dark);border-radius:6px;padding:4px 10px}.share-btn:hover{background:var(--blue-light)}'
+  var css = document.createElement('style'); css.textContent = '.lab-disc{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.share-btn{font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--blue);background:#fff;color:var(--blue-dark);border-radius:6px;padding:4px 10px}.share-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff6d6;border:1px solid #e0b400;border-radius:12px;padding:8px 14px;margin:0 0 10px;font-size:14px;color:#4a3500}.share-btn:hover{background:var(--blue-light)}'
   document.head.appendChild(css)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountButtons); else mountButtons()
   return { encode: encode, decode: decode, link: link, copy: copy, open: open }

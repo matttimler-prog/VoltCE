@@ -53,13 +53,13 @@
         '<div class="pr-row"><label><input type="radio" name="sc" value="1" checked> The 36 major articles</label> <label><input type="radio" name="sc" value="0"> All ' + arts().length + ' articles</label></div>' +
         '<p class="pr-muted">Best so far: ' + (S.data.art ? S.data.art + '%' : 'none yet') + '</p><button class="pr-btn pr-primary" id="go">Start</button></div>' + artRef()
       b.querySelector('#go').onclick = function () {
-        var major = b.querySelector('input[name=sc]:checked').value === '1', pool = arts(major)
+        var rb = b.querySelector('input[name=sc]:checked'); if (!rb) return; var major = rb.value === '1', pool = arts(major)
         var qs = shuffle(pool).slice(0, 20).map(function (a, i) {
           var rev = i % 2 === 1, others = shuffle(pool.filter(function (x) { return x.n !== a.n })).slice(0, 3)
           var opts = shuffle([a].concat(others))
           return { a: a, rev: rev, opts: opts, pick: -1 }
         })
-        S.art = { qs: qs, i: 0, score: 0, t0: Date.now() }; artView(b)
+        S.art = { qs: qs, i: 0, score: 0, t0: Date.now(), shown: Date.now() }; artView(b)
       }
       return
     }
@@ -77,8 +77,8 @@
       var cls = done ? (o.n === a.n ? ' good' : i === q.pick ? ' bad' : '') : ''
       return '<button class="pr-opt' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' + (q.rev ? 'Article ' + o.n : esc(o.t)) + '</button>'
     }).join('') + '</div>' + (done ? '<p class="pr-fb">' + (q.opts[q.pick].n === a.n ? '<b>Right.</b> ' : '<b>Not quite.</b> ') + 'Article ' + a.n + ' is ' + esc(a.t) + '.' + (a.h ? ' ' + esc(a.h) + '.' : '') + '</p><button class="pr-btn pr-primary" id="nx">Next</button>' : '') + '</div>'
-    b.querySelectorAll('.pr-opt').forEach(function (x) { x.onclick = function () { q.pick = +x.getAttribute('data-i'); if (q.opts[q.pick].n === a.n) A.score++; artView(b) } })
-    var nx = b.querySelector('#nx'); if (nx) { nx.onclick = function () { A.i++; artView(b) }; nx.focus() }
+    b.querySelectorAll('.pr-opt').forEach(function (x) { x.onclick = function () { if (Date.now() - (A.shown || 0) < 350) return; q.pick = +x.getAttribute('data-i'); if (q.opts[q.pick].n === a.n) A.score++; artView(b) } })
+    var nx = b.querySelector('#nx'); if (nx) { nx.onclick = function () { A.i++; A.shown = Date.now(); artView(b) }; nx.focus() }
   }
   function artRef() {
     return '<details class="pr-card"><summary>Study list: the 36 major articles</summary><table class="pr-tbl"><tbody>' + arts(true).map(function (a) { return '<tr><th>' + a.n + '</th><td>' + esc(a.t) + '</td><td class="pr-muted">' + esc(a.h || '') + '</td></tr>' }).join('') + '</tbody></table></details>'

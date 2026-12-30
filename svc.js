@@ -12,7 +12,13 @@
 
   /* ---------- state ---------- */
   function snap() { var s = JSON.stringify(model); if (hist[hi] === s) return; hist = hist.slice(0, hi + 1); hist.push(s); if (hist.length > 80) hist.shift(); hi = hist.length - 1; try { localStorage.setItem(KEY, s) } catch (e) { } btns() }
-  function load(m, keep) { model = K.normalize(clone(m)); if (!keep) sel = model.root.id; hist = []; hi = -1; snap(); update() }
+  var NODE_TYPES = {}
+  function check(m) {
+    if (!m || !m.root) throw new Error('not a service file')
+    if (!NODE_TYPES.panel) K.examples.concat(K.challenges).forEach(function (x) { try { K.walk(x.build().root, function (n) { NODE_TYPES[n.type] = 1 }) } catch (e) { } })
+    ;(function f(n, d) { if (!n || !NODE_TYPES[n.type] || d > 40 || (n.kids && !Array.isArray(n.kids)) || (n.circuits && !Array.isArray(n.circuits))) throw new Error('unknown part'); (n.kids || []).forEach(function (k) { f(k, d + 1) }) })(m.root, 0)
+  }
+  function load(m, keep) { check(m); model = K.normalize(clone(m)); if (!keep) sel = model.root.id; snap(); update() }
   function undo(d) { var i = hi + d; if (i < 0 || i >= hist.length) return; hi = i; model = JSON.parse(hist[i]); if (!K.find(model, sel)) sel = model.root.id; try { localStorage.setItem(KEY, hist[i]) } catch (e) { } update(); btns() }
   function update() { R = K.calc(model); drawCanvas(); drawSide(); btns(); drawChal() }
   var chal = null, chalDone = false
@@ -331,7 +337,9 @@
     mount: function (h) {
       if (mounted) return; build(h); mounted = true
       var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null') } catch (e) { }
-      if (saved && saved.root) load(saved); else { load(K.examples[0].build()); toast(K.examples[0].text) }
+      var opened = false
+      if (saved && saved.root) { try { load(saved); opened = true } catch (e) { try { localStorage.removeItem(KEY) } catch (x) { } hist = []; hi = -1 } }
+      if (!opened) { load(K.examples[0].build()); toast(K.examples[0].text) }
     },
     load: load, model: function () { return model }, calc: function () { return R }, select: function (id) { sel = id; drawCanvas(); drawSide() }, add: addNode, auto: autosize, svg: function () { return treeSVG(true).svg }, setField: function (f, v) { var n = selNode(); var t = { getAttribute: function (k) { return k === 'data-f' ? f : null }, hasAttribute: function () { return false }, value: v, type: 'text', closest: function () { return null } }; setField(t) }
   }

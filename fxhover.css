@@ -5,10 +5,10 @@
   background: linear-gradient(180deg, #fff, #f7f9fc) !important;
   transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .2s; }
 .rec { padding-left: 22px; }
-.rec::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 5px; border-radius: 0 5px 5px 0; background: var(--ph, var(--navy)); transition: top .25s, bottom .25s, width .25s; }
+.rec::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 18px 0 0 18px; background: var(--ph, var(--navy)); transition: top .25s, bottom .25s, width .25s; }
 .course-card:not(.locked):hover, .rec[onclick]:hover, .fx-hot { transform: translateY(-5px) scale(1.012) !important; border-color: transparent !important;
   box-shadow: 0 0 0 2px var(--gold2), 0 18px 34px -14px rgba(10,26,61,.45), 0 0 26px -6px rgba(255,157,0,.55) !important; }
-.rec[onclick]:hover::before { top: 8px; bottom: 8px; width: 8px; background: linear-gradient(var(--gold1), var(--gold2)); }
+.rec[onclick]:hover::before { width: 9px; background: linear-gradient(var(--gold1), var(--gold2)); }
 .course-card::after, .rec::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
   background: linear-gradient(105deg, transparent 35%, rgba(255,210,58,.22) 50%, transparent 65%); background-size: 250% 100%; background-position: 120% 0; }
 .course-card:hover::after, .rec[onclick]:hover::after { opacity: 1; background-position: -40% 0; transition: background-position .9s ease, opacity .2s; }

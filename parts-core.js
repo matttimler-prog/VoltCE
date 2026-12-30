@@ -133,11 +133,12 @@
       })
       list.innerHTML = h || '<div class="pl-none">No match. Try "motor", "capacitor" or "delta".</div>'
     }
+    function thumb(c) { var v = c.svg; if (!/xmlns=/.test(v.slice(0, 400))) v = v.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'); return '<img alt="" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v).replace(/'/g, '%27') + '">' }
     function home() {
       stop(); S.id = null; drawList()
       var h = '<div class="pl-home"><h2>Pick a component to take apart</h2><p>Every component has a labeled exploded illustration you can click, zoom and pull apart, live sliders that run the real formulas, a guided Learn walkthrough you can read or listen to, the variations you will meet on the job, field tips, and a short quiz. Free, no sign-up. Illustrations are original teaching drawings, not photos of a specific product.</p>'
       GROUPS.forEach(function (g) {
-        h += '<h3>' + esc(g) + '</h3><div class="pl-cards">' + LIST.filter(function (c) { return c.group === g }).map(function (c) { return '<button class="pl-card" data-id="' + c.id + '"><b>' + esc(c.name) + '</b><span>' + esc(c.tag || '') + '</span></button>' }).join('') + '</div>'
+        h += '<h3>' + esc(g) + '</h3><div class="pl-cards">' + LIST.filter(function (c) { return c.group === g }).map(function (c) { return '<button class="pl-card" data-id="' + c.id + '"><i class="pl-th" aria-hidden="true">' + thumb(c) + '</i><b>' + esc(c.name) + '</b><span>' + esc(c.tag || '') + '</span></button>' }).join('') + '</div>'
       })
       main.innerHTML = h + '<p class="pl-fine">Teaching tool. Always check the current NEC, the equipment nameplate and the manufacturer instructions, and follow your inspector and your employer\'s safety rules.</p></div>'
     }

@@ -84,3 +84,6 @@
 @media(max-width:600px){.cs-wrap h1{font-size:28px}.cs-card{padding:16px}.cs-prog-bg{width:70px}.cs-foot .cs-btn{flex:1}}
 @media print{body.cs-printing>*:not(#page-course):not(script){display:none!important}body.cs-printing .page:not(.active){display:none!important}body.cs-printing nav,body.cs-printing header,body.cs-printing footer,.cs-noprint{display:none!important}.cs-cert{border-color:#000}}
 @media(prefers-reduced-motion:reduce){.cs-prog-fill{transition:none}}
+
+.cs-wrap h2:focus{outline:none}
+@media(max-width:640px){.cs-nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}.cs-mbtn{flex:none;max-width:78vw}}
