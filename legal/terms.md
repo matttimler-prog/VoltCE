@@ -1,7 +1,7 @@
 # Terms of use
 Effective: [date you publish]
 
-These terms cover voltceu.com, run by Matthew Timler in De Pere, Wisconsin ("VoltCE", "we"). By using the site or buying from it, you agree to them.
+These terms cover voltceu.com, run by VoltCE LLC, a Wisconsin company owned by Matthew Timler, in De Pere, Wisconsin ("VoltCE", "we"). By using the site or buying from it, you agree to them.
 
 ## What VoltCE is
 VoltCE offers electrical exam practice, calculators, labs, courses, downloads and business guides for study and training.

@@ -1,7 +1,7 @@
 # Privacy policy
 Effective: [date you publish]
 
-VoltCE is run by Matthew Timler in De Pere, Wisconsin. This page says what voltceu.com collects, why, and how to have it removed. Questions: help@voltceu.com.
+VoltCE is run by VoltCE LLC, a Wisconsin company owned by Matthew Timler, in De Pere, Wisconsin. This page says what voltceu.com collects, why, and how to have it removed. Questions: help@voltceu.com.
 
 ## What we collect
 - **Account details:** your name, email address, password (stored only in scrambled form), license type, license number, state and renewal date if you add them.
