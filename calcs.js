@@ -47,7 +47,7 @@
     function bind() { rows.querySelectorAll('input,select').forEach(function (e) { e.oninput = calc; e.onchange = calc }); calc() }
     function calc() {
       var run = 0, big = 0, other = 0, items = rows.querySelectorAll('.cx-row')
-      var data = []; items.forEach(function (rw) { var v = +rw.querySelector('.g-v').value, ph = +rw.querySelector('.g-p').value, a = +rw.querySelector('.g-a').value, m = Math.max(1, +rw.querySelector('.g-m').value || 1); var kva = v * a * (ph === 3 ? 1.732 : 1) / 1000; data.push([kva, kva * m]); run += kva })
+      var data = []; items.forEach(function (rw) { var v = +rw.querySelector('.g-v').value, ph = +rw.querySelector('.g-p').value, a = Math.max(0, +rw.querySelector('.g-a').value || 0), m = Math.max(1, +rw.querySelector('.g-m').value || 1); var kva = v * a * (ph === 3 ? 1.732 : 1) / 1000; data.push([kva, kva * m]); run += kva })
       var worst = -1, extra = 0; data.forEach(function (d) { if (d[1] - d[0] > extra) { extra = d[1] - d[0]; worst = d } })
       var pf = Math.max(.5, num(r, 'g-pf')), mar = 1 + num(r, 'g-mar') / 100, cap = Math.max(1, num(r, 'g-cap'))
       var a = run * mar, startKva = run + extra, b = startKva / cap, kva = Math.max(a, b), kw = kva * pf
