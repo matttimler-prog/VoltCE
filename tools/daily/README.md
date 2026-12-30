@@ -26,4 +26,6 @@ Known traps (each of these reached the bank once; `node tests/banktest.js` must 
 - 220.53 (75 percent) only counts appliances of 1/4 hp or 500 W and up.
 - 230.71: six disconnects in one enclosure ended with the 2017 edition.
 - 240.21(C): no 240.4(B) next-size-up for transformer secondary conductors.
+- Chapter 9 Table 5: THW is 14 AWG 0.0139, 12 AWG 0.0181, 10 AWG 0.0243, 8 AWG 0.0437 in². The larger 0.0209, 0.0260, 0.0333, 0.0556 are RHW. `tests/filltab.js` holds Tables 4 and 5 and solves fill questions: take areas from it.
+- Section moves: 310.12 (83 percent dwelling rule) and Table 310.16 date from the 2020 edition; the insulation table is Table 310.4(1) in 2023.
 - Rigid metal conduit, 40 percent areas: 3/4 0.220, 1 0.355, 1-1/4 0.610, 1-1/2 0.829, 2 1.363, 2-1/2 1.946, 3 3.000, 3-1/2 4.004, 4 5.153. Table 1 Note 7: same-size conductors, a decimal of 0.8 or more rounds up.
