@@ -16,7 +16,7 @@ const FILES = {
   journeyman: 'VoltCE_Flashcards_4_Journeyman_100_Questions.pdf',
   master: 'VoltCE_Flashcards_5_Master_100_Questions.pdf',
   calcs: 'VoltCE_Flashcards_6_Calculations_100.pdf',
-  quickfinder: 'VoltCE_Quick_Finder_v2.pdf'
+  quickfinder: 'VoltCE_Quick_Finder_v3.pdf'
 }
 
 function fail(res, code, msg) {
