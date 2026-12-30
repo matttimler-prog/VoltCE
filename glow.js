@@ -179,6 +179,9 @@
     add('Code articles', 'Study', function () { codeOpen() }, 'nec article questions')
     add('Index drill', 'Study', function () { idxOpen() }, 'keyword index lookup')
     add('GFCI and AFCI questions', 'Study', function () { article('210').go() }, 'gfci afci ground fault arc fault receptacle bathroom kitchen 210.8 210.12')
+    add('Refund policy', 'Help', function () { showPage('refunds') }, 'money back return cancel')
+    add('Privacy policy', 'Help', function () { showPage('privacy') }, 'data delete account')
+    add('Terms of use', 'Help', function () { showPage('terms') }, 'legal')
     add('Refund or order help', 'Help', function () { showPage('feedback') }, 'refund return cancel order receipt problem contact email privacy')
     add('Load calculation problems', 'Study', function () { calcOpen() }, 'calcs math')
     add('Electrical theory', 'Study', function () { theoryOpen() }, 'ohms law math')
@@ -270,7 +273,7 @@
   var MAP = [['Study', [['study', 'Study tools'], ['practice', 'Practice quizzes'], ['skills', 'My skills'], ['states', 'State resources'], ['proc', 'Test-taking process']]],
     ['Labs', [['lab', 'Circuit Lab'], ['ladder', 'Ladder Logic'], ['calcs', 'Calculators'], ['n220', 'NEC 220 Load Lab'], ['parts', 'Component Explorer']]],
     ['Store', [['courses', 'CE courses'], ['pdfs', 'Printable flashcards'], ['bootcamp', 'Exam Bootcamp'], ['pro', 'VoltCE Pro'], ['shop', 'Apparel']]],
-    ['VoltCE', [['session', '1-on-1 help'], ['teams', 'Teams and crews'], ['whatsnew', 'What\u2019s new'], ['feedback', 'Suggest or report a problem'], ['support', 'Support us']]]]
+    ['VoltCE', [['session', '1-on-1 help'], ['teams', 'Teams and crews'], ['whatsnew', 'What\u2019s new'], ['feedback', 'Suggest or report a problem'], ['support', 'Support us'], ['privacy', 'Privacy'], ['terms', 'Terms'], ['refunds', 'Refunds']]]]
   function footer() {
     var f = document.querySelector('.site-foot'); if (!f) return
     var n = document.createElement('nav'); n.className = 'gl-map'; n.setAttribute('aria-label', 'Site map')

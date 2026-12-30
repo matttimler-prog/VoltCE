@@ -409,7 +409,7 @@
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
   :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 </style>
-<link rel="stylesheet" href="glow.css?v=2">
+<link rel="stylesheet" href="glow.css?v=3">
 </head>
 <body>
 
@@ -1147,6 +1147,9 @@
 <div id="page-boards" class="page">
   <div id="boards-root"></div>
 </div>
+<div id="page-privacy" class="page"><div class="legal" id="privacy-root"></div></div>
+<div id="page-terms" class="page"><div class="legal" id="terms-root"></div></div>
+<div id="page-refunds" class="page"><div class="legal" id="refunds-root"></div></div>
 <div id="page-pdfs" class="page"><div id="pdfs-root"></div></div>
 <div id="page-calcs" class="page"><div class="page-in-wrap" style="max-width:1000px;margin:0 auto;padding:20px 16px"><div class="page-title">Calculators</div><div class="page-sub">Service size, generator sizing and solar, with the Code section beside each step.</div><div id="calcs-root"></div></div></div>
 <div id="page-pro" class="page"><div id="pro-root"></div></div>
@@ -3337,6 +3340,7 @@ function showPage(id) {
   if (id === 'daily') LabLoad.daily().then(() => { Daily.mount(document.getElementById('daily-root')) }).catch(() => { document.getElementById('daily-root').innerHTML = '<div style="padding:40px">Could not load the challenge. Check your connection and reload.</div>' })
   if (id === 'skills') LabLoad.skills().then(() => { Skills.mount(document.getElementById('skills-root')) }).catch(() => { document.getElementById('skills-root').innerHTML = '<div style="padding:40px">Could not load your skills. Check your connection and reload.</div>' })
   if (id === 'home') homeBoard()
+  if (id === 'privacy' || id === 'terms' || id === 'refunds') Legal.show(id, document.getElementById(id + '-root'))
   if (id === 'calcs') LabLoad.calcs().then(() => { Calcs.mount(document.getElementById('calcs-root')) }).catch(() => { document.getElementById('calcs-root').innerHTML = '<div style="padding:40px">Could not load the calculators. Check your connection and reload.</div>' })
   if (id === 'pdfs') LabLoad.pdfs().then(() => { PdfShop.page(document.getElementById('pdfs-root')) }).catch(() => { document.getElementById('pdfs-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
   if (id === 'pro') LabLoad.paid().then(() => { Paid.pro(document.getElementById('pro-root')) }).catch(() => { document.getElementById('pro-root').innerHTML = '<div style="padding:40px">Could not load this page. Check your connection and try again.</div>' })
@@ -3390,14 +3394,14 @@ try { window.__paid = /[?&]paid=1/.test(location.search); const j = new URLSearc
 window.addEventListener('load', () => { try { if (window.Five) Five.mount(document.getElementById('five-root')) } catch (e) {} })
 const ROUTES = (() => {
   const r = { home: '', courses: 'courses', states: 'states', pricing: 'pricing', lab: 'circuit-lab', ladder: 'ladder-logic', svc: 'service-panel-builder', n220: 'nec-220-load-calculator', practice: 'practice-quizzes', parts: 'electrical-component-explorer', plchw: 'run-ladder-logic-on-a-plc', whatsnew: 'whats-new', proc: 'test-taking-process', biz: 'business-builder', shop: 'apparel', session: 'private-session', daily: 'daily-challenge', skills: 'my-skills', boards: 'leaderboards', pdfs: 'study-pdfs', calcs: 'calculators', pro: 'pro', bootcamp: 'bootcamp', teams: 'teams', sponsor: 'sponsor', course: 'course', wi: 'wisconsin', fl: 'florida-contractor' }
-  Object.assign(r, { study: 'study-tools', prep: 'free-exam-prep', fc: 'flashcards', code: 'code-articles', calc: 'load-calculation-practice', theory: 'electrical-theory', chg: 'nec-edition-changes', master: 'master-electrician-prep', cyc: 'code-cycles', stats: 'my-progress', idx: 'keyword-index-drill', support: 'support', feedback: 'feedback' })
+  Object.assign(r, { study: 'study-tools', prep: 'free-exam-prep', fc: 'flashcards', code: 'code-articles', calc: 'load-calculation-practice', theory: 'electrical-theory', chg: 'nec-edition-changes', master: 'master-electrician-prep', cyc: 'code-cycles', stats: 'my-progress', idx: 'keyword-index-drill', support: 'support', feedback: 'feedback', privacy: 'privacy', terms: 'terms', refunds: 'refunds' })
   Object.keys(ST_CFG).forEach(id => { r[id] = slugify(ST_CFG[id].name) })
   return r
 })()
 const ROUTE_ID = Object.fromEntries(Object.entries(ROUTES).map(([id, s]) => [s, id]))
 const ROUTE_SUB = { stfc: 1, idx: 1 }
 const ROUTE_OPEN = { idx: () => idxOpen(), fc: () => fcOpen(), code: () => codeOpen(), calc: () => calcOpen(), theory: () => theoryOpen(), chg: () => chgOpen(), master: () => MASTT.open(), cyc: () => CYCT.open(), stats: () => Stats.open() }
-const ROUTE_META = { idx: ['NEC keyword index drill', 'Practice finding answers in the NEC keyword index, the fastest skill to gain before an open-book exam.'], study: ['Electrician study tools', 'Free flashcards, code articles, load calculations, theory and index drills for the electrician exam.'], prep: ['Free electrician exam prep', 'Free flashcards and quizzes on the 2023 NEC, grounding and bonding, and electrical safety.'], fc: ['Free electrician flashcards', 'Free electrician flashcards: flip, multiple choice or type the answer.'], code: ['NEC practice questions by article', 'Free NEC practice questions organized by code article, with references and explanations.'], calc: ['Load calculation practice problems', 'Free electrical load calculation problems with worked solutions.'], theory: ['Electrical theory practice', 'Free electrical theory questions with the math worked out.'], chg: ['NEC changes by edition, 2017 to 2026', 'What changed between NEC editions, as flashcards and questions.'], master: ['Master electrician exam prep', 'Free harder practice for the master electrician exam.'], cyc: ['NEC code cycles', 'Practice questions on how the NEC changed between code cycles.'], stats: ['My progress', 'Your VoltCE study progress.'], support: ['Support VoltCE', 'Help keep VoltCE free for apprentices and journeymen.'], feedback: ['Suggest a feature or report a problem', 'Send VoltCE a suggestion or report a problem.'] }   // sub-screens keep the address of the page they came from
+const ROUTE_META = { idx: ['NEC keyword index drill', 'Practice finding answers in the NEC keyword index, the fastest skill to gain before an open-book exam.'], study: ['Electrician study tools', 'Free flashcards, code articles, load calculations, theory and index drills for the electrician exam.'], prep: ['Free electrician exam prep', 'Free flashcards and quizzes on the 2023 NEC, grounding and bonding, and electrical safety.'], fc: ['Free electrician flashcards', 'Free electrician flashcards: flip, multiple choice or type the answer.'], code: ['NEC practice questions by article', 'Free NEC practice questions organized by code article, with references and explanations.'], calc: ['Load calculation practice problems', 'Free electrical load calculation problems with worked solutions.'], theory: ['Electrical theory practice', 'Free electrical theory questions with the math worked out.'], chg: ['NEC changes by edition, 2017 to 2026', 'What changed between NEC editions, as flashcards and questions.'], master: ['Master electrician exam prep', 'Free harder practice for the master electrician exam.'], cyc: ['NEC code cycles', 'Practice questions on how the NEC changed between code cycles.'], stats: ['My progress', 'Your VoltCE study progress.'], support: ['Support VoltCE', 'Help keep VoltCE free for apprentices and journeymen.'], feedback: ['Suggest a feature or report a problem', 'Send VoltCE a suggestion or report a problem.'], privacy: ['Privacy policy', 'What VoltCE collects, why, and how to have it removed.'], terms: ['Terms of use', 'The terms for using VoltCE and buying from it.'], refunds: ['Refund policy', 'Refund rules for VoltCE courses, downloads, plans and sessions.'] }   // sub-screens keep the address of the page they came from
 let _routing = false
 function routeMeta(id) {
   const c = typeof ST_CFG !== 'undefined' && ST_CFG[id]
@@ -3504,6 +3508,7 @@ function showAlert(id, msg) {
 <script src="lablink.js?v=1" defer></script>
 <script src="pwa.js?v=1" defer></script>
 <script src="share.js?v=3" defer></script>
-<script src="glow.js?v=4" defer></script>
+<script src="legal.js?v=1"></script>
+<script src="glow.js?v=5" defer></script>
 </body>
 </html>

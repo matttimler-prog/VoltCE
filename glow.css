@@ -136,3 +136,5 @@ body.gl-nopill #vc-pill{display:none!important}
 .gg-n path{stroke:var(--red);stroke-width:3.4;stroke-linecap:round}
 .gl-gauge circle{fill:var(--ink)}.gl-gauge text{fill:var(--muted);font-size:11px}
 @keyframes ggSwing{from{transform:rotate(-90deg)}to{transform:rotate(var(--a))}}
+
+.legal{max-width:720px;margin:0 auto;padding:36px 20px 60px;line-height:1.65}.legal h1{font-size:2rem;margin:0 0 6px}.legal h2{font-size:1.2rem;margin:30px 0 8px}.legal p,.legal ul{margin:0 0 12px}.legal ul{padding-left:22px}.legal li{margin-bottom:6px}.legal a{color:inherit;text-decoration:underline}.legal table{width:100%;border-collapse:collapse;margin:14px 0}.legal th,.legal td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--border,#ccc)}
