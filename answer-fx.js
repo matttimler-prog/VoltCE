@@ -42,7 +42,7 @@
     c.save(); c.globalAlpha *= 1
     if (lit > 0) { var g = c.createRadialGradient(x, y, 2, x, y, r * 3.2); g.addColorStop(0, 'rgba(255,224,120,' + (.55 * lit) + ')'); g.addColorStop(1, 'rgba(255,200,80,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 3.2, 0, TAU); c.fill() }
     c.shadowBlur = 0; c.fillStyle = lit > 0 ? 'rgba(255,' + Math.round(200 + 40 * lit) + ',' + Math.round(110 + 60 * lit) + ',' + (.35 + .65 * lit) + ')' : 'rgba(120,125,140,.55)'
-    c.strokeStyle = 'rgba(255,255,255,' + (.35 + .3 * lit) + ')'; c.lineWidth = 2
+    c.strokeStyle = 'rgba(43,58,85,' + (.35 + .3 * lit) + ')'; c.lineWidth = 2
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke()
     c.fillStyle = 'rgba(150,155,170,.85)'; c.fillRect(x - r * .5, y + r * .85, r, r * .6)
     c.strokeStyle = lit > 0 ? '#fff' : 'rgba(255,255,255,.3)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - r * .3, y + r * .8); c.lineTo(x - r * .2, y - r * .2); c.lineTo(x + r * .2, y - r * .2); c.lineTo(x + r * .3, y + r * .8); c.stroke()
@@ -73,8 +73,8 @@
         s.forEach(function (e) { var xx = ((e.o + p * 1.8) % 1) * W; if (xx > reach) return; glow(c, CYAN, 16); c.globalAlpha = a; c.fillStyle = '#E6FBFF'; c.beginPath(); c.arc(xx, y(xx) + e.j * 4, e.r, 0, TAU); c.fill() }) } },
     { name: 'Bulbs light up', dur: 1.7,
       init: function () { return {} },
-      draw: function (c, p, s, W, H) { var n = 9, a = fade(p, .06, .3), y = H * .3; c.globalAlpha = a; glow(c, 'rgba(0,0,0,0)', 0); line(c, 'rgba(255,255,255,.4)', 2.5, a); c.beginPath(); c.moveTo(0, y - 36); c.lineTo(W, y - 36); c.stroke()
-        for (var i = 0; i < n; i++) { var x = W * (i + .5) / n, t0 = .08 + i * .07, lit = clamp((p - t0) / .08); c.globalAlpha = a; c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.moveTo(x, y - 36); c.lineTo(x, y - 18); c.stroke(); bulb(c, x, y, 17, lit, GOLD) } } },
+      draw: function (c, p, s, W, H) { var n = 9, a = fade(p, .06, .3), y = H * .3; c.globalAlpha = a; glow(c, 'rgba(0,0,0,0)', 0); line(c, 'rgba(43,58,85,.4)', 2.5, a); c.beginPath(); c.moveTo(0, y - 36); c.lineTo(W, y - 36); c.stroke()
+        for (var i = 0; i < n; i++) { var x = W * (i + .5) / n, t0 = .08 + i * .07, lit = clamp((p - t0) / .08); c.globalAlpha = a; c.strokeStyle = 'rgba(43,58,85,.4)'; c.beginPath(); c.moveTo(x, y - 36); c.lineTo(x, y - 18); c.stroke(); bulb(c, x, y, 17, lit, GOLD) } } },
     { name: 'Circuit trace', dur: 1.5,
       init: function (W, H) { function mk(y0) { var pts = [[-10, y0]], x = 0, y = y0, n = 9, i; for (i = 0; i < n; i++) { x += W / n * R(.7, 1.1); pts.push([x, y]); var dy = R(-1, 1) * H * .12; pts.push([x + Math.abs(dy) * .6, y + dy]); y += dy; x += Math.abs(dy) * .6 } pts.push([W + 20, y]); return pts } return { a: mk(H * .42), b: mk(H * .6) } },
       draw: function (c, p, s, W, H) { var head = eio(p * 1.1), al = fade(p, .06, .3);[[s.a, GREEN], [s.b, CYAN]].forEach(function (t) { var pts = t[0]; glow(c, t[1], 14); line(c, t[1], 4, al); seg(c, pts, 0, head)
@@ -100,7 +100,7 @@
     { name: 'Battery charge', dur: 1.7,
       init: function () { return {} },
       draw: function (c, p, s, W, H) { var a = fade(p, .08, .25), bw = W * .88, bh = 54, x0 = (W - bw) / 2, y0 = H * .5 - bh / 2, n = 22, cnt = Math.floor(eio(clamp(p * 1.15)) * n)
-        glow(c, GREEN, 12); line(c, 'rgba(255,255,255,.8)', 3, a); c.strokeRect(x0, y0, bw, bh); c.fillStyle = 'rgba(255,255,255,.8)'; c.globalAlpha = a; c.fillRect(x0 + bw + 2, y0 + bh * .3, 10, bh * .4)
+        glow(c, GREEN, 12); line(c, 'rgba(43,58,85,.8)', 3, a); c.strokeRect(x0, y0, bw, bh); c.fillStyle = 'rgba(43,58,85,.8)'; c.globalAlpha = a; c.fillRect(x0 + bw + 2, y0 + bh * .3, 10, bh * .4)
         for (var i = 0; i < cnt; i++) { c.globalAlpha = a; c.fillStyle = i > n * .75 ? '#B8FF9A' : GREEN; c.fillRect(x0 + 6 + i * ((bw - 12) / n), y0 + 6, (bw - 12) / n - 4, bh - 12) }
         if (cnt) { c.globalAlpha = a; boltGlyph(c, x0 + 6 + cnt * ((bw - 12) / n), y0 - 34, 24, GOLD, GOLD) } } },
     { name: 'Bolt train', dur: 1.4,
@@ -116,7 +116,7 @@
     { name: 'Breaker trip', dur: 1.7,
       init: function () { return {} },
       draw: function (c, p, s, W, H) { var x = lerp(W + 90, -110, eio(p)), y = H * .5, a = fade(p, .06, .15), tripped = x < W * .55
-        c.globalAlpha = a; glow(c, 'rgba(0,0,0,0)', 0); c.fillStyle = '#2B3040'; c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3; c.beginPath(); c.roundRect ? c.roundRect(x - 44, y - 80, 88, 160, 12) : c.rect(x - 44, y - 80, 88, 160); c.fill(); c.stroke()
+        c.globalAlpha = a; glow(c, 'rgba(0,0,0,0)', 0); c.fillStyle = '#2B3040'; c.strokeStyle = 'rgba(43,58,85,.75)'; c.lineWidth = 3; c.beginPath(); c.roundRect ? c.roundRect(x - 44, y - 80, 88, 160, 12) : c.rect(x - 44, y - 80, 88, 160); c.fill(); c.stroke()
         c.fillStyle = '#0F1320'; c.fillRect(x - 18, y - 46, 36, 92)
         c.fillStyle = tripped ? RED : '#8892AA'; glow(c, tripped ? RED : 'rgba(0,0,0,0)', tripped ? 18 : 0); c.fillRect(x - 15, tripped ? y - 2 : y - 44, 30, 44)
         c.beginPath(); c.arc(x, y - 62, 6, 0, TAU); c.fillStyle = tripped ? RED : '#3A4054'; c.fill()
@@ -126,9 +126,9 @@
       draw: function (c, p, s, W, H) { s.forEach(function (b) { var q = (p - b.t0) / .38; if (q < 0 || q > 1) return; c.globalAlpha = clamp(1 - q); var g = c.createRadialGradient(b.x, b.y, 1, b.x, b.y, 38); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,100,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(b.x, b.y, 38 * (1 - q * .4), 0, TAU); c.fill(); burst(c, b.x, b.y, q, 16, 110, [RED, ORANGE, WHITE]) }) } },
     { name: 'Lights go out', dur: 1.8,
       init: function () { return {} },
-      draw: function (c, p, s, W, H) { var n = 9, a = fade(p, .05, .22), y = H * .3; line(c, 'rgba(255,255,255,.35)', 2.5, a); c.beginPath(); c.moveTo(0, y - 36); c.lineTo(W, y - 36); c.stroke()
+      draw: function (c, p, s, W, H) { var n = 9, a = fade(p, .05, .22), y = H * .3; line(c, 'rgba(43,58,85,.35)', 2.5, a); c.beginPath(); c.moveTo(0, y - 36); c.lineTo(W, y - 36); c.stroke()
         for (var i = 0; i < n; i++) { var x = W * (i + .5) / n, t0 = .1 + i * .07, q = clamp((p - t0) / .2), lit = p < t0 ? 1 : (q < .5 ? 1 - q * 1.2 : .4 * (q - .5) * 2 + .0) * (1 - q) + (1 - q) * .0; lit = p < t0 ? 1 : clamp(.9 - q * 1.2 + (q > .35 && q < .55 ? .45 : 0)); if (p > t0 + .2) lit = 0
-          c.globalAlpha = a; c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 36); c.lineTo(x, y - 18); c.stroke(); bulb(c, x, y, 17, lit, GOLD) } } },
+          c.globalAlpha = a; c.strokeStyle = 'rgba(43,58,85,.4)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 36); c.lineTo(x, y - 18); c.stroke(); bulb(c, x, y, 17, lit, GOLD) } } },
     { name: 'Blown fuse', dur: 1.7,
       init: function (W, H) { var a = [], i; for (i = 0; i < 9; i++) a.push({ x: W * (.08 + i * .105), r: R(14, 26), v: R(40, 90) }); return a },
       draw: function (c, p, s, W, H) { var y = H * .5, fx = eio(p * 1.08) * W * 1.04, a = fade(p, .05, .22)
@@ -178,7 +178,7 @@
         return { d: d, f: f, x: W * R(.4, .6), y: H * .55 } },
       draw: function (c, p, s, W, H) { var x = s.x, y = s.y, big = Math.max(W, H), pre = .34
         if (p < pre) { var q = p / pre, sx = lerp(W + 100, x, eo(q)), sh = q > .6 ? R(-5, 5) * (q - .6) * 4 : 0, sy = q > .6 ? R(-4, 4) * (q - .6) * 4 : 0; c.save(); c.translate(sx + sh, y + sy); c.globalAlpha = 1
-          c.fillStyle = '#4A5163'; c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; c.fillRect(-52, -50, 104, 100); c.strokeRect(-52, -50, 104, 100); c.fillStyle = '#8A92A6'; for (var i = 0; i < 3; i++) { c.fillRect(-36 + i * 36, -72, 12, 22); c.fillRect(-38 + i * 36, -76, 16, 6) }
+          c.fillStyle = '#4A5163'; c.strokeStyle = 'rgba(43,58,85,.7)'; c.lineWidth = 3; c.fillRect(-52, -50, 104, 100); c.strokeRect(-52, -50, 104, 100); c.fillStyle = '#8A92A6'; for (var i = 0; i < 3; i++) { c.fillRect(-36 + i * 36, -72, 12, 22); c.fillRect(-38 + i * 36, -76, 16, 6) }
           c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 2; for (i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-52, -30 + i * 20); c.lineTo(52, -30 + i * 20); c.stroke() }
           var heat = clamp((q - .35) / .65); c.fillStyle = 'rgba(255,' + Math.round(150 - heat * 110) + ',40,' + (heat * .75) + ')'; c.fillRect(-52, -50, 104, 100)
           if (heat > 0) { glow(c, ORANGE, 14); line(c, YEL(), 2, heat); for (i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-52, R(-40, 40)); c.lineTo(-70 + R(-14, 0), R(-50, 50)); c.stroke() } } c.restore(); return }

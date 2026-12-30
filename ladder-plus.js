@@ -179,10 +179,10 @@
   /* ---------- describe-it parser ---------- */
   var THINGS = ['motor', 'pump', 'fan', 'compressor', 'conveyor', 'heater', 'valve', 'lamp', 'light', 'horn', 'alarm', 'door', 'gate', 'mixer', 'blower', 'press', 'drill', 'saw', 'crane', 'hoist', 'furnace', 'boiler', 'agitator', 'feeder', 'elevator', 'siren', 'solenoid']
   function secsOf(t) { var out = [], re = /(\d+(?:\.\d+)?)\s*(seconds?|secs?|s\b|minutes?|mins?|m\b|hours?|hrs?)/g, m; while ((m = re.exec(t))) { var v = +m[1], u = m[2][0]; out.push(u === 'm' ? v * 60 : u === 'h' ? v * 3600 : v) } return out }
-  function thingNames(t) { var out = [], re = new RegExp('\\b(' + THINGS.join('|') + ')s?\\s*(?:#|no\\.?|number)?\\s*(\\d+(?!\\d|\\s*(?:seconds?|secs?|s\\b|minutes?|mins?|hours?|hrs?|%))|[a-d]\\b)?', 'g'), m; while ((m = re.exec(t))) { var n = m[1].toUpperCase() + (m[2] ? m[2].toUpperCase() : ''); if (out.indexOf(n) < 0) out.push(n) } return out }
+  function thingNames(t) { var out = [], re = new RegExp('\\b(' + THINGS.join('|') + ')s?\\s*(?:#|no\\.?|number)?\\s*(\\d+(?!\\d|\\.\\d|\\s*(?:seconds?|secs?|s\\b|minutes?|mins?|hours?|hrs?|%))|[a-d]\\b)?', 'g'), m; while ((m = re.exec(t))) { var n = m[1].toUpperCase() + (m[2] ? m[2].toUpperCase() : ''); if (out.indexOf(n) < 0) out.push(n) } return out }
   function words(s) { return s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 2 }) }
   function describe(text) {
-    var raw = String(text || '').trim(), t = ' ' + raw.toLowerCase().replace(/[,;.]/g, ' , ').replace(/\s+/g, ' ') + ' '
+    var raw = String(text || '').trim(), t = ' ' + raw.toLowerCase().replace(/[,;]|\.(?!\d)/g, ' , ').replace(/\s+/g, ' ') + ' '
     if (raw.length < 4) return { fail: true, msg: 'Describe what you want in a sentence, for example "start and stop a pump with an overload and a run light".', suggestions: [] }
     t = t.replace(/\b(two|three|four|five|six)\s+(motors|pumps|fans|conveyors|compressors)/g, function (_, w, th) { return ({ two: 2, three: 3, four: 4, five: 5, six: 6 })[w] + ' ' + th })
     t = t.replace(/\b(a |one )?half (a |of a )?(second|minute)/g, function (_, a, b, u) { return '0.5 ' + u + 's' }).replace(/\ban hour\b/g, '1 hour').replace(/\b(a|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|sixty) (seconds?|minutes?|hours?)/g, function (_, w, u) { return ({ a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30, sixty: 60 })[w] + ' ' + u })
@@ -244,6 +244,14 @@
     var ign = (t.match(/\b(when|if|while|unless|until|either|hold|again|fails?|before|not)\b/g) || []).filter(function (w, i, a) { return a.indexOf(w) === i })
     if (/^Start and stop for/.test(say[0] || '') && say.length === 1 && ign.length && !/overload|emergency|run limit|start delay/.test(say[0]) && !/_OK is on/.test(say.join(' ')) && !/T_OFF|T_LONG/.test(JSON.stringify(p)) && p.tags.length < 5) say.push('Check this: I built a basic start and stop. The "' + ign.join('" and "') + '" part of your sentence was not used.')
     if (/^Sequence start/.test(say[0] || '') && has(/\bstops?\b|for (\d+) (hour|minute|second)/)) say.push('Check this: this sequence only times the starts. The stopping part of your sentence was not used.')
+    // name anything in the sentence that the basic start / stop did not use
+    if (/^Start and stop for/.test(say[0] || '')) {
+      var usedAll = JSON.stringify(p), missed = names.filter(function (n) { return usedAll.indexOf(n) < 0 && !(/^(LIGHT|LAMP)$/.test(n) && /run light/.test(say[0])) }).map(function (n) { return n.toLowerCase() })
+      var odd = (t.match(/\b(high|low|hot|cold|either|both|soft)\b/g) || []).filter(function (w, i, a) { return a.indexOf(w) === i && !(w === 'low' && /LOW_WATER/.test(usedAll)) && !(w === 'both' && /two (start|stop)/.test(say[0])) })
+      var tripDoes = has(/(overload|trips?)\b.{0,20}\bturns? on\b/)
+      if (missed.length || odd.length || tripDoes) say = say.filter(function (x) { return !/^Check this: I built a basic/.test(x) }).concat('Check this: ' + (missed.length ? 'I did not build the ' + missed.join(' or the ') + '. ' : '') + (odd.length ? 'I did not use the word "' + odd.join('" or "') + '". ' : '') + (tripDoes ? 'I did not build the part that turns something on when the overload trips. ' : '') + 'Read the rungs before you rely on them, or describe that part on its own.')
+    }
+    if (/^(Fills|Drains) using/.test(say[0] || '') && has(/\beither\b|\bany\b/)) say.push('Check this: I built one low and one high float. The "either" part of your sentence was not used.')
     // be honest about times that did not make it into the program
     var used = JSON.stringify(p), lost = secs.filter(function (s) { return used.indexOf('"preset":' + s) < 0 })
     if (lost.length) say.push('Not used: I could not place the time of ' + lost.join(' s and ') + ' s. Add a timer for it, or reword that part.')

@@ -8,8 +8,8 @@
   function r(n) { return Math.round(n * 100) / 100 }
   function num(v) { v = parseFloat(v); return isFinite(v) && v > 0 ? v : 0 }
 
-  var MAP26 = { '5': '120.5', '12': '120.42', '14': '120.14', '40': '120.40', '42': '120.45', '43': '120.46', '44': '120.47', '50': '120.50', '51': '120.51', '52': '120.52', '53': '120.53', '54': '120.54', '55': '120.55', '56': '120.56', '57': '120.57', '60': '120.6', '61': '120.61', '82': '120.82', '83': '120.83', '84': '120.84', '85': '120.85', '86': '120.86', '87': '120.87', '88': '120.88' }
-  function cite(ref, ed) { if (ed !== '2026') return ref; return String(ref).replace(/Table 220\.12/g, 'Table 120.42(A)').replace(/Table 220\.42/g, 'Table 120.45').replace(/Table 220\.44/g, 'Table 120.47').replace(/\b220\.(\d+)/g, function (m, n) { return MAP26[n] || m }) }
+  var MAP26 = { '5': '120.5', '12': '120.42', '41': '120.41', '45': '120.45', '14': '120.14', '40': '120.40', '42': '120.45', '43': '120.46', '44': '120.47', '50': '120.50', '51': '120.51', '52': '120.52', '53': '120.53', '54': '120.54', '55': '120.55', '56': '120.56', '57': '120.57', '60': '120.6', '61': '120.61', '82': '120.82', '83': '120.83', '84': '120.84', '85': '120.85', '86': '120.86', '87': '120.87', '88': '120.88' }
+  function cite(ref, ed) { if (ed !== '2026') return ref; return String(ref).replace(/Table 220\.12/g, 'Table 120.42(A)').replace(/Table 220\.4[25]\b/g, 'Table 120.45').replace(/Table 220\.44/g, 'Table 120.47').replace(/\b220\.(\d+)/g, function (m, n) { return MAP26[n] || m }) }
   function dryerFactor(n, ed) {                                // Table 220.54 (2023) / Table 120.54 (2026)
     if (n <= 0) return 0
     if (ed === '2026') {
@@ -56,16 +56,19 @@
     var ev = en * Math.max(7200, eva)                               // 220.57
     if (!optional) {
       s.method = 'standard'
-      line('General lighting and receptacles: ' + sqft + ' sq ft x ' + UL + ' VA', gen, ED === '2026' ? '120.41' : '220.12, Table 220.12', '', true)
+      line('General lighting and receptacles: ' + sqft + ' sq ft x ' + UL + ' VA', gen, '220.41', '', true)
       line('Small-appliance circuits: ' + sa + ' x 1,500 VA', smallVA, '220.52(A)', '', true)
       if (laundry) line('Laundry circuit: 1 x 1,500 VA', lndVA, '220.52(B)', '', true)
       var sub = gen + smallVA + lndVA
       var dem = sub <= 3000 ? sub : sub <= 120000 ? 3000 + (sub - 3000) * .35 : 3000 + 117000 * .35 + (sub - 120000) * .25
-      line('Demand on the three items above (first 3,000 VA at 100%, the rest to 120,000 VA at 35%)', dem, 'Table 220.42', 'Total before demand: ' + r(sub) + ' VA')
+      line('Demand on the three items above (first 3,000 VA at 100%, the rest to 120,000 VA at 35%)', dem, 'Table 220.45', 'Total before demand: ' + r(sub) + ' VA')
       var fsum = fixed.reduce(function (a, f) { return a + f.va }, 0)
       if (fixed.length) {
-        var ff = fixed.length >= 4 ? .75 : 1
-        line('Fixed appliances (' + fixed.length + '): ' + r(fsum) + ' VA at ' + (ff * 100) + '%', fsum * ff, '220.53', fixed.length >= 4 ? '4 or more fastened-in-place appliances: 75%' : 'Fewer than 4: no demand factor')
+        // 220.53 counts only appliances of 500 W (1/4 hp) and up; smaller ones are added at 100%
+        var big = fixed.filter(function (f) { return f.va >= 500 }), small = fixed.filter(function (f) { return f.va < 500 }), bsum = big.reduce(function (a, f) { return a + f.va }, 0)
+        var ff = big.length >= 4 ? .75 : 1
+        if (big.length) line('Fixed appliances (' + big.length + '): ' + r(bsum) + ' VA at ' + (ff * 100) + '%', bsum * ff, '220.53', big.length >= 4 ? '4 or more fastened-in-place appliances: 75%' : 'Fewer than 4: no demand factor')
+        if (small.length) line('Fixed appliances under 500 VA (' + small.length + ') at 100%', fsum - bsum, '220.53', 'Too small to count toward the four, so no demand factor')
       }
       if (dn > 0) { var dv = Math.max(5000, dkw * 1000) * dn; var df = dryerFactor(dn, ED); line('Dryers: ' + dn + ' x ' + r(Math.max(5000, dkw * 1000)) + ' VA at ' + r(df * 100) + '%', dv * df, '220.54, Table 220.54', 'Larger of 5,000 VA or nameplate') }
       if (rn > 0) { var rd = rangeDemand(rn, rkw); if (rd == null) s.notes.push('More than 25 ranges: use Table 220.55 directly.'); else line('Cooking: ' + rn + ' range' + (rn > 1 ? 's' : '') + ' at ' + rkw + ' kW', rd, '220.55, Table 220.55 Col. C' + (rkw > 12 ? ' + Note 1' : '')) }

@@ -7,7 +7,9 @@
   var $ = function (r, id) { return r.querySelector('#' + id) }
   function num(r, id) { var v = parseFloat($(r, id).value); return isFinite(v) ? v : 0 }
   function up(a) { for (var i = 0; i < STD.length; i++) if (STD[i] >= a - 1e-9) return STD[i]; return null }
-  function wire(a, tbl) { for (var i = 0; i < tbl.length; i++) if (tbl[i][1] >= a - 1e-9) return tbl[i]; return null }
+  // 240.4(D): 14, 12 and 10 AWG are limited by the breaker, not just the ampacity table
+  var SMALL = { cu: { '14': 15, '12': 20, '10': 30 }, al: { '12': 15, '10': 25 } }
+  function wire(a, tbl) { var lim = SMALL[tbl === AL ? 'al' : 'cu']; for (var i = 0; i < tbl.length; i++) if (Math.min(tbl[i][1], lim[tbl[i][0]] || 1e9) >= a - 1e-9) return tbl[i]; return null }
   function res(v, l) { return '<div class="cx-res"><b>' + v + '</b><span>' + l + '</span></div>' }
   function fld(id, label, val, extra) { return '<div><label for="' + id + '">' + label + '</label><input id="' + id + '" type="number" step="any" value="' + val + '" ' + (extra || '') + '></div>' }
   function sel(id, label, opts, v) { return '<div><label for="' + id + '">' + label + '</label><select id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] == v ? ' selected' : '') + '>' + o[1] + '</option>' }).join('') + '</select></div>' }

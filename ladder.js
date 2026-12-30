@@ -29,7 +29,12 @@
   function rungOf(id) { var f = find(id); return f ? f.rung : -1 }
   function snap() { var s = JSON.stringify(prog); if (hist[histI] === s) return; hist = hist.slice(0, histI + 1); hist.push(s); if (hist.length > 80) hist.shift(); histI = hist.length - 1; save(); updBtns() }
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ prog: prog, name: exName })) } catch (e) { } }
-  function load(p, name) { prog = C.normalize(clone(p)); exName = name || ''; sel = null; rebuildRuntime(true); hist = []; histI = -1; snap(); render() }
+  function check(p) {
+    if (!p || !Array.isArray(p.rungs)) throw new Error('not a ladder program')
+    if (p.tags && (!Array.isArray(p.tags) || p.tags.some(function (t) { return !t || typeof t.name !== 'string' }))) throw new Error('bad tags')
+    p.rungs.forEach(function ser(s) { if (!s || (s.nodes && !Array.isArray(s.nodes))) throw new Error('bad rung'); (s.nodes || []).forEach(function (n) { if (!n) throw new Error('bad part'); if (n.t === 'par') { if (!Array.isArray(n.branches)) throw new Error('bad branch'); n.branches.forEach(ser) } else if (!Object.prototype.hasOwnProperty.call(C.KINDS, n.kind)) throw new Error('unknown part') }) })
+  }
+  function load(p, name) { check(p); prog = C.normalize(clone(p)); exName = name || ''; sel = null; rebuildRuntime(true); snap(); render() }
   function undo(d) { var i = histI + d; if (i < 0 || i >= hist.length) return; histI = i; prog = JSON.parse(hist[i]); sel = null; rebuildRuntime(); save(); render(); updBtns() }
   function rebuildRuntime(fresh) {
     var old = R; R = C.Runtime(prog)
@@ -529,7 +534,9 @@
       if (mounted === host) return
       build(host); mounted = host
       var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null') } catch (e) { }
-      if (saved && saved.prog && saved.prog.rungs && saved.prog.rungs.length) { load(saved.prog, saved.name); setNote('Restored your last program.') } else { load(EXAMPLES.seal.prog(), 'seal'); setNote(EXAMPLES.seal.note) }
+      var opened = false
+      if (saved && saved.prog && saved.prog.rungs && saved.prog.rungs.length) { try { load(saved.prog, saved.name); setNote('Restored your last program.'); opened = true } catch (e) { try { localStorage.removeItem(KEY) } catch (x) { } hist = []; histI = -1 } }
+      if (!opened) { load(EXAMPLES.seal.prog(), 'seal'); setNote(EXAMPLES.seal.note) }
     },
     load: load, model: function () { return prog }, runtime: function () { return R }, run: function (v) { if (v !== running) toggleRun() }, setInput: function (n, v) { ins[n] = !!v; paintIO() }, tick: tickOnce, examples: function () { return Object.keys(EXAMPLES) }, loadExample: function (k) { load(EXAMPLES[k].prog(), k); setNote(EXAMPLES[k].note) }, select: function (id) { sel = id; render() }, insert: insert, exportSVG: function () { return renderSVG(true).svg }
   }

@@ -6,7 +6,7 @@
   var KEY = 'vc_biz_v1'
   var root, S = { tab: 'start', mods: null, owned: {}, bodies: {}, open: null, msg: '' }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
-  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch (e) { return {} } }
+  function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {} } catch (e) { return {} } }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)) } catch (e) {} }
   var D = load(); D.done = D.done || {}
 
@@ -127,7 +127,7 @@
       '<div class="bz-out" id="bz-rate"></div><p class="bz-muted">This is the simple version. How to count every cost, how many of your hours are really billable, and margin versus markup are in the paid deep dive <b>Set your hourly rate</b>.</p></div>'
   }
   function calcRate() {
-    var e = +root.querySelector('#bz-exp').value || 0, h = +root.querySelector('#bz-hrs').value || 0, m = Math.min(+root.querySelector('#bz-mar').value || 0, 80) / 100
+    var e = +root.querySelector('#bz-exp').value || 0, h = Math.max(0, +root.querySelector('#bz-hrs').value || 0), m = Math.max(0, Math.min(+root.querySelector('#bz-mar').value || 0, 80)) / 100
     var be = h ? e / h : 0, r = m < 1 ? be / (1 - m) : be
     root.querySelector('#bz-rate').innerHTML = h ? 'Break-even: <b>$' + be.toFixed(2) + '/hr</b> &nbsp; With a ' + Math.round(m * 100) + '% margin: <b>$' + r.toFixed(2) + '/hr</b>' : 'Enter your billable hours.'
   }
